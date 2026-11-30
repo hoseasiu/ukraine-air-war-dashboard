@@ -1,10 +1,10 @@
 # The Air War, in Data
 
-A starting point for projects in the **Build for Ukraine** class: an open data pipeline on Russia's missile and drone campaign against Ukraine, the tables it builds, and a static dashboard that shows what they hold and where they fall short. Fork it and build on it, within the [license terms](#license).
+A starting point for projects in the **Build for Ukraine** class: an open data pipeline on Russia's missile and drone campaign against Ukraine, the tables it builds, and a static dashboard that shows what they hold and where they fall short. Fork it and build on it, within the [license terms](#license): the [forking guide](docs/forking.md) says how.
 
 **[Open the dashboard](https://hoseasiu.github.io/ukraine-air-war-dashboard/)** (early preview)
 
-**Status:** an early preview, so don't cite it yet. A [forking guide](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/105), [CSV exports with a data dictionary and notebook](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/106) and [versioned releases](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/107) are planned but not built.
+**Status:** an early preview, so don't cite it yet. [CSV exports with a data dictionary and notebook](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/106) and [versioned releases](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/107) are planned but not built.
 
 ## What's here
 
@@ -69,6 +69,8 @@ Work is tracked in [GitHub issues](https://github.com/hoseasiu/ukraine-air-war-d
 
 - [docs/plan.md](docs/plan.md): the full spec and decision log
 - [docs/data-audit.md](docs/data-audit.md): what the data can and can't support
+- [docs/forking.md](docs/forking.md): how to start your own project from this repo
 - [AGENTS.md](AGENTS.md): rules for coding sessions
+- [docs/maintaining.md](docs/maintaining.md): sign-offs and process for this repo only
 - [DEPENDENCIES.md](DEPENDENCIES.md): how issue dependencies work, and file-overlap risks
 - [Dependency graph](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/31): generated issue showing what's blocked and what's ready

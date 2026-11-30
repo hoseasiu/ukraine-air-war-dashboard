@@ -25,6 +25,7 @@ import {
 } from "../src/strikes/strikeData.ts";
 import { CLASS_IDS } from "../src/theme/classStyles.ts";
 import { NIGHT_BINS, nightBin } from "../src/theme/nightScale.ts";
+import { LAST_MONTH, shiftMonth, STRIKE_LAST_DAY, STRIKE_LAST_MONTH } from "./snapshot.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../data/processed/${name}`, import.meta.url), "utf8"));
 
@@ -32,7 +33,7 @@ const nightsJson = read("nights.json");
 const monthlyJson = read("monthly_by_class.json");
 const nights = parseNights(nightsJson);
 const monthly = parseMonthly(monthlyJson);
-const everything: Selection = { from: "2022-03", to: "2026-11", classes: CLASS_IDS };
+const everything: Selection = { from: "2022-03", to: LAST_MONTH, classes: CLASS_IDS };
 const total = (values: (number | null)[]) => sumKnown(values) ?? 0;
 const day = (date: string) => date;
 
@@ -67,7 +68,7 @@ test("every counted class is in exactly one monthly panel, and a panel with no r
 test("the month filter is clamped to the strike data", () => {
   assert.deepEqual(monthsShown(monthly, "2022-03", "2022-10"), ["2022-09", "2022-10"]);
   assert.deepEqual(monthsShown(monthly, "2022-03", "2022-08"), []);
-  assert.equal(monthsShown(monthly, "2022-03", "2027-03").at(-1), "2026-11");
+  assert.equal(monthsShown(monthly, "2022-03", shiftMonth(STRIKE_LAST_MONTH, 4)).at(-1), STRIKE_LAST_MONTH);
 });
 
 test("monthly rows keep every published launch, and shares don't move with the class toggles", () => {
@@ -83,7 +84,9 @@ test("monthly rows keep every published launch, and shares don't move with the c
     rows.find((r) => r.month === "2024-01" && r.class === "cruise")!.share,
   );
   assert.equal(rows[0]!.days, "Partial: from 2022-09-28");
-  assert.equal(rows.at(-1)!.days, "Partial: through 2026-11-21");
+  // The last month says where it stops, unless the data runs to its end.
+  const toMonthEnd = monthPeriod(STRIKE_LAST_MONTH).to === STRIKE_LAST_DAY;
+  assert.equal(rows.at(-1)!.days, toMonthEnd ? "Whole month" : `Partial: through ${STRIKE_LAST_DAY}`);
   // An unpublished month stays null, with no share.
   for (const row of rows) if (row.launched === null) assert.equal(row.share, null);
 });

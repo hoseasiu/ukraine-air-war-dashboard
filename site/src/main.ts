@@ -13,9 +13,10 @@ import { createGuidedMode, FIRST_STOP_HASH, parseStopHash } from "./guided/engin
 import { PAGES, type Page } from "./pages.ts";
 import { installPatterns } from "./theme/marks.ts";
 import { primerCard, primerHash } from "./weapons/weaponData.ts";
+import { SITE_CONFIG } from "./siteConfig.ts";
 import "./styles.css";
 
-const SITE_TITLE = "The Air War, in Data";
+const SITE_TITLE = SITE_CONFIG.title;
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);

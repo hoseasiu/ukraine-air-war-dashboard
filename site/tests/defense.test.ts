@@ -19,6 +19,7 @@ import {
 import { rateLayout } from "../src/defense/ratePanels.ts";
 import { allNights, type Selection } from "../src/strikes/strikeData.ts";
 import { CLASS_IDS, type ClassId } from "../src/theme/classStyles.ts";
+import { LAST_MONTH, monthSpan, STRIKE_LAST_MONTH } from "./snapshot.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../data/processed/${name}`, import.meta.url), "utf8"));
 
@@ -26,7 +27,7 @@ const nightsJson = read("nights.json");
 const monthlyJson = read("monthly_by_class.json");
 const outcomes = parseOutcomes(nightsJson);
 const rates = parseRates(monthlyJson);
-const everything: Selection = { from: "2022-03", to: "2026-11", classes: CLASS_IDS };
+const everything: Selection = { from: "2022-03", to: LAST_MONTH, classes: CLASS_IDS };
 const labels = Object.fromEntries(CLASS_IDS.map((id) => [id, id])) as Record<ClassId, string>;
 
 const changed = (source: typeof monthlyJson, change: (json: typeof monthlyJson) => void) => {
@@ -59,7 +60,7 @@ test("tables with a missing caveat, a bad count or a revived rate are rejected",
 test("every month shown has a row for each rate class, so lines break wherever there is no rate", () => {
   const rows = rateRows(rates, everything);
   const months = new Set(rows.map((r) => r.month));
-  assert.equal(months.size, 51);
+  assert.equal(months.size, monthSpan("2022-09", STRIKE_LAST_MONTH).length);
   assert.equal(rows.length, months.size * RATE_CLASSES.length);
   assert.ok(!rows.some((r) => r.class === "mixed"));
   // The rates drawn are exactly the table's.
@@ -149,7 +150,7 @@ test("the rate and saturation figures carry the EW and restriction flags", () =>
     });
   assert.ok(flags("2026-07").includes("destroyed_includes_ew"));
   assert.ok(!flags("2026-07").includes("ballistic_restricted"));
-  assert.ok(flags("2026-11").includes("ballistic_restricted"));
+  assert.ok(flags(LAST_MONTH).includes("ballistic_restricted"));
 });
 
 test("saturation has one row per night with a size, and never counts a missing outcome as destroyed", () => {

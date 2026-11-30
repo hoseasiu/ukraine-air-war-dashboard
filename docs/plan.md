@@ -202,6 +202,8 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 - **Updates:** versioned, dated releases that teams can pin, refreshed when the owner chooses.
 - **Supersedes, below:** the Purpose, Modes and Guided mode entries, the student data pack's "not yet", and any rehearsal, Jan 13 or Dec 31 deadline and projector requirement. "Build the full plan" stays as the record of why a dashboard was built. Older entries are left as written. This doesn't withdraw any approval of wording or choices that they record.
 
+Forks (#105; built by the coding agent, not yet reviewed by the owner): `AGENTS.md` keeps the rules a fork should inherit, all twelve hard rules among them, with their numbers unchanged. Owner sign-offs, approved wording, deployment and the issue process moved to [maintaining.md](maintaining.md), which `AGENTS.md` tells an agent to follow when it's working on this repository. The deploy and dependency-graph workflows run only here. Tests read where the data ends from the built tables; tests of facts in the current history are left as they are. The alerts tab's note on where alert figures end is now built from the data and reads the same on this snapshot. [forking.md](forking.md) is the guide.
+
 **Settled (Nov 25, 2026)**
 - Purpose: teaching material for Build for Ukraine 3.0.
 - Scope v1: question families A, B and E.
