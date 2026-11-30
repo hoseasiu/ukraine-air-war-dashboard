@@ -60,3 +60,14 @@ After the fixes, these checks found no WCAG 2.2 AA failure.
 - A screen reader.
 - Firefox, Safari, touch devices, forced colors and printing.
 - A real projector and Zoom, by this review (see [Physical checks](#physical-checks)).
+
+## Lead-time budget (#96)
+
+Checked Nov 29, 2026, after the review above, on the warning lead-time budget on the Range and speed page only. A production build in the Claude desktop app's built-in (Chromium) browser. axe-core and other audit tools weren't used.
+
+- **Scripted, in the section:** HTML and SVG text contrast (SVG text against the page behind the chart), control names and target size, with the starting values, delays set, input errors, and the table and notes open. No failures. The same states had no duplicate ids or broken id references on the page.
+- **Text fit:** each of the five classes at 1 km and at its longest range, with delays unset, zero or small, and 600 minutes each. At 320 px and 1280 px, with and without WCAG text spacing, and at 1280 px with the root text size set to 38px (about double). No SVG text was cut off or overlapping, no text was under the contrast minimum and the page didn't scroll sideways.
+- **Keyboard, at 640 × 360:** Tab went from the class box through the other boxes, the table button, the chart's point and the notes. Each stayed on screen with a visible outline or ring. Escape closed the chart's tooltip. An arrow key moving between the two points was checked on the dev server.
+- **Fixed:** with text spacing at 320 px, the drawing's longer labels were cut off (1.4.12). Each is now two lines. A very short nominal time also read as "0 min"; it now reads "under 0.1 min".
+- **Not checked:** a screen reader, including how often the result sentence, a live region, is read while typing; Firefox, Safari, touch devices, forced colors, printing and a projector.
+- **Seen on the same page, not fixed here:** with text spacing at 320 px, some text is also cut off in the range chart and the nominal time chart.

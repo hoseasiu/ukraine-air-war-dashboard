@@ -50,11 +50,14 @@ export function delayEntry(raw: string): Entry {
 /** The reader's delay as they set it: "2.5 min". */
 export const delayText = (minutes: number) => `${number.format(minutes)} min`;
 
+/** A time above zero. One too short to round to a figure isn't shown as zero. */
+export const timeText = (minutes: number) => (minutes < 0.05 ? "under 0.1 min" : durationText(minutes));
+
 /** Nominal time less both delays, in words. Zero or less means nothing is left. */
 export function leftText(minutes: number): string {
   // Differences of decimals can miss zero by a rounding error.
   if (Math.abs(minutes) < 1e-9) return "Nothing left";
-  const size = Math.abs(minutes) < 0.05 ? "under 0.1 min" : durationText(Math.abs(minutes));
+  const size = timeText(Math.abs(minutes));
   return minutes > 0 ? size : `Nothing left (the delays are ${size} longer)`;
 }
 
@@ -107,8 +110,8 @@ export function budgetSummary(rows: readonly BudgetRow[]): string {
   const [fast, slow] = rows;
   if (!fast || !slow) return "";
   const times =
-    `Over ${number.format(fast.km)} km, the nominal time is ${durationText(fast.nominal)} at the fastest ` +
-    `published speed and ${durationText(slow.nominal)} at the slowest.`;
+    `Over ${number.format(fast.km)} km, the nominal time is ${timeText(fast.nominal)} at the fastest ` +
+    `published speed and ${timeText(slow.nominal)} at the slowest.`;
   if (fast.left === null || slow.left === null) return `${times} Set both delays to see what’s left.`;
   const delays = delayText(fast.detection! + fast.alert!);
   const left = (row: BudgetRow, which: string) => `At the ${which} speed: ${leftText(row.left!)}.`;

@@ -9,6 +9,7 @@ import {
   distanceEntry,
   leftText,
   MAX_DELAY_MIN,
+  timeText,
 } from "../src/flight/budgetData.ts";
 import { classBands, hasBand, nominalMinutes, parsePublishedFigures } from "../src/flight/flightData.ts";
 import { parseWeapons } from "../src/weapons/weaponData.ts";
@@ -55,6 +56,11 @@ test("nothing left is said in words, with how far the delays run past", () => {
   assert.match(some, /At the fastest speed: Nothing left \(the delays are 5 min longer\)\./);
   assert.match(some, /At the slowest speed: 5 min\./);
   assert.ok(!some.includes(".."));
+});
+
+test("a very short nominal time is never shown as zero", () => {
+  assert.equal(timeText(0.006), "under 0.1 min");
+  assert.match(budgetSummary(budgetRows(band, 0.1, null, null)), /nominal time is under 0\.1 min at the fastest/);
 });
 
 test("the boxes accept only distances within the class's range, and bounded delays", () => {

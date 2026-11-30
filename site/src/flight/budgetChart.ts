@@ -20,17 +20,18 @@ import {
   delayText,
   distanceEntry,
   leftText,
+  timeText,
   type BudgetRow,
   type Entry,
 } from "./budgetData.ts";
-import { durationText, hasBand, type ClassBand, type NoBand } from "./flightData.ts";
+import { hasBand, type ClassBand, type NoBand } from "./flightData.ts";
 import { sourceLine, WARNING_CAVEAT } from "./notes.ts";
 import { drawingRoot, text, tickStep, ticks } from "./svgText.ts";
 
 /** Where the distance box starts. It's only an example, and the reader changes it. */
 const START_KM = 500;
 
-const ROW = 104;
+const ROW = 144;
 const BAR = 34;
 const AXIS = 56;
 /** Room for the last tick's number. */
@@ -100,10 +101,12 @@ function draw(rows: readonly BudgetRow[], width: number): Drawing<BudgetRow> {
 
   const targets: Target<BudgetRow>[] = [];
   rows.forEach((row, index) => {
-    const y = index * ROW + 28;
+    const y = index * ROW + 48;
     const set = row.left !== null;
+    // Short lines, so none is cut off when a reader widens the text spacing.
     svg.append(
-      text(0, y - 10, `${row.speed}, ${row.kmh}: nominal time ${durationText(row.nominal)}`, { "font-weight": 700 }),
+      text(0, y - 30, `${row.speed}, ${row.kmh}:`, { "font-weight": 700 }),
+      text(0, y - 10, `nominal time ${timeText(row.nominal)}`, { "font-weight": 700 }),
     );
     if (set) {
       const detection = row.detection!;
@@ -123,7 +126,8 @@ function draw(rows: readonly BudgetRow[], width: number): Drawing<BudgetRow> {
       // A pale edge, so the marker shows against the dark delay too.
       svgElement("line", { class: "budget-end-edge", ...mark }),
       svgElement("line", { class: "budget-end", ...mark }),
-      text(0, y + BAR + 22, set ? `Left after the delays: ${leftText(row.left!)}` : "Delays not both set"),
+      text(0, y + BAR + 22, set ? "Left after the delays:" : "Delays not both set"),
+      text(0, y + BAR + 42, set ? leftText(row.left!) : ""),
     );
     const shape = svgElement("rect", { x: 0, y, width: width - RIGHT, height: BAR, fill: "transparent" });
     svg.append(shape);
@@ -288,7 +292,7 @@ export function budgetChart(
         { key: "kmh", label: "Speed", type: "text" },
         { key: "classId", label: "Weapon class", type: "class" },
         { key: "km", label: "Distance (km)", type: "number", measure: "nominal_range" },
-        { key: "nominal", label: "Nominal time", type: "number", measure: "nominal_time", format: durationText },
+        { key: "nominal", label: "Nominal time", type: "number", measure: "nominal_time", format: timeText },
         {
           key: "detection",
           label: "Detection delay you set",
