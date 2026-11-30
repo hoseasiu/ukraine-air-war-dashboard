@@ -14,7 +14,7 @@ A static teaching dashboard on Russia's missile and drone campaign against Ukrai
 4. **Keep raw source column names in `data/raw/`.** All renaming happens in one mapping module.
 5. **Define weapon-class colors once** and import them everywhere. Don't rely on color alone.
 6. **Describe changes around annotated events neutrally.** No causal language unless an analysis supports it.
-7. **No real-time data, and nothing that could work as live targeting or warning information.** This is a retrospective tool.
+7. **No real-time data, and nothing that could work as live targeting or warning information.** This is a retrospective tool. Analysis that informs the design of future warning systems is in scope, including flight times and distances by weapon class, launch area or oblast. Show them as ranges of published nominal estimates with their sources, and never as guidance for when to take shelter or for an attack under way.
 8. **Don't guess.** If something is ambiguous, add the question under "Open" in [docs/plan.md](docs/plan.md) §11 and raise it on the issue.
 9. **Never commit `archive.zip`, any other archive, or anything in `data/raw/`** (except `.gitkeep`). Don't force-add ignored files.
 10. **Kaggle-derived files in `data/processed/` stay CC BY-NC-SA 4.0.** Redistribution is allowed (#1), with attribution, a note of changes, noncommercial use and the same license on adapted data. Ship that notice with the first processed files. See [docs/data-audit.md](docs/data-audit.md#license-and-redistribution).
