@@ -36,8 +36,10 @@ function draw(rows: readonly RangeRow[], width: number): Drawing<RangeRow> {
   const max = Math.ceil(furthest / step) * step;
   const x = (value: number) => left + ((right - left) * value) / max;
 
-  // Names wrap by an estimate of how many characters fit the label column.
-  const perLine = Math.floor(labelWidth / (FONT * 0.5));
+  // Names wrap by an estimate of how many characters fit the label column, with
+  // room for a reader who widens the text spacing (WCAG 1.4.12). The drawing
+  // isn't redrawn then, so the room has to be there from the start.
+  const perLine = Math.floor(labelWidth / (FONT * 0.57));
   const placed: Placed[] = [];
   let top = AXIS;
   for (const classId of PRIMER_CLASS_IDS) {
