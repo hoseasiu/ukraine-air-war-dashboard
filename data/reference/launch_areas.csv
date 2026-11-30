@@ -1,0 +1,72 @@
+token,place,kind,country,area_iso,lat,lon,precision,origin_use,location_source,note
+Astrakhan oblast,Astrakhan oblast,region,RU,RU-AST,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+"Astrakhan oblast, Kapustin Yar",Kapustin Yar test range,test_range,RU,,48.57,46.30,point,reported,https://www.wikidata.org/wiki/Q753201,The source gives this point to 0.01 degrees.
+"Balaklava, Crimea",Balaklava,settlement,UA,,44.51,33.60,point,reported,https://www.wikidata.org/wiki/Q748363,
+Belarus,Belarus,country,BY,BY,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:BY,
+"Belbek, Crimea",Belbek airfield (Sevastopol International Airport),air_base,UA,,44.68,33.58,point,reported,https://www.wikidata.org/wiki/Q2985601,"Drone rows only, with no carrier."
+Belgorod,Belgorod,settlement,RU,,50.60,36.60,point,reported,https://www.wikidata.org/wiki/Q3323,"Taken as the city, since the data write the region as 'Belgorod oblast'. The source gives this point to 0.1 degrees."
+Belgorod oblast,Belgorod oblast,region,RU,RU-BEL,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Berdiansk,Berdiansk,settlement,UA,,46.76,36.79,point,reported,https://www.wikidata.org/wiki/Q33292,
+Black Sea,Black Sea,sea,,,,,unplaced,none,,"Sea: left unplaced (owner, #93)."
+"Black Sea, Anapa","Black Sea, Anapa",sea,,,,,unplaced,none,,"Part of the Black Sea near Anapa, with no extent given. Sea: left unplaced (owner, #93)."
+"Black Sea, Feodosia","Black Sea, Feodosia",sea,,,,,unplaced,none,,"Part of the Black Sea near Feodosia, with no extent given. Sea: left unplaced (owner, #93)."
+"Black Sea, Novorossiysk","Black Sea, Novorossiysk",sea,,,,,unplaced,none,,"Part of the Black Sea near Novorossiysk, with no extent given. Sea: left unplaced (owner, #93)."
+"Black Sea, Yalta","Black Sea, Yalta",sea,,,,,unplaced,none,,"Part of the Black Sea near Yalta, with no extent given. Sea: left unplaced (owner, #93)."
+Bleak Sea,Black Sea,sea,,,,,unplaced,none,,"Misspelling of Black Sea. Sea: left unplaced (owner, #93)."
+Bryansk oblast,Bryansk oblast,region,RU,RU-BRY,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+"Bryansk oblast, Seshcha",Seshcha,settlement,RU,,53.73,33.33,point,reported,https://www.wikidata.org/wiki/Q4418134,"Drone rows only, with no carrier."
+"Cape Tarkhankut, Crimea",Cape Tarkhankut,cape,UA,,45.35,32.50,point,reported,https://www.wikidata.org/wiki/Q4452225,"One row's carrier is a Tu-22M3. A cape isn't an air base, so it's taken as the reported launch area."
+Caspian Sea,Caspian Sea,sea,,,,,unplaced,none,,"Sea: left unplaced (owner, #93)."
+"Caspian Sea, Engels-2","Caspian Sea, Engels-2",two_areas,,,,,unplaced,none,,"Names a sea and an aircraft base without saying which was the launch area. Seas are left unplaced and the base's origin is unknown (owner, #93)."
+"Caspian Sea, Saratov oblast","Caspian Sea, Saratov oblast",two_areas,,,,,unplaced,none,,Names a sea and a region without saying which was the launch area.
+"Chauda, Crimea",Cape Chauda,cape,UA,,45.00,35.84,point,reported,https://www.wikidata.org/wiki/Q4507792,"The source item is the natural monument at Cape Chauda. One row's carrier, a Tu-22M3, is on a row of ground-launched Iskander-M that also names Dzhankoi."
+Crimea,Crimea (the peninsula),region,UA,UA-43;UA-40,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:UA,"Taken as the peninsula with Sevastopol, since the data also write 'Sevastopol, Crimea'."
+Donetsk oblast,Donetsk oblast,region,UA,UA-14,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:UA,
+"Dzhankoi, Crimea",Dzhankoi,settlement,UA,,45.71,34.39,point,reported,https://www.wikidata.org/wiki/Q161978,"One row's carrier, a Tu-22M3, is on a row of ground-launched Iskander-M that also names Chauda."
+east,east,direction,,,,,unplaced,none,,"Compass direction with no reference place: left unplaced (owner, #93)."
+eastern coast of Sea of Azov,eastern coast of the Sea of Azov,sea_coast,,,,,unplaced,none,,"A coast with no extent given. Left unplaced, as seas are (owner, #93)."
+Engels-2,Engels-2 air base,air_base,RU,,51.48,46.21,point,unknown,https://www.wikidata.org/wiki/Q689065,"Aircraft base: its rows name the aircraft that carried the weapons, so it may be where they took off, not where they were launched. Origin unknown by default (owner, #93)."
+Hvardiiske,Hvardiiske,ambiguous,,,,,unplaced,none,,"Settlements in Crimea and in Zaporizhzhia oblast have this name, and the row doesn't say which."
+"Hvardiiske, Crimea","Hvardiiske, Crimea",settlement,UA,,45.11,34.01,point,reported,https://www.wikidata.org/wiki/Q2394414,
+"Kacha, Crimea",Kacha,settlement,UA,,44.78,33.54,point,reported,https://www.wikidata.org/wiki/Q2626746,
+Kherson oblast,Kherson oblast,region,UA,UA-65,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:UA,
+Krasnodar Krai,Krasnodar Krai,region,RU,RU-KDA,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Kursk oblast,Kursk oblast,region,RU,RU-KRS,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Lipetsk oblast,Lipetsk oblast,region,RU,RU-LIP,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Luhansk oblast,Luhansk oblast,region,UA,UA-09,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:UA,
+Melitopol,Melitopol,settlement,UA,,46.85,35.37,point,unknown,https://www.wikidata.org/wiki/Q33349,"Its rows' carrier is the Su-35 fighter, and the token may stand for the town's air base, so it may be where the aircraft took off. Origin unknown by default (owner, #93)."
+Millerovo,Millerovo,settlement,RU,,48.92,40.40,point,reported,https://www.wikidata.org/wiki/Q158872,
+Morozovsk,Morozovsk,settlement,RU,,48.35,41.83,point,unknown,https://www.wikidata.org/wiki/Q159222,"Its row's carrier is the Su-35 fighter, with a guided bomb, so the token may stand for the air base it took off from. Origin unknown by default (owner, #93)."
+Nizhny Novgorod oblast,Nizhny Novgorod oblast,region,RU,RU-NIZ,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+north,north,direction,,,,,unplaced,none,,"Compass direction with no reference place: left unplaced (owner, #93)."
+north-east,north-east,direction,,,,,unplaced,none,,"Compass direction with no reference place: left unplaced (owner, #93)."
+Olenegorsk,Olenegorsk,settlement,RU,,68.15,33.28,point,unknown,https://www.wikidata.org/wiki/Q176364,"Its row's carriers are Tu-160 and Tu-95 bombers, which fly from Olenya air base by the town, so it may be where they took off. Origin unknown by default (owner, #93)."
+Olenya,Olenya air base,air_base,RU,,68.15,33.47,point,unknown,https://www.wikidata.org/wiki/Q1984972,"Aircraft base: its rows name the aircraft that carried the weapons, so it may be where they took off, not where they were launched. Origin unknown by default (owner, #93)."
+Orenburg oblast,Orenburg oblast,region,RU,RU-ORE,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Oryol oblast,Oryol oblast,region,RU,RU-ORL,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Primorsko-Akhtarsk,Primorsko-Akhtarsk,settlement,RU,,46.05,38.18,point,reported,https://www.wikidata.org/wiki/Q184095,
+Rostov oblast,Rostov oblast,region,RU,RU-ROS,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Ryazan oblast,Ryazan oblast,region,RU,RU-RYA,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Samara oblast,Samara oblast,region,RU,RU-SAM,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Saratov oblast,Saratov oblast,region,RU,RU-SAR,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Savasleyka,Savasleyka air base,air_base,RU,,55.44,42.31,point,unknown,https://www.wikidata.org/wiki/Q4403693,"Aircraft base: its rows name the aircraft that carried the weapons, so it may be where they took off, not where they were launched. Origin unknown by default (owner, #93)."
+Sea of Azov,Sea of Azov,sea,,,,,unplaced,none,,"Sea: left unplaced (owner, #93)."
+"Sevastopol, Crimea",Sevastopol,settlement,UA,,44.60,33.52,point,reported,https://www.wikidata.org/wiki/Q7525,"Carriers: a K-300P Bastion-P coastal launcher, and a Tu-22M3 on a row that also names Kursk oblast."
+Shatalovo,Shatalovo,settlement,RU,,54.33,32.47,point,reported,https://www.wikidata.org/wiki/Q4520843,"Drone rows only, with no carrier."
+Shaykovka,Shaykovka air base,air_base,RU,,54.23,34.37,point,unknown,https://www.wikidata.org/wiki/Q4519462,"Aircraft base: its rows name the aircraft that carried the weapons, so it may be where they took off, not where they were launched. Origin unknown by default (owner, #93)."
+Smolensk oblast,Smolensk oblast,region,RU,RU-SMO,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Soltsy-2,Soltsy-2 air base,air_base,RU,,58.15,30.33,point,unknown,https://www.wikidata.org/wiki/Q4428571,"Aircraft base: its rows name the aircraft that carried the weapons, so it may be where they took off, not where they were launched. Origin unknown by default (owner, #93)."
+south,south,direction,,,,,unplaced,none,,"Compass direction with no reference place: left unplaced (owner, #93)."
+south-east,south-east,direction,,,,,unplaced,none,,"Compass direction with no reference place: left unplaced (owner, #93)."
+Taganrog,Taganrog,settlement,RU,,47.23,38.90,point,reported,https://www.wikidata.org/wiki/Q170513,
+Tambov oblast,Tambov oblast,region,RU,RU-TAM,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Tokmak,Tokmak,settlement,UA,,47.25,35.71,point,reported,https://www.wikidata.org/wiki/Q760235,
+Tula oblast,Tula oblast,region,RU,RU-TUL,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Volgodonsk,Volgodonsk,settlement,RU,,47.52,42.15,point,reported,https://www.wikidata.org/wiki/Q133175,"Its rows' carriers are Tu-95MS and Tu-160 bombers. The token names a town, not an air base, so it's taken as the reported launch area."
+Volgograd oblast,Volgograd oblast,region,RU,RU-VGG,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Vologda oblast,Vologda oblast,region,RU,RU-VLG,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Voronezh oblast,Voronezh oblast,region,RU,RU-VOR,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,
+Yeysk,Yeysk,settlement,RU,,46.71,38.27,point,reported,https://www.wikidata.org/wiki/Q135616,
+Zaporizhzhia oblast,Zaporizhzhia oblast,region,UA,UA-23,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:UA,
+"Zaporizhzhia oblast, Prymorsk",Prymorsk,settlement,UA,,46.74,36.35,point,reported,https://www.wikidata.org/wiki/Q760230,
+Кursk oblast,Kursk oblast,region,RU,RU-KRS,,,region,reported,https://www.iso.org/obp/ui/#iso:code:3166:RU,The raw text starts with a Cyrillic letter; the pipeline reads it as Kursk oblast.

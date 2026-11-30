@@ -62,6 +62,19 @@ def test_every_raw_model_string_has_a_class():
     assert {r["model"] for r in raw_rows(KAGGLE_DAILY)} - mapped == set()
 
 
+def test_every_raw_launch_place_token_has_one_location_row():
+    with (REFERENCE_DIR / "launch_areas.csv").open(encoding="utf-8", newline="") as f:
+        listed = Counter(r["token"] for r in csv.DictReader(f))
+    found = {
+        token.strip()
+        for row in raw_rows(KAGGLE_DAILY)
+        for token in row["launch_place"].split(" and ")
+        if token.strip()
+    }
+    assert {t for t in found if listed[t] != 1} == set()
+    assert set(listed) - found == set()
+
+
 def test_monthly_launches_reconcile_with_the_raw_rows():
     classes = {r["model"]: r["class"] for r in raw_rows("model_classes.csv", REFERENCE_DIR)}
     counted = {

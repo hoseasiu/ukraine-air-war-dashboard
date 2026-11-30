@@ -12,6 +12,7 @@ from pipeline.budget import BUDGET_BYTES, check_budget, font_sizes, reference_si
 from pipeline.columns import read_raw
 from pipeline.errors import PipelineError
 from pipeline.gazetteer import load_gazetteer
+from pipeline.launch_areas import check_launch_places, load_launch_areas
 from pipeline.sources import (
     ALERTS_COMMIT,
     ALERTS_REPO,
@@ -110,6 +111,7 @@ def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFEREN
         "license": "MIT",
     }
     monthly, daily = build_tables(alerts[OFFICIAL], load_gazetteer(reference_dir), alert_source)
+    check_launch_places(kaggle[KAGGLE_DAILY], load_launch_areas(reference_dir))
     kaggle_source = {"url": KAGGLE_URL, "license": KAGGLE_LICENSE}
     nights, monthly_by_class, reconciliation = build_strike_tables(
         kaggle[KAGGLE_DAILY], load_weapon_classes(reference_dir), kaggle_source

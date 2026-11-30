@@ -13,6 +13,7 @@ from pipeline.budget import BUDGET_BYTES
 from pipeline.build import build
 from pipeline.columns import COLUMNS, read_raw
 from pipeline.errors import PipelineError
+from pipeline.launch_areas import COLUMNS as LAUNCH_AREA_COLUMNS
 from pipeline.sources import KAGGLE_DAILY, KAGGLE_REFERENCE, fetch_alerts
 
 ALERTS = ("official_data_en.csv", "volunteer_data_en.csv")
@@ -71,6 +72,7 @@ def reference(tmp_path):
               [{"class": "mixed", "counts_in_totals": "yes", "own_intercept_rate": "no"}])
     write_csv(folder / "model_classes.csv", ["model", "class"],
               [{"model": "Тест", "class": "mixed"}])
+    write_csv(folder / "launch_areas.csv", list(LAUNCH_AREA_COLUMNS))
     return folder
 
 
@@ -118,6 +120,20 @@ def test_bad_alerts_leave_no_outputs(raw, reference, tmp_path):
 def test_unmapped_model_fails_the_build_and_leaves_no_outputs(raw, reference, tmp_path):
     write_csv(reference / "model_classes.csv", ["model", "class"])
     with pytest.raises(PipelineError, match="no class in model_classes.csv"):
+        build(raw, tmp_path / "processed", checksums(raw), reference)
+    assert not (tmp_path / "processed").exists()
+
+
+def test_unmapped_launch_place_fails_the_build_and_leaves_no_outputs(raw, reference, tmp_path):
+    write_csv(raw / KAGGLE_DAILY, list(COLUMNS[KAGGLE_DAILY]), [{
+        "time_start": "2030-02-28", "time_end": "2030-03-01", "model": "Тест",
+        "launched": "1", "source": "kpszsu/posts/1", "launch_place": "Testova and Nowhere ",
+    }])
+    write_csv(reference / "launch_areas.csv", list(LAUNCH_AREA_COLUMNS), [{
+        "token": "Testova", "place": "Testova", "kind": "direction",
+        "precision": "unplaced", "origin_use": "none", "note": "made up",
+    }])
+    with pytest.raises(PipelineError, match=r"no row for launch_place token\(s\) \['Nowhere'\]"):
         build(raw, tmp_path / "processed", checksums(raw), reference)
     assert not (tmp_path / "processed").exists()
 
