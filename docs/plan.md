@@ -117,7 +117,7 @@ The original draft of the stops follows. The titles and captions on the site are
 
 ## 6. Free-exploration mode
 
-- **Layout:** three tabs (A. Attacks · B. Defense · E. Alerts) plus a **Data & Methods** page.
+- **Layout:** three chart tabs (Attacks · Defense · Alerts) plus reference pages, including **Data & Methods**. The letters A, B and E name the question groups in §2 and stay in code and docs, but not on the tabs.
 - **Global controls:** date range (brush or slider), weapon-class toggles and an oblast picker for the E tab. Filter state lives in the URL so views can be shared.
 - **Charts:**
   - **A:** stacked monthly bars by class; salvo-size histogram with the massive threshold marked; calendar heatmap; day-of-week bars; small multiples of class mix over time.
@@ -350,6 +350,7 @@ Rules split approval (owner, Nov 30, 2026, #105): the owner approved moving the 
 - Range and speed page approval (owner, Nov 29, 2026, #88): the owner approved the page as it stood in PR 98: its wording, including the new Data & Methods text; the discussion prompt; the flight-profile statements; its place as a tab of its own, named "Range and speed", with a card of class facts below the charts; and the remaining band ends. Those are a ballistic band whose speeds come from one weapon of four, both maximum or single-point speeds, so its times likely understate real ones, and an aeroballistic fast edge at a Mach 10 the cited page says the Kinzhal "may reach", with Mach converted at sea level. The agent summarized these items and didn't quote the text in full. The approval doesn't record a check of any figure or statement against its source, or an accessibility or projector check.
 - Lead-time budget placement (owner, Nov 29, 2026, #96): the warning lead-time budget goes on the Range and speed tab, below its two charts, and is wanted before the lecture. It isn't added to guided mode. The answer doesn't approve its wording.
 - Lead-time budget wording approval (owner, Nov 29, 2026, #96): the owner approved the section's new wording as it stood in PR 103, including its Data & Methods trace and changelog entry, and the 500 km starting distance. The coding agent drafted them, summarized the items and didn't quote the text in full. The section offers no published figure for either delay (the issue makes that optional, and the agent didn't search for one). The approval doesn't record an accessibility or projector check. After it, the accessibility check broke the drawing's labels onto two lines and showed a nominal time too short to round as “under 0.1 min” instead of “0 min” ([review](accessibility-review.md#lead-time-budget-96)).
+- Tab names (owner, Nov 30, 2026): the tabs drop their letters and read "Attacks", "Defense" and "Alerts". The nav is drawn as tabs, with the three chart tabs set apart from the reference pages (weapon classes, range and speed, Data & Methods). Internal names such as "tab A" in code, tests and docs stay.
 
 **Open**
 - Weapon drawings (#89): the coding agent drew the five outlines and chose which weapons to draw; the owner hasn't approved them. To decide: the style; the list (Shahed-136, Kh-101, Iskander-M, Kinzhal and Kh-22, one per class); the new wording on the page and in Data & Methods; the imagery rule's wording; and CC BY 4.0 for the drawings.

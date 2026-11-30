@@ -22,13 +22,21 @@ body:has(.guided) .snapshot {
   font-size: 0.85rem;
 }
 
+body:has(.guided) nav {
+  margin-top: 0;
+  padding-top: var(--space-half);
+}
+
 body:has(.guided) nav a {
   padding-block: 0.2rem;
   font-size: 0.85rem;
 }
 
+body:has(.guided) .nav-actions {
+  padding-bottom: var(--space-half);
+}
+
 body:has(.guided) nav .nav-primary a {
-  margin-block: 0;
   padding-block: 0.1rem;
 }
 
@@ -139,8 +147,19 @@ body:has(.guided) nav .nav-primary a {
     gap: 0 1rem;
   }
 
-  body:has(.guided) nav ul {
-    border-bottom: 0;
+  /* Next to the title, the tabs drop their band and rule. */
+  body:has(.guided) nav {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  body:has(.guided) .nav-tabs a {
+    border-color: transparent;
+  }
+
+  body:has(.guided) .nav-actions {
+    padding-bottom: 0;
   }
 }
 

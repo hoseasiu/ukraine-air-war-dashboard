@@ -20,6 +20,8 @@ export interface Page {
   id: string;
   /** Tab text. */
   nav: string;
+  /** Chart tabs come first, then the reference pages, set apart in the nav. */
+  group: "data" | "reference";
   heading: string;
   /** The filter controls shown under the heading. Leave out for a page that takes none. */
   filters?: {
@@ -62,7 +64,8 @@ const lastAlertMonth = new Intl.DateTimeFormat("en-US", { month: "long", year: "
 export const PAGES: [Page, ...Page[]] = [
   {
     id: "attacks",
-    nav: "A. Attacks",
+    nav: "Attacks",
+    group: "data",
     heading: "Attacks: scale and rhythm",
     filters: { notes: ["Strike data starts Sept 28, 2022."] },
     render(container, filters) {
@@ -71,7 +74,8 @@ export const PAGES: [Page, ...Page[]] = [
   },
   {
     id: "defense",
-    nav: "B. Defense",
+    nav: "Defense",
+    group: "data",
     heading: "Air defense performance",
     filters: { notes: ["Strike data starts Sept 28, 2022."] },
     render(container, filters) {
@@ -80,7 +84,8 @@ export const PAGES: [Page, ...Page[]] = [
   },
   {
     id: "alerts",
-    nav: "E. Alerts",
+    nav: "Alerts",
+    group: "data",
     heading: "Civilian burden from air-raid alerts",
     filters: {
       oblasts: true,
@@ -117,6 +122,7 @@ export const PAGES: [Page, ...Page[]] = [
   {
     id: "weapons",
     nav: "Weapon classes",
+    group: "reference",
     heading: "What the weapon classes include",
     render(container) {
       container.append(primerPage());
@@ -125,6 +131,7 @@ export const PAGES: [Page, ...Page[]] = [
   {
     id: "range-speed",
     nav: "Range and speed",
+    group: "reference",
     heading: "Range, speed and time over distance",
     render(container) {
       container.append(flightPage(), discussion(FLIGHT_PROMPTS));
@@ -133,6 +140,7 @@ export const PAGES: [Page, ...Page[]] = [
   {
     id: "methods",
     nav: "Data & Methods",
+    group: "reference",
     heading: "Data and methods",
     render(container) {
       container.append(methodsPage());
