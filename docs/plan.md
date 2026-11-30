@@ -208,6 +208,8 @@ Forks (#105; built by the coding agent; the owner's approval of the rules split 
 
 Rules split approval (owner, Nov 30, 2026, #105): the owner approved moving the sign-off rules out of `AGENTS.md` into [maintaining.md](maintaining.md). Before approving, they were told that an agent working on this repository now has to open that second file to see which wording is approved. This doesn't review the rest of the #105 work, including the forking guide.
 
+Wording approval (owner, Nov 30, 2026, #102): the owner approved the Data & Methods paragraph saying what the tool isn't for, quoted to them in full, as the second paragraph of Snapshot, replacing that section's sentence "This is a retrospective tool, not for live warning or targeting." They chose it over the issue's draft, which ruled out "warning" without "live" and said all the data ends at the snapshot date. It has no changelog entry, since no data, definition or figure changed. The approval doesn't record an accessibility or projector check.
+
 **Settled (Nov 25, 2026)**
 - Purpose: teaching material for Build for Ukraine 3.0.
 - Scope v1: question families A, B and E.
