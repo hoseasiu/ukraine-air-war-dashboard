@@ -190,6 +190,15 @@ export const TRACES: readonly Trace[] = [
     code: ["site/src/flight/flightData.ts"],
   },
   {
+    figure: "Warning lead-time budget",
+    shownOn: "Range and speed",
+    method:
+      "The distance the reader enters, divided by the same slowest and fastest cited speeds as the nominal time chart, less the two delays the reader enters. The delays are the reader’s assumptions: the site gives no values for them. What’s left is shown only once both are set. It isn’t a flight time or a warning time.",
+    tables: ["weapon_figures.csv", "weapon_members.csv", "weapon_sources.csv"],
+    handCompiled: true,
+    code: ["site/src/flight/budgetData.ts", "site/src/flight/flightData.ts"],
+  },
+  {
     figure: "Speed categories, flight profiles and known gaps by class",
     shownOn: "Range and speed",
     method:

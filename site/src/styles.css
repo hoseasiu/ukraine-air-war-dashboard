@@ -162,6 +162,7 @@ body:not(:has(.guided))
     .methods > section > ul,
     .primer p,
     .flight > p,
+    .budget-controls p,
     .primer-about li,
     .gap-notes dd,
     .glossary dd
