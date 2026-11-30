@@ -24,25 +24,34 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
-const nav = element("nav-list");
+const navTabs = element("nav-list");
+const navActions = element("nav-actions");
 const main = element("main");
 
 const snapshot = element<HTMLTimeElement>("snapshot-date");
 snapshot.dateTime = buildInfo.snapshotDate;
 snapshot.textContent = formatDate(buildInfo.snapshotDate);
 
-function navLink(hash: string, text: string): HTMLAnchorElement {
+function navLink(hash: string, text: string, list: HTMLElement = navTabs): HTMLAnchorElement {
   const link = document.createElement("a");
   link.href = hash;
   link.textContent = text;
   const item = document.createElement("li");
   item.append(link);
-  nav.append(item);
+  list.append(item);
   return link;
 }
 
-const links = new Map<Page, HTMLAnchorElement>(PAGES.map((page) => [page, navLink(`#${page.id}`, page.nav)]));
-const guidedLink = navLink(FIRST_STOP_HASH, "Guided mode");
+const links = new Map<Page, HTMLAnchorElement>(
+  PAGES.map((page, i) => {
+    const link = navLink(`#${page.id}`, page.nav);
+    // The first reference page starts the second group of tabs (styles.css).
+    if (page.group === "reference" && PAGES[i - 1]?.group === "data") link.parentElement!.className = "nav-group-start";
+    return [page, link];
+  }),
+);
+// Guided mode sits apart from the tabs, so it reads as a way in, not a tab.
+const guidedLink = navLink(FIRST_STOP_HASH, "Guided mode", navActions);
 guidedLink.parentElement!.className = "nav-primary";
 const guided = createGuidedMode(main);
 
@@ -74,7 +83,25 @@ function markCurrent(current: HTMLAnchorElement): void {
     if (link === current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  showCurrentTab();
 }
+
+/**
+ * On narrow screens the tabs scroll sideways (styles.css). Keeps the current one in view,
+ * without scrolling the page.
+ */
+function showCurrentTab(): void {
+  const current = navTabs.querySelector<HTMLElement>("[aria-current]");
+  if (!current) return;
+  const strip = navTabs.getBoundingClientRect();
+  const tab = current.getBoundingClientRect();
+  if (tab.left < strip.left || tab.right > strip.right) {
+    navTabs.scrollLeft += tab.left - strip.left - (strip.width - tab.width) / 2;
+  }
+}
+
+// The font changes the tabs' widths when it arrives.
+void document.fonts.ready.then(showCurrentTab);
 
 function render(): void {
   const stop = parseStopHash(window.location.hash);
