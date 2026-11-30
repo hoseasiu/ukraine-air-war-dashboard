@@ -28,6 +28,8 @@ export interface Target<Row> {
   rows: Row[];
   /** For "shape" pointing: the part of the drawing that picks this target. */
   shape?: Element;
+  /** A second part that picks it, such as its row in a list beside the drawing. */
+  otherShape?: Element;
 }
 
 export interface Drawing<Row> {
@@ -353,7 +355,7 @@ export function liveChartFrame<Row extends object>(initial: ChartSpec<Row>): Liv
     element.setAttribute("aria-hidden", "true");
     tooltips.update(
       element,
-      targets.map(({ x, y, rows, shape }) => ({ x, y, shape, content: tooltipContent(rows, spec.columns, flags) })),
+      targets.map(({ rows, ...place }) => ({ ...place, content: tooltipContent(rows, spec.columns, flags) })),
       mark && ((index) => mark(index === null ? null : targets[index]!)),
     );
   }

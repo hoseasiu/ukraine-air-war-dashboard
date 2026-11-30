@@ -142,6 +142,9 @@ function oblastPicker(options: FilterOptions, commit: (change: Partial<Filters>)
   };
 }
 
+/** Send this to the controls after changing the filters without them. */
+export const FILTERS_CHANGED = "filters-changed";
+
 export function filterControls(options: FilterOptions): HTMLElement {
   const section = create("section", "filters");
   section.setAttribute("aria-label", "Filters");
@@ -191,6 +194,9 @@ export function filterControls(options: FilterOptions): HTMLElement {
     action.textContent = open ? "Close" : "Edit";
   });
   reserveSpace(toggle);
+
+  // A change made elsewhere, such as a drag across a chart, is shown and announced like any other.
+  section.addEventListener(FILTERS_CHANGED, () => show(true));
 
   show(false);
   return section;

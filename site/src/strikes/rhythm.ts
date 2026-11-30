@@ -1,6 +1,7 @@
 /** The calendar of nights, day-of-week bars and gaps between massive nights (plan §2 A4). */
 import * as Plot from "@observablehq/plot";
 import { chartFrame, formatMonth, type Target } from "../chart/chartFrame.ts";
+import { cellOutline, linkedMonths, type Cell } from "../chart/monthLink.ts";
 import { drawBand, dateBand } from "../chart/periodBandMarks.ts";
 import { RESTRICTED_BAND } from "../chart/periodBands.ts";
 import { plotTargets } from "../chart/plotTargets.ts";
@@ -151,6 +152,8 @@ export function nightCalendar(selection: Selection, options: { fixed?: boolean }
       const svg = chartSvg(width, Math.ceil(years.length / perRow) * block);
       const byDate = new Map(data.map((row) => [row.date, row]));
       const targets: Target<CalendarRow>[] = [];
+      /** Every date's square, with or without a night, by month. */
+      const cells = new Map<string, Cell[]>();
 
       years.forEach((year, index) => {
         const top = Math.floor(index / perRow) * block + 36;
@@ -182,6 +185,9 @@ export function nightCalendar(selection: Selection, options: { fixed?: boolean }
             svg.append(svgText(x, top - 6, MONTH_NAMES[Number(date.slice(5, 7)) - 1]!, { "font-size": 12 }));
             if (!date.endsWith("-01-01")) edges.push(monthEdge(x, top, cell, position % 7));
           }
+          const own = cells.get(month) ?? [];
+          own.push({ x, y });
+          cells.set(month, own);
           const row = byDate.get(date);
           const square = svgElement("rect", { x: x + 1, y: y + 1, width: cell - 2, height: cell - 2 });
           if (!row) square.setAttribute("class", "calendar-none");
@@ -212,7 +218,14 @@ export function nightCalendar(selection: Selection, options: { fixed?: boolean }
           });
         }
       });
-      return { element: svg, targets };
+      const outline = svgElement("path", { class: "month-link-outline" });
+      svg.append(outline);
+      linkedMonths.add(svg, (month) => outline.setAttribute("d", cellOutline(cells.get(month ?? "") ?? [], cell)));
+      return {
+        element: svg,
+        targets,
+        mark: (target) => linkedMonths.show(target?.rows[0]!.date.slice(0, 7) ?? null),
+      };
     },
   });
 }

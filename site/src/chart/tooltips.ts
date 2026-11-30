@@ -22,6 +22,8 @@ export interface PlacedTooltip {
   y: number;
   /** For "shape" pointing: the part of the drawing that picks this target. */
   shape?: Element;
+  /** A second part that picks it. */
+  otherShape?: Element;
   content: TooltipContent;
 }
 
@@ -120,7 +122,9 @@ export function attachTooltips(stage: HTMLElement, pointer: "x" | "xy" | "shape"
     const bounds = stage.getBoundingClientRect();
     const index =
       pointer === "shape"
-        ? targets.findIndex((target) => target.shape?.contains(event.target as Node))
+        ? targets.findIndex((target) =>
+            [target.shape, target.otherShape].some((part) => part?.contains(event.target as Node)),
+          )
         : nearest(event.clientX - bounds.left, event.clientY - bounds.top);
     if (index < 0) hide();
     else show(index);

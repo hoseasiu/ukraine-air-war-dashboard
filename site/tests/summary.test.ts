@@ -18,7 +18,14 @@ import {
   yearNightRows,
 } from "../src/strikes/strikeData.ts";
 import * as headline from "../src/summary/headlineText.ts";
-import { alertTiles, attackTiles, defenseTiles } from "../src/summary/tileData.ts";
+import {
+  alertComparisonNote,
+  alertTiles,
+  attackTiles,
+  comparisonNote,
+  defenseTiles,
+  earlierMonths,
+} from "../src/summary/tileData.ts";
 import { CLASS_IDS, type ClassId } from "../src/theme/classStyles.ts";
 import { ALERT_LAST_DAY, ALERT_LAST_MONTH, LAST_MONTH, shiftMonth } from "./snapshot.ts";
 
@@ -104,6 +111,56 @@ test("tab E's tiles are an average month for all areas and each compared one", (
     assert.ok(tile.flags.includes("alert_regions_excluded") && tile.flags.includes("alert_granularity_change"));
   }
   assert.deepEqual(alertTiles(alerts, areas, DEFAULT_COMPARISON, [], { from: shiftMonth(ALERT_LAST_MONTH, 1), to: shiftMonth(ALERT_LAST_MONTH, 3) }), []);
+});
+
+const table = { firstDay: "2022-09-28", lastDay: "2026-11-21" };
+
+test("months are compared with a year earlier only for 12 or fewer that the data had in full", () => {
+  assert.deepEqual(earlierMonths(["2024-11", "2024-12"], table), ["2023-11", "2023-12"]);
+  // September 2022 is partial.
+  assert.equal(earlierMonths(["2023-09"], table), null);
+  assert.deepEqual(earlierMonths(["2023-10"], table), ["2022-10"]);
+  const thirteen = Array.from({ length: 13 }, (_, i) => (i < 12 ? `2024-${String(i + 1).padStart(2, "0")}` : "2025-01"));
+  assert.equal(earlierMonths(thirteen, table), null);
+  assert.match(comparisonNote(table, thirteen), /choose 12 months or fewer/);
+  assert.match(comparisonNote(table, ["2023-01"]), /doesn’t cover/);
+  assert.equal(comparisonNote(table, ["2024-01"]), "");
+  assert.equal(comparisonNote(table, []), "");
+  assert.equal(alertComparisonNote(alerts, { from: "2024-01", to: "2024-12" }), "");
+});
+
+test("a tile’s year-earlier figure is the same figure for those months", () => {
+  const now = attackTiles(strikes, nights, { from: "2024-01", to: "2024-12", classes: CLASS_IDS });
+  const then = attackTiles(strikes, nights, { from: "2023-01", to: "2023-12", classes: CLASS_IDS });
+  for (const [index, tile] of now.entries()) {
+    assert.equal(tile.earlier!.value, then[index]!.value);
+    assert.deepEqual(tile.earlier!.period, { from: "2023-01-01", to: "2023-12-31" });
+  }
+  assert.ok(attackTiles(strikes, nights, everything).every((tile) => !tile.earlier));
+
+  const share = defenseTiles(rates, { from: "2025-01", to: "2025-06", classes: CLASS_IDS });
+  const before = defenseTiles(rates, { from: "2024-01", to: "2024-06", classes: CLASS_IDS });
+  for (const [index, tile] of share.entries()) {
+    assert.equal(tile.earlier!.value, before[index]!.value);
+    // Rule 2: the caveat stays with both figures.
+    assert.ok(tile.flags.includes("destroyed_includes_ew"));
+  }
+
+  const range = { from: "2025-01", to: "2025-12" };
+  const hours = alertTiles(alerts, areas, DEFAULT_COMPARISON, [], range);
+  const earlier = alertTiles(alerts, areas, DEFAULT_COMPARISON, [], { from: "2024-01", to: "2024-12" });
+  assert.deepEqual(hours.map((tile) => tile.earlier!.value), earlier.map((tile) => tile.value));
+});
+
+test("a tile’s badges cover its year-earlier figure too, and a partial month is said not to be like for like", () => {
+  // The months shown are after the restriction began, so every launch tile keeps its flag (rule 3).
+  const late = attackTiles(strikes, nights, { from: "2026-09", to: "2026-10", classes: CLASS_IDS });
+  for (const tile of late) assert.ok(tile.flags.includes("ballistic_restricted"), tile.id);
+  const partial = attackTiles(strikes, nights, { from: "2026-08", to: LAST_MONTH, classes: CLASS_IDS });
+  if (monthly.last_day.slice(8) < "28") assert.match(partial[0]!.earlier!.caveat!, /Not like for like/);
+  // A share that stops at July 2026 is compared only as far as it counts.
+  const cruise = defenseTiles(rates, { from: "2026-06", to: "2026-10", classes: ["cruise"] });
+  assert.deepEqual(cruise[0]!.earlier!.period, { from: "2025-06-01", to: "2025-07-31" });
 });
 
 /** Every chart headline for the unfiltered tabs. */

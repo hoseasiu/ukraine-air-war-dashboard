@@ -3,6 +3,7 @@
  * markers only place events in time (AGENTS.md rule 6).
  */
 import type { Plot } from "@observablehq/plot";
+import { chartOption, type ChartOption } from "../chart/chartOption.ts";
 import { formatDate } from "../data.ts";
 import { withTerms } from "../glossary/popover.ts";
 import { create, svgText } from "../strikes/shared.ts";
@@ -16,13 +17,35 @@ const RADIUS = 10;
 /** Room above the markers for the y-axis title. */
 const AXIS_TITLE = 20;
 
+/** About how far apart two markers' centers must be so they don't touch. */
+export const MARKER_WIDTH = 2 * RADIUS + 2;
+
+/** How much taller than its usual top margin a chart's must be to hold these markers. */
+export const markerHeadroom = (markers: readonly Marker[]): number =>
+  markers.length ? (Math.max(...markers.map((marker) => marker.row)) + 1) * MARKER_ROW + 4 : 0;
+
+/** The checkbox that turns a chart's markers on and off. With none to show, it says so. */
+export function eventOption(
+  placed: readonly Marker[],
+  on: boolean,
+  onChange: (on: boolean) => void,
+): ChartOption {
+  const note = placed.length
+    ? "They show when cited events happened, not what caused any change."
+    : "No cited event falls in the months shown.";
+  const option = chartOption("Show event markers", note, on && placed.length > 0, onChange);
+  option.input.disabled = !placed.length;
+  return option;
+}
+
 /** Draws into the top margin that the chart left for the markers. */
 export function drawMarkers(plot: (SVGSVGElement | HTMLElement) & Plot, markers: readonly Marker[]): void {
   if (!markers.length) return;
   const x = plot.scale("x")!;
   const baseline = Math.max(...(plot.scale("y")!.range as number[]));
   for (const marker of markers) {
-    const at = Number(x.apply(marker.month)) + x.bandwidth! / 2;
+    // A point scale has no band, so its position is already the month's middle.
+    const at = Number(x.apply(marker.month)) + (x.bandwidth ?? 0) / 2;
     const y = AXIS_TITLE + RADIUS + 2 + marker.row * MARKER_ROW;
     plot.append(
       // Dashed and thin, so it reads as a pointer and not as data.
@@ -38,7 +61,7 @@ export function drawMarkerRules(plot: (SVGSVGElement | HTMLElement) & Plot, mark
   const x = plot.scale("x")!;
   const range = plot.scale("y")!.range as number[];
   for (const marker of markers) {
-    const at = Number(x.apply(marker.month)) + x.bandwidth! / 2;
+    const at = Number(x.apply(marker.month)) + (x.bandwidth ?? 0) / 2;
     plot.append(
       svgElement("line", { x1: at, x2: at, y1: Math.min(...range), y2: Math.max(...range), class: "event-rule" }),
     );

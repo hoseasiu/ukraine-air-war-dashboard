@@ -1,17 +1,21 @@
 /** Monthly launches stacked by class, and the class mix as small multiples (plan §2 A1). */
 import * as Plot from "@observablehq/plot";
 import { chartFrame, formatMonth, liveChartFrame, type ChartSpec, type Target } from "../chart/chartFrame.ts";
+import { chartOption, SAME_SCALE, type ChartOption } from "../chart/chartOption.ts";
 import { monthPeriod, type ColumnSpec } from "../chart/flags.ts";
+import { monthHighlight } from "../chart/monthHighlight.ts";
+import { linkedMonths, type ShowMonth } from "../chart/monthLink.ts";
 import { monthBand } from "../chart/periodBandMarks.ts";
 import { RESTRICTED_BAND } from "../chart/periodBands.ts";
 import { plotTargets } from "../chart/plotTargets.ts";
-import { drawMarkerRules, drawMarkers, eventKey, MARKER_ROW } from "../annotations/eventMarkers.ts";
+import { drawMarkerRules, drawMarkers, eventKey, eventOption, MARKER_ROW } from "../annotations/eventMarkers.ts";
 import { placeMarkers } from "../annotations/markerLayout.ts";
 import { annotations, formatDate, monthlyTable } from "../data.ts";
 import { CLASS_IDS, type ClassId } from "../theme/classStyles.ts";
 import { classFillScale, plotDefaults, titledScale } from "../theme/plot.ts";
 import { mixHeadline, monthlyHeadline } from "../summary/headlineText.ts";
 import { chartSvg, classLabels, create, monthAxisTicks, percent, footnote, strikeSource, svgText, type FixedView } from "./shared.ts";
+import { monthDrag } from "./monthDrag.ts";
 import { launchPanels, monthRows, monthsShown, type MonthChartRow, type Selection } from "./strikeData.ts";
 
 const BASE_COLUMNS: ColumnSpec[] = [
@@ -51,10 +55,15 @@ interface BarsOptions {
   marginTop: number;
   /** Month labels under the axis. A panel above another one leaves them to it. */
   monthLabels: boolean;
+  /** The top of the vertical axis, where panels share one. Left out, it fits these rows. */
+  yMax?: number;
 }
 
 /** One plot of stacked monthly bars. */
-function monthBars(data: readonly MonthChartRow[], { months, width, height, marginTop, monthLabels }: BarsOptions) {
+function monthBars(
+  data: readonly MonthChartRow[],
+  { months, width, height, marginTop, monthLabels, yMax }: BarsOptions,
+) {
   const ticks = monthAxisTicks(months, width);
   return Plot.plot({
     ...plotDefaults,
@@ -62,8 +71,14 @@ function monthBars(data: readonly MonthChartRow[], { months, width, height, marg
     height,
     marginTop,
     marginBottom: monthLabels ? 32 : 8,
+    // Set, because Plot narrows it for a panel without an x axis, and then the panels' months don't line up.
+    marginRight: 20,
     x: { type: "band", domain: months, padding: 0.15, label: null, ...ticks, ...(monthLabels ? {} : { axis: null }) },
-    y: titledScale({ label: "Published launches", grid: true }),
+    y: titledScale({
+      label: "Published launches",
+      grid: true,
+      ...(yMax === undefined ? {} : { domain: [0, yMax], nice: true }),
+    }),
     color: classFillScale(classLabels),
     marks: [
       Plot.barY(data, {
@@ -80,6 +95,9 @@ function monthBars(data: readonly MonthChartRow[], { months, width, height, marg
   }) as SVGSVGElement & Plot.Plot;
 }
 
+/** What a month chart's drawing does when one of its tooltips opens or closes. */
+const hoverMonth = (target: Target<MonthChartRow> | null) => linkedMonths.show(target?.rows[0]!.month ?? null);
+
 /** The two panels' heights between their margins, and the room for each panel's name. */
 const SPLIT_PLOT = { drones: 250, missiles: 220 } as const;
 const SPLIT_TITLE = 24;
@@ -91,6 +109,12 @@ export interface MonthlyChartOptions {
   events?: boolean;
   /** Offers a checkbox that turns the markers on and off, and is told each change. */
   onEventsChange?: (events: boolean) => void;
+  /** Draws both panels on one vertical scale. */
+  sameScale?: boolean;
+  /** Offers a checkbox for that, where there are two panels, and is told each change. */
+  onSameScaleChange?: (sameScale: boolean) => void;
+  /** Lets a mouse or pen drag across the top plot to choose months. */
+  onSelectMonths?: (from: string, to: string) => void;
 }
 
 /**
@@ -106,7 +130,23 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
   const panels = options.fixed ? [] : launchPanels(rows);
   const split = panels.length > 1;
   const placed = placeMarkers(annotations, months);
+  const draggable = options.onSelectMonths !== undefined && rows.length > 0 && months.length > 1;
+  /** Makes a plot's data area one that a drag can choose months from. */
+  function dragOn(plot: SVGSVGElement & Plot.Plot): void {
+    if (!draggable) return;
+    const [left, right] = plot.scale("x")!.range as [number, number];
+    const [bottom, top] = plot.scale("y")!.range as [number, number];
+    monthDrag(plot, {
+      left,
+      right,
+      top,
+      bottom,
+      months,
+      onSelect: options.onSelectMonths!,
+    });
+  }
   let events = options.events ?? false;
+  let sameScale = options.sameScale ?? false;
 
   function describe(): string {
     if (!rows.length) return "No chart: the chosen months and classes have no strike reports.";
@@ -118,7 +158,8 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
       );
     }
     return (
-      `Two bar charts of published launches per month, ${span}, one above the other, each on its own scale. ` +
+      `Two bar charts of published launches per month, ${span}, one above the other, ` +
+      `${sameScale ? "both on the same scale" : "each on its own scale"}. ` +
       panels.map((panel) => `${panel.title}: most in one month, ${largestMonth(panel.rows)}.`).join(" ")
     );
   }
@@ -130,7 +171,8 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
       title: only ? `Monthly launches: ${only}` : "Monthly launches by weapon class",
       headline: options.fixed ? undefined : monthlyHeadline(rows, split),
       subtitle: split
-        ? "Published launches in each month: drones above, missile and mixed classes below. Each panel has its own scale."
+        ? "Published launches in each month: drones above, missile and mixed classes below. " +
+          (sameScale ? "Both panels share one scale." : "Each panel has its own scale.")
         : only
           ? "Published launches in this class, month by month."
           : "Published launches in each month, stacked by weapon class.",
@@ -138,9 +180,16 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
         (only
           ? "Each bar is one month’s published launches in this class, daytime reports included. "
           : "Each bar is one month’s published launches, stacked by weapon class, daytime reports included. ") +
-        (split
-          ? "The two panels share the months but not the vertical scale, because drones far outnumber missiles in " +
-            "most months. Read each height from its own panel’s axis. "
+        (!split
+          ? ""
+          : sameScale
+            ? "The two panels share the months and the vertical scale, so bar heights compare across them. Where one " +
+              "group is far smaller than the other, its bars are short. "
+            : "The two panels share the months but not the vertical scale, because drones far outnumber missiles in " +
+              "most months. Read each height from its own panel’s axis. ") +
+        (draggable
+          ? `With a mouse or pen, drag across the ${split ? "top panel" : "chart"} to show only those months on ` +
+            "this page; from the keyboard, use “Months shown” in the filters, which also brings back the others. "
           : "") +
         (markers.length ? "Each numbered marker sits over the month of an event listed under the chart. " : "") +
         "The first and last months of the data are partial.",
@@ -164,21 +213,29 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
           const targets = plotTargets(plot, data, { x: (r) => r.month, y: (r) => totals.get(r.month) });
           monthBand(plot, months, RESTRICTED_BAND, labelY);
           drawMarkers(plot, markers);
-          return { element: plot, targets };
+          dragOn(plot);
+          linkedMonths.add(plot, monthHighlight(plot, months));
+          return { element: plot, targets, mark: hoverMonth };
         }
 
+        const yMax = sameScale
+          ? Math.max(1, ...launchPanels(data).flatMap((panel) => [...monthTotals(panel.rows).values()]))
+          : undefined;
         const layout = launchPanels(data).map((panel, index, all) => {
           const monthLabels = index === all.length - 1;
           const marginTop = index === 0 ? top : plotDefaults.marginTop;
-          const height = marginTop + SPLIT_PLOT[panel.id] + (monthLabels ? 32 : 8);
+          // On one scale the panels are also the same height, so equal bars look equal.
+          const plotHeight = sameScale ? SPLIT_PLOT.drones : SPLIT_PLOT[panel.id];
+          const height = marginTop + plotHeight + (monthLabels ? 32 : 8);
           return { panel, monthLabels, marginTop, height };
         });
         const svg = chartSvg(width, layout.reduce((sum, part) => sum + SPLIT_TITLE + part.height, 0));
         // One target per month, listing every class in both panels, on the first panel that has the month.
         const targets = new Map<string, Target<MonthChartRow>>();
+        const highlights: ShowMonth[] = [];
         let offset = 0;
         layout.forEach(({ panel, monthLabels, marginTop, height }, index) => {
-          const plot = monthBars(panel.rows, { months, width, height, marginTop, monthLabels });
+          const plot = monthBars(panel.rows, { months, width, height, marginTop, monthLabels, yMax });
           const totals = monthTotals(panel.rows);
           const plotTop = offset + SPLIT_TITLE;
           for (const target of plotTargets(plot, panel.rows, { x: (r) => r.month, y: (r) => totals.get(r.month) })) {
@@ -190,19 +247,45 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
           monthBand(plot, months, RESTRICTED_BAND, index === 0 ? labelY : undefined);
           if (index === 0) drawMarkers(plot, markers);
           else drawMarkerRules(plot, markers);
+          if (index === 0) dragOn(plot);
+          highlights.push(monthHighlight(plot, months));
           plot.setAttribute("x", "0");
           plot.setAttribute("y", String(plotTop));
           svg.append(svgText(4, offset + 18, panel.title, { "font-weight": 700, "font-size": 16 }), plot);
           offset = plotTop + height;
         });
+        linkedMonths.add(svg, (month) => highlights.forEach((highlight) => highlight(month)));
         // In month order, for the keyboard.
-        return { element: svg, targets: months.flatMap((month) => targets.get(month) ?? []) };
+        return { element: svg, targets: months.flatMap((month) => targets.get(month) ?? []), mark: hoverMonth };
       },
     };
   }
 
-  const toggle = options.onEventsChange && rows.length ? eventToggle() : null;
-  const live = liveChartFrame<MonthChartRow>({ ...spec(), controls: toggle?.element });
+  const toggle =
+    options.onEventsChange && rows.length
+      ? eventOption(placed, events, (checked) => {
+          events = checked;
+          options.onEventsChange!(checked);
+          live.update(spec());
+          showKey();
+        })
+      : null;
+  // One chart has only one scale, so there's nothing to match.
+  const scaleToggle =
+    options.onSameScaleChange && split
+      ? chartOption(SAME_SCALE, "Both panels use one vertical scale.", sameScale, (checked) => {
+          sameScale = checked;
+          options.onSameScaleChange!(checked);
+          live.update(spec());
+        })
+      : null;
+  const offered = [scaleToggle, toggle].filter((option): option is ChartOption => option !== null);
+  let controls: HTMLElement | undefined;
+  if (offered.length) {
+    controls = create("div", "chart-options");
+    controls.append(...offered.map((option) => option.element));
+  }
+  const live = liveChartFrame<MonthChartRow>({ ...spec(), controls });
   if (!toggle && !(events && placed.length)) return live.element;
 
   const wrapper = create("div", "event-chart");
@@ -213,29 +296,8 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
     key = events && placed.length ? eventKey(placed, monthlyTable.firstDay) : null;
     if (key) wrapper.append(key);
   }
-  toggle?.input.addEventListener("change", () => {
-    events = toggle.input.checked;
-    options.onEventsChange!(events);
-    live.update(spec());
-    showKey();
-  });
   showKey();
   return wrapper;
-
-  function eventToggle(): { element: HTMLElement; input: HTMLInputElement } {
-    const element = create("div", "chart-option");
-    const label = create("label");
-    const input = create("input");
-    input.type = "checkbox";
-    input.checked = events && placed.length > 0;
-    input.disabled = !placed.length;
-    label.append(input, " Show event markers");
-    const note = placed.length
-      ? "They show when cited events happened, not what caused any change."
-      : "No cited event falls in the months shown.";
-    element.append(label, create("span", "chart-option-note", note));
-    return { element, input };
-  }
 }
 
 const MIX_PLOT_HEIGHT = 150;
@@ -259,16 +321,29 @@ function highestShare(rows: readonly MonthChartRow[]): MonthChartRow | undefined
   return rows.filter((row) => row.share !== null).sort((a, b) => b.share! - a.share!)[0];
 }
 
-export function classMixChart(selection: Selection): HTMLElement {
+export interface ClassMixOptions {
+  /** Draws every panel on one vertical scale. */
+  sameScale?: boolean;
+  /** Offers a checkbox for that, where there's more than one panel, and is told each change. */
+  onSameScaleChange?: (sameScale: boolean) => void;
+}
+
+export function classMixChart(selection: Selection, options: ClassMixOptions = {}): HTMLElement {
   const rows = monthRows(monthlyTable, selection, formatDate);
   const months = monthsShown(monthlyTable, selection.from, selection.to);
-  const spec: ChartSpec<MonthChartRow> = {
+  let sameScale = options.sameScale ?? false;
+  const spec = (): ChartSpec<MonthChartRow> => ({
     title: "Class mix over time",
     headline: mixHeadline(rows, monthlyTable, months, classLabels),
-    subtitle: "Each class’s share of the month’s published launches. Each panel has its own scale.",
+    subtitle:
+      "Each class’s share of the month’s published launches. " +
+      (sameScale ? "All panels share one scale." : "Each panel has its own scale."),
     howToRead:
       "One small panel for each weapon class, all over the same months: its share of each month’s published launches. " +
-      "Each panel has its own vertical scale, so compare timing and shape across panels, not bar heights. " +
+      (sameScale
+        ? "All panels have the same vertical scale, which fits the highest share of any class shown, so bar heights " +
+          "compare across them. "
+        : "Each panel has its own vertical scale, so compare timing and shape across panels, not bar heights. ") +
       "Under each name are the highest share in the months shown, and its month. " +
       "The share is out of all counted classes, including any turned off in the filters.",
     description: rows.length
@@ -300,6 +375,7 @@ export function classMixChart(selection: Selection): HTMLElement {
     sources: [strikeSource()],
     footnote: footnote(NOT_ZERO, "Where missile counts are unpublished, the other classes’ shares are higher than they would otherwise be."),
     draw(data, width) {
+      const sharedTop = sameScale ? highestShare(data)?.share || 1 : undefined;
       const present: ClassId[] = CLASS_IDS.filter((id) => data.some((row) => row.class === id));
       const fits = width >= 6 * MIX_MIN_PANEL ? 6 : width >= 3 * MIX_MIN_PANEL ? 3 : 2;
       const perRow = Math.min(present.length, fits);
@@ -308,6 +384,7 @@ export function classMixChart(selection: Selection): HTMLElement {
       const rowHeight = MIX_LABEL_HEIGHT + MIX_PLOT_HEIGHT;
       const svg = chartSvg(width, Math.ceil(present.length / perRow) * rowHeight);
       const targets: Target<MonthChartRow>[] = [];
+      const highlights: ShowMonth[] = [];
 
       present.forEach((id, index) => {
         const left = (index % perRow) * panelWidth;
@@ -326,11 +403,12 @@ export function classMixChart(selection: Selection): HTMLElement {
           marginTop: 20,
           marginBottom: 26,
           x: { type: "band", domain: months, padding: 0.1, label: null, ...monthAxisTicks(months, panelWidth - 54) },
-          y: { label: null, domain: [0, best?.share || 1], nice: true, ticks: 2, tickFormat: "%", grid: true },
+          y: { label: null, domain: [0, sharedTop ?? (best?.share || 1)], nice: true, ticks: 2, tickFormat: "%", grid: true },
           color: classFillScale(classLabels),
           marks: [Plot.barY(own, { x: "month", y: "share", fill: "class" }), Plot.ruleY([0])],
         }) as SVGSVGElement & Plot.Plot;
         monthBand(plot, months, RESTRICTED_BAND);
+        highlights.push(monthHighlight(plot, months));
         const drawn = own.filter((row) => row.share !== null);
         for (const target of plotTargets(plot, drawn, { x: (r) => r.month, y: (r) => r.share })) {
           targets.push({ ...target, x: target.x + left, y: target.y + top + MIX_LABEL_HEIGHT });
@@ -348,8 +426,18 @@ export function classMixChart(selection: Selection): HTMLElement {
           : "No published share";
         svg.append(svgText(left + 4, top + 16 + lines.length * MIX_LABEL_LINE, highest, { "font-size": 13 }), plot);
       });
-      return { element: svg, targets };
+      linkedMonths.add(svg, (month) => highlights.forEach((highlight) => highlight(month)));
+      return { element: svg, targets, mark: hoverMonth };
     },
-  };
-  return chartFrame(spec);
+  });
+
+  const { onSameScaleChange } = options;
+  if (!onSameScaleChange || new Set(rows.map((row) => row.class)).size < 2) return chartFrame(spec());
+  const option = chartOption(SAME_SCALE, "All panels use one vertical scale.", sameScale, (checked) => {
+    sameScale = checked;
+    onSameScaleChange(checked);
+    live.update(spec());
+  });
+  const live = liveChartFrame<MonthChartRow>({ ...spec(), controls: option.element });
+  return live.element;
 }

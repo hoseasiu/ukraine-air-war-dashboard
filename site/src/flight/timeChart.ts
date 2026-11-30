@@ -4,7 +4,8 @@
  * It's arithmetic on class-level figures, not the time of any flight, with no
  * places (AGENTS.md rule 7).
  */
-import { chartFrame, type Drawing, type Target } from "../chart/chartFrame.ts";
+import { liveChartFrame, type ChartSpec, type Drawing, type Target } from "../chart/chartFrame.ts";
+import { chartOption, SAME_SCALE } from "../chart/chartOption.ts";
 import type { Period } from "../chart/flags.ts";
 import { weaponClasses } from "../data.ts";
 import { CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
@@ -27,7 +28,7 @@ const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 const classLabel = (id: ClassId) => weaponClasses.find((entry) => entry.id === id)!.label;
 
-function draw(bands: readonly (ClassBand | NoBand)[]) {
+function draw(bands: readonly (ClassBand | NoBand)[], sameScale: boolean) {
   return (rows: readonly TimeRow[], width: number): Drawing<TimeRow> => {
     const columns = width >= 820 ? 2 : 1;
     const panelWidth = Math.floor((width - GAP * (columns - 1)) / columns);
@@ -35,6 +36,9 @@ function draw(bands: readonly (ClassBand | NoBand)[]) {
     const targets: Target<TimeRow>[] = [];
     const highlight = svgElement("path", { class: "flight-now", visibility: "hidden" });
     const marks = new Map<Element, string>();
+    // On one scale, every panel's axes run to the longest range and the longest time of any class.
+    const farthest = Math.max(...rows.map((row) => row.km));
+    const longestAny = Math.max(...rows.map((row) => row.longest));
 
     bands.forEach((band, index) => {
       const x0 = (index % columns) * (panelWidth + GAP);
@@ -57,14 +61,16 @@ function draw(bands: readonly (ClassBand | NoBand)[]) {
       );
 
       // Hours only where minutes would run to large numbers.
-      const hours = end.longest > 180;
+      const axisKm = sameScale ? farthest : end.km;
+      const axisMinutes = sameScale ? longestAny : end.longest;
+      const hours = axisMinutes > 180;
       const unit = hours ? 60 : 1;
-      const step = tickStep(end.longest / unit, 4);
-      const top = Math.ceil(end.longest / unit / step) * step;
+      const step = tickStep(axisMinutes / unit, 4);
+      const top = Math.ceil(axisMinutes / unit / step) * step;
       const left = x0 + LEFT;
       const right = x0 + panelWidth - RIGHT;
       const baseline = y0 + HEAD + PLOT;
-      const x = (km: number) => left + ((right - left) * km) / end.km;
+      const x = (km: number) => left + ((right - left) * km) / axisKm;
       const y = (minutes: number) => baseline - (PLOT * (minutes / unit)) / top;
 
       svg.append(text(x0, y0 + HEAD - 14, hours ? "Nominal time, hours" : "Nominal time, minutes"));
@@ -75,8 +81,8 @@ function draw(bands: readonly (ClassBand | NoBand)[]) {
           text(left - 8, at + 5, number.format(value), { "text-anchor": "end" }),
         );
       }
-      const distanceStep = tickStep(end.km, panelWidth > 380 ? 5 : 3);
-      for (const value of ticks(end.km, distanceStep)) {
+      const distanceStep = tickStep(axisKm, panelWidth > 380 ? 5 : 3);
+      for (const value of ticks(axisKm, distanceStep)) {
         svg.append(text(x(value), baseline + 22, number.format(value), { "text-anchor": "middle" }));
       }
       svg.append(text(right, baseline + 44, "Distance, km", { "text-anchor": "end" }));
@@ -136,7 +142,8 @@ export function timeChart(
   coverage: Period,
 ): HTMLElement {
   const missing = bands.filter((band) => !hasBand(band));
-  return chartFrame<TimeRow>({
+  let sameScale = false;
+  const spec = (): ChartSpec<TimeRow> => ({
     title: "Nominal time over distance, by weapon class",
     subtitle: WARNING_CAVEAT,
     howToRead:
@@ -146,7 +153,11 @@ export function timeChart(
       "S-300 and S-400 speeds are left out because they’re published for air defense. " +
       "Distances run from zero to the longest published range in the class. The two speeds and that range may belong " +
       "to different weapons, so no single weapon need fit the whole band, and weapons with no cited speed aren’t in " +
-      "it. Each panel has its own scales: compare the numbers, not the slopes. " +
+      "it. " +
+      (sameScale
+        ? "All panels have the same distance and time scales, so lengths and slopes compare across them. A class " +
+          "with a short range fills only the near part of its panel. "
+        : "Each panel has its own scales: compare the numbers, not the slopes. ") +
       "A nominal time holds one speed for the whole distance. It isn’t a flight time. The sources mix cruise, " +
       "maximum and brief peak speeds, and holding a maximum or peak all the way gives a shorter time than reaching " +
       "it for only part of the way. " +
@@ -180,6 +191,12 @@ export function timeChart(
     coverage,
     pointer: "shape",
     sources: [weaponSource(sources)],
-    draw: draw(bands),
+    draw: draw(bands, sameScale),
   });
+  const option = chartOption(SAME_SCALE, "All panels use the same distance and time axes.", false, (checked) => {
+    sameScale = checked;
+    live.update(spec());
+  });
+  const live = liveChartFrame<TimeRow>({ ...spec(), controls: option.element });
+  return live.element;
 }

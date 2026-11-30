@@ -195,6 +195,8 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 
 ## 11. Decisions
 
+**Visual-analytics changes (owner, Nov 30, 2026, #120).** The owner asked for a same-scale toggle wherever neighboring charts have different scales, and, from options the coding agent put to them, chose year-earlier figures on the summary tiles over sparklines. They haven’t reviewed any of the new wording, including what the range and speed page (#88) shows with the toggle on.
+
 **Purpose restated (owner, Nov 29, 2026, #104).** The owner said that tying the repo to lectures and lecture dates was a misinterpretation: the website isn't meant to be used directly as a lecture tool, but to bootstrap data for a range of related projects in the Build for Ukraine class. The owner chose these from options the coding agent put to them, then approved the agent's plan:
 - **Main use:** teams fork the code. The agent had suggested putting data first, with forking and the site both supported.
 - **Guided mode:** kept as a self-paced data tour, without lecture timing, projector or rehearsal requirements. Changed captions still need the owner's approval.

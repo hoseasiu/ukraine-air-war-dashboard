@@ -1,11 +1,16 @@
 /** Reported intercept rate by month, one panel per weapon class (plan §2 B1). */
 import * as Plot from "@observablehq/plot";
-import { chartFrame, formatMonth, type Target } from "../chart/chartFrame.ts";
+import { formatMonth, liveChartFrame, type ChartSpec, type Target } from "../chart/chartFrame.ts";
+import { chartOption, SAME_SCALE, type ChartOption } from "../chart/chartOption.ts";
 import { monthPeriod } from "../chart/flags.ts";
+import { drawMarkerRules, drawMarkers, eventKey, eventOption, markerHeadroom, MARKER_WIDTH } from "../annotations/eventMarkers.ts";
+import { placeMarkers } from "../annotations/markerLayout.ts";
+import { monthHighlight } from "../chart/monthHighlight.ts";
+import { linkedMonths, type ShowMonth } from "../chart/monthLink.ts";
 import { monthBand } from "../chart/periodBandMarks.ts";
 import { RESTRICTED_BAND } from "../chart/periodBands.ts";
 import { plotTargets } from "../chart/plotTargets.ts";
-import { rateTable } from "../data.ts";
+import { annotations, rateTable } from "../data.ts";
 import {
   chartSvg,
   classLabels,
@@ -23,7 +28,7 @@ import { classSymbolPath, svgElement } from "../theme/marks.ts";
 import { classColorScale, classSymbolScale, plotDefaults } from "../theme/plot.ts";
 import { interceptHeadline } from "../summary/headlineText.ts";
 import { RATE_SHOWN, rateRows, tooFewStatus, type RateChartRow } from "./defenseData.ts";
-import { rateLayout } from "./ratePanels.ts";
+import { equalRateLayout, hasTwoSizes, rateLayout, withHeadroom } from "./ratePanels.ts";
 
 /** Rates the eye can measure against, besides 0% and 100%. */
 const REFERENCE_RATES = [0.5, 0.75, 0.9];
@@ -98,8 +103,23 @@ function tooFewKey(classes: readonly ClassId[], minLaunched: number): HTMLElemen
   return key;
 }
 
+export interface InterceptChartOptions {
+  /** Numbered markers for the cited events, with their dates and citations under the chart. */
+  events?: boolean;
+  /** Offers a checkbox that turns the markers on and off, and is told each change. */
+  onEventsChange?: (events: boolean) => void;
+  /** Draws every panel the same size. */
+  sameScale?: boolean;
+  /** Offers a checkbox for that, where the panels shown differ in size, and is told each change. */
+  onSameScaleChange?: (sameScale: boolean) => void;
+}
+
 /** `fixed` is a guided stop's view: panels sized so all of them fit the screen. */
-export function interceptRateChart(selection: Selection, fixed?: FixedView): HTMLElement {
+export function interceptRateChart(
+  selection: Selection,
+  fixed?: FixedView,
+  options: InterceptChartOptions = {},
+): HTMLElement {
   const rows = rateRows(rateTable, selection);
   const months = monthsShown(rateTable, selection.from, selection.to);
   const classes = CLASS_IDS.filter((id) => rows.some((row) => row.class === id));
@@ -107,18 +127,31 @@ export function interceptRateChart(selection: Selection, fixed?: FixedView): HTM
   const tooFew = tooFewStatus(rateTable.minLaunched);
   const fewClasses = classes.filter((id) => rows.some((row) => row.class === id && row.status === tooFew));
   const lane = fewClasses.length ? LANE : 0;
+  const placed = rows.length ? placeMarkers(annotations, months) : [];
+  const twoSizes = !fixed && hasTwoSizes(classes);
+  let events = options.events ?? false;
+  let sameScale = options.sameScale ?? false;
+  const equal = () => sameScale && twoSizes;
 
-  return chartFrame<RateChartRow>({
+  const spec = (): ChartSpec<RateChartRow> => ({
     title: "Reported intercept rate over time, by weapon class",
     headline: fixed ? undefined : interceptHeadline(rows, classLabels),
     subtitle: "Share of each month’s launches reported destroyed. A missing point or a break in a line is a gap, not 0%.",
     howToRead:
       "One panel for each weapon class, all from 0% to 100%: the share of each month’s launches reported destroyed, " +
-      "daytime reports included. Large panels join the months with a line; the smaller ones, for rarer classes, " +
-      "show each month as a dot. Thin gray lines mark 50%, 75% and 90%. A missing point or a break in a line is a " +
+      "daytime reports included. " +
+      (equal()
+        ? "All panels are the same size, so heights and slopes compare across them. Some panels join the months " +
+          "with a line; those for rarer classes show each month as a dot. "
+        : "Large panels join the months with a line; the smaller ones, for rarer classes, show each month as a dot. ") +
+      "Thin gray lines mark 50%, 75% and 90%. A missing point or a break in a line is a " +
       `gap, not 0%: fewer than ${rateTable.minLaunched} launches with an outcome, no report, or, for missiles from ` +
       `${end}, restricted reporting. ` +
       (lane ? "Months with too few launches are marked by hollow symbols under the panel. " : "") +
+      (events && placed.length
+        ? "Each numbered marker sits over the month of an event listed under the chart; panels below the top row " +
+          "show its line alone. "
+        : "") +
       `A rate on few launches is coarse: on ${rateTable.minLaunched}, one weapon moves it ` +
       `${Math.round(100 / rateTable.minLaunched)} points. Tooltips and the table give both counts.`,
     description: classes.length
@@ -163,13 +196,30 @@ export function interceptRateChart(selection: Selection, fixed?: FixedView): HTM
     ),
     draw(data, width) {
       // The lane is part of each panel's height, so a guided view still fits.
-      const layout = rateLayout(classes, width, fixed && fixed.height - (lane ? KEY_HEIGHT : 0));
+      const sized = equal()
+        ? equalRateLayout(classes, width)
+        : rateLayout(classes, width, fixed && fixed.height - (lane ? KEY_HEIGHT : 0));
+      // Markers closer than a marker's width go in different rows, so the clearance depends on the panel.
+      const markersFor = (panelWidth: number) =>
+        events
+          ? placeMarkers(annotations, months, Math.ceil(MARKER_WIDTH / ((panelWidth - MARGIN_LEFT - 14) / months.length)))
+          : [];
+      const headroom = Math.max(
+        0,
+        ...sized.panels
+          .filter((panel) => panel.top === 0)
+          .map((panel) => markerHeadroom(markersFor(panel.width))),
+      );
+      const layout = withHeadroom(sized, headroom);
       const svg = chartSvg(width, layout.height);
       const targets: Target<RateChartRow>[] = [];
+      const highlights: ShowMonth[] = [];
 
       for (const { id, large, left, top, width: panelWidth, height, titleHeight } of layout.panels) {
         const plotHeight = height - titleHeight;
-        const tall = plotHeight - MARGIN_TOP - MARGIN_BOTTOM - lane >= ROOM_FOR_ALL_TICKS;
+        const numbered = top === 0;
+        const marginTop = MARGIN_TOP + (numbered ? headroom : 0);
+        const tall = plotHeight - marginTop - MARGIN_BOTTOM - lane >= ROOM_FOR_ALL_TICKS;
         const own = data.filter((row) => row.class === id);
         const drawn = own.filter((row) => row.status === RATE_SHOWN);
         const few = own.filter((row) => row.status === tooFew);
@@ -181,7 +231,7 @@ export function interceptRateChart(selection: Selection, fixed?: FixedView): HTM
           height: plotHeight,
           marginLeft: MARGIN_LEFT,
           marginRight: 14,
-          marginTop: MARGIN_TOP,
+          marginTop,
           marginBottom: MARGIN_BOTTOM + lane,
           x: { type: "point", domain: months, padding: 0.5, label: null, ...panelTicks(months, panelWidth - 66) },
           y: { label: null, domain: [0, 1], ticks: [0, ...REFERENCE_RATES, ...(tall ? [1] : [])], tickFormat: "%" },
@@ -204,7 +254,12 @@ export function interceptRateChart(selection: Selection, fixed?: FixedView): HTM
             Plot.ruleY([0]),
           ],
         }) as SVGSVGElement & Plot.Plot;
-        monthBand(plot, months, RESTRICTED_BAND);
+        // With markers, the band's label goes above them.
+        const markers = markersFor(panelWidth);
+        monthBand(plot, months, RESTRICTED_BAND, numbered && markers.length ? 14 : undefined);
+        if (numbered) drawMarkers(plot, markers);
+        else drawMarkerRules(plot, markers);
+        highlights.push(monthHighlight(plot, months));
         const panelTargets = plotTargets(plot, drawn, { x: (r) => r.month, y: (r) => r.intercept_rate });
 
         // The lane's markers are placed by month alone: they have no rate to give them a height.
@@ -244,7 +299,48 @@ export function interceptRateChart(selection: Selection, fixed?: FixedView): HTM
           );
         }
       }
-      return { element: svg, targets };
+      linkedMonths.add(svg, (month) => highlights.forEach((highlight) => highlight(month)));
+      return { element: svg, targets, mark: (target) => linkedMonths.show(target?.rows[0]!.month ?? null) };
     },
   });
+
+  const { onEventsChange, onSameScaleChange } = options;
+  const offered: ChartOption[] = [];
+  if (onSameScaleChange && twoSizes) {
+    offered.push(
+      chartOption(SAME_SCALE, "Every panel already runs 0% to 100%; this makes them one size.", sameScale, (checked) => {
+        sameScale = checked;
+        onSameScaleChange(checked);
+        live.update(spec());
+      }),
+    );
+  }
+  if (onEventsChange && rows.length) {
+    offered.push(
+      eventOption(placed, events, (checked) => {
+        events = checked;
+        onEventsChange(checked);
+        live.update(spec());
+        showKey();
+      }),
+    );
+  }
+  let controls: HTMLElement | undefined;
+  if (offered.length) {
+    controls = create("div", "chart-options");
+    controls.append(...offered.map((option) => option.element));
+  }
+  const live = liveChartFrame<RateChartRow>({ ...spec(), controls });
+  if (!onEventsChange && !(events && placed.length)) return live.element;
+
+  const wrapper = create("div", "event-chart");
+  wrapper.append(live.element);
+  let key: HTMLElement | null = null;
+  function showKey(): void {
+    key?.remove();
+    key = events && placed.length ? eventKey(placed, rateTable.firstDay) : null;
+    if (key) wrapper.append(key);
+  }
+  showKey();
+  return wrapper;
 }

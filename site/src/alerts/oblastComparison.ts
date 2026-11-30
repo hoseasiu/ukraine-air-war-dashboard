@@ -7,6 +7,8 @@
 import * as Plot from "@observablehq/plot";
 import { chartFrame, formatMonth, type Drawing } from "../chart/chartFrame.ts";
 import { monthPeriod } from "../chart/flags.ts";
+import { monthHighlight } from "../chart/monthHighlight.ts";
+import { linkedMonths } from "../chart/monthLink.ts";
 import { monthBand } from "../chart/periodBandMarks.ts";
 import { bandMonths, RAION_BAND } from "../chart/periodBands.ts";
 import { plotTargets } from "../chart/plotTargets.ts";
@@ -134,7 +136,9 @@ function draw(
   // One target per month, at its highest line, listing every oblast.
   const highest = new Map<string, number>();
   for (const row of rows) highest.set(row.month, Math.max(highest.get(row.month) ?? 0, row.hours));
-  return { element: plot, targets: plotTargets(plot, rows, { x: (r) => r.month, y: (r) => highest.get(r.month) }) };
+  const targets = plotTargets(plot, rows, { x: (r) => r.month, y: (r) => highest.get(r.month) });
+  linkedMonths.add(plot, monthHighlight(plot, months));
+  return { element: plot, targets, mark: (target) => linkedMonths.show(target?.rows[0]!.month ?? null) };
 }
 
 export function oblastComparison(settings: ComparisonSettings): HTMLElement {
