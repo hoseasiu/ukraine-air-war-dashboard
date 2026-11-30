@@ -20,8 +20,8 @@ const PLOT = 210;
 const FOOT = 64;
 const PANEL = HEAD + PLOT + FOOT;
 const LEFT = 52;
-/** Room for the "slowest" and "fastest" labels at the ends of the two edges. */
-const RIGHT = 68;
+/** Room for the "slowest" and "fastest" labels at the ends of the two edges, even with wider text spacing. */
+const RIGHT = 76;
 
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
