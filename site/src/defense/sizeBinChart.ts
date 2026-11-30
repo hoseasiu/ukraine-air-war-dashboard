@@ -68,7 +68,7 @@ export function sizeBinChart(selection: Selection): HTMLElement {
     rows,
     coverage: (row) => ({ from: row.from, to: row.to }),
     pointer: "xy",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "A night’s share is launched minus destroyed, divided by launched. It is not a share that hit anything: it " +
         "can include decoys, weapons still flying or unresolved, and losses to other causes. Only nights with a " +

@@ -97,7 +97,7 @@ function spec(
     rows,
     coverage: { from: date, to: barIsRestricted(nightTable, year) ? nightTable.lastDay : date },
     pointer: "shape",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "A night is the reports ending on one Kyiv date, without daytime reports. A class with no bar or row had no " +
         "report this night. Launches reported jointly for different classes are in “mixed” and aren’t split.",

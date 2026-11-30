@@ -111,7 +111,7 @@ export function salvoHistogram(selection: Selection, options: { fixed?: FixedVie
     coverage: (row) => ({ from: row.from, to: row.to }),
     scaleKey: sizeKey(!subset),
     pointer: "shape",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "A night is the reports ending on one Kyiv date, without daytime reports. A night’s size is the sum of its " +
         "published launch counts, so it can leave some out. Nights with no published count are not shown.",

@@ -10,7 +10,7 @@ import { CLASS_STYLES } from "../theme/classStyles.ts";
 import { classFill, classKeyFill, classSymbolPath, svgElement } from "../theme/marks.ts";
 import { PRIMER_CLASS_IDS, type PrimerClassId, type WeaponSource } from "../weapons/weaponData.ts";
 import type { RangeRow } from "./flightData.ts";
-import { sourceLine, WARNING_CAVEAT } from "./notes.ts";
+import { WARNING_CAVEAT, weaponSource } from "./notes.ts";
 import { drawingRoot, text, tickStep, ticks, wrap } from "./svgText.ts";
 
 const FONT = 16;
@@ -150,7 +150,7 @@ export function rangeChart(rows: readonly RangeRow[], sources: readonly WeaponSo
     rows,
     coverage,
     pointer: "shape",
-    source: sourceLine(sources),
+    sources: [weaponSource(sources)],
     draw,
   });
 }

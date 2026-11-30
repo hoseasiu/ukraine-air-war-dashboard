@@ -22,6 +22,7 @@ import {
   type NationalMonth,
 } from "./alertData.ts";
 import { monthSparkline } from "./monthSparkline.ts";
+import { alertSource } from "./notes.ts";
 import "./alertMap.css";
 
 const TITLE = "Alert hours by oblast";
@@ -121,8 +122,9 @@ function footnote(): HTMLElement {
   return note;
 }
 
-function credit(): HTMLParagraphElement {
-  const source = create("p", "", "Alerts: official file of the Ukrainian air-raid sirens dataset (Vadimkin, MIT license). ");
+/** The boundary credit stays on screen with the map. */
+function boundaryCredit(): HTMLParagraphElement {
+  const source = create("p");
   const license = create("a", "", "CC BY-IGO");
   license.href = boundaries.license.slice(boundaries.license.indexOf("https://"));
   // The credit comes from the boundary file, so it changes when the file does.
@@ -231,7 +233,7 @@ function spec(
   month: string,
   rows: MapRow[],
   highlight: readonly string[],
-  parts: Pick<ChartSpec<MapRow>, "controls" | "scaleKey" | "footnote" | "source" | "emptyText" | "alsoDraws">,
+  parts: Pick<ChartSpec<MapRow>, "controls" | "scaleKey" | "footnote" | "sources" | "shownCredit" | "emptyText" | "alsoDraws">,
   maxHeight = 600,
   /** Off in a guided stop's view. */
   headline = true,
@@ -293,7 +295,11 @@ export function alertMap(settings: AlertMapSettings): HTMLElement {
     const last = alertMonthly.months[alertMonthly.months.length - 1]!;
     const emptyText =
       `Alert figures run from ${formatMonth(first)} to ${formatMonth(last)}. Widen “Months shown” to include some of them.`;
-    return liveChartFrame(spec(last, [], settings.highlight, { source: credit(), emptyText })).element;
+    return liveChartFrame(spec(last, [], settings.highlight, {
+      sources: [alertSource()],
+      shownCredit: boundaryCredit(),
+      emptyText,
+    })).element;
   }
   const offered = months as [string, ...string[]];
   let index = offered.indexOf(nearestMonth(offered, settings.month));
@@ -349,7 +355,8 @@ export function alertMap(settings: AlertMapSettings): HTMLElement {
     controls,
     scaleKey: scaleKey(),
     footnote: footnote(),
-    source: credit(),
+    sources: [alertSource()],
+    shownCredit: boundaryCredit(),
     alsoDraws: sparkline && sparklineFigures(national),
   };
 

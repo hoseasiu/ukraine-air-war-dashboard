@@ -19,7 +19,7 @@ import { classFill } from "../theme/marks.ts";
 import { plotDefaults, titledScale } from "../theme/plot.ts";
 import { alertLaunchRows, type AlertLaunchRow } from "./alertLaunchData.ts";
 import { footnote, monthAxisTicks, strikeSource } from "../strikes/shared.ts";
-import { alertCredit, alertRangeNote } from "./notes.ts";
+import { alertRangeNote, alertSource } from "./notes.ts";
 import "./alertsAndLaunches.css";
 
 export interface AlertLaunchSettings {
@@ -194,12 +194,6 @@ function methods(settings: AlertLaunchSettings, hasHours: boolean): HTMLElement 
   );
 }
 
-function sources(): HTMLElement {
-  const lines = document.createElement("div");
-  lines.append(strikeSource(), alertCredit());
-  return lines;
-}
-
 export function alertsAndLaunches(settings: AlertLaunchSettings): HTMLElement {
   const rows = alertLaunchRows(alertMonthly, monthlyTable, settings);
   const chosen = chosenText(settings.classes);
@@ -240,7 +234,7 @@ export function alertsAndLaunches(settings: AlertLaunchSettings): HTMLElement {
     ],
     rows,
     coverage: (row) => monthPeriod(row.month),
-    source: sources(),
+    sources: [strikeSource(), alertSource()],
     footnote: methods(settings, hasHours || !rows.length),
     pointer: "x",
     draw: (data, width) => draw(data, width, settings.classes),

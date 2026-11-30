@@ -150,7 +150,7 @@ export function monthlyLaunchChart(selection: Selection, options: MonthlyChartOp
       coverage: (row) => monthPeriod(row.month),
       legend: "bar",
       pointer: "x",
-      source: strikeSource(),
+      sources: [strikeSource()],
       footnote: footnote(NOT_ZERO),
       draw(data, width) {
         const top = plotDefaults.marginTop + markerSpace;
@@ -297,7 +297,7 @@ export function classMixChart(selection: Selection): HTMLElement {
     rows,
     coverage: (row) => monthPeriod(row.month),
     pointer: "xy",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(NOT_ZERO, "Where missile counts are unpublished, the other classes’ shares are higher than they would otherwise be."),
     draw(data, width) {
       const present: ClassId[] = CLASS_IDS.filter((id) => data.some((row) => row.class === id));

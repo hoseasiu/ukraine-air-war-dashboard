@@ -11,7 +11,7 @@ import { CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
 import { classFill, classKeyFill, svgElement } from "../theme/marks.ts";
 import type { WeaponSource } from "../weapons/weaponData.ts";
 import { durationText, hasBand, MACH_KMH, speedText, type ClassBand, type NoBand, type TimeRow } from "./flightData.ts";
-import { sourceLine, WARNING_CAVEAT } from "./notes.ts";
+import { WARNING_CAVEAT, weaponSource } from "./notes.ts";
 import { drawingRoot, text, tickStep, ticks, wrap } from "./svgText.ts";
 
 const GAP = 32;
@@ -179,7 +179,7 @@ export function timeChart(
     rows,
     coverage,
     pointer: "shape",
-    source: sourceLine(sources),
+    sources: [weaponSource(sources)],
     draw: draw(bands),
   });
 }

@@ -1,5 +1,7 @@
-/** Draws a tab's summary tiles. They aren't a chart, but carry the same badges. */
+/** Draws a tab's summary tiles. They aren't a chart, but carry the same badges and source chips. */
 import { flagList } from "../chart/chartFrame.ts";
+import { sourceBlock } from "../chart/sourceBlock.ts";
+import type { ChartSource } from "../chart/sourceData.ts";
 import { withTerms } from "../glossary/popover.ts";
 import { create } from "../strikes/shared.ts";
 import { day } from "./format.ts";
@@ -21,14 +23,16 @@ function card(tile: Tile): HTMLLIElement {
   return item;
 }
 
-/** The row of tiles and their source, or nothing when there are none to show. */
-export function summaryTiles(tiles: readonly Tile[], source: HTMLElement): HTMLElement[] {
+/** The row of tiles and their sources, or nothing when there are none to show. */
+export function summaryTiles(tiles: readonly Tile[], sources: readonly ChartSource[]): HTMLElement[] {
   if (!tiles.length) return [];
   const wrapper = create("div", "summary-tiles");
   const heading = create("h3", "visually-hidden", "Summary of the months shown");
   const list = create("ul", "tiles");
   list.append(...tiles.map(card));
-  source.classList.add("tile-source");
-  wrapper.append(heading, list, source);
+  const { chips, credits } = sourceBlock(sources, "summary figures");
+  const footer = create("div", "chart-footer");
+  footer.append(chips, credits);
+  wrapper.append(heading, list, footer);
   return [wrapper];
 }
