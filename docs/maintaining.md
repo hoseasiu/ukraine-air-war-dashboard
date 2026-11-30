@@ -13,6 +13,8 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 - **Summary tiles and headlines** (#69): the owner approved the tiles, their notes and the headline wording. Changing any of them needs their review again.
 - **Guided stops:** the owner approved the titles and captions of stops 1–6 (#21) and 7–12, with stop 7's definition and stop 11's points (#22). Changing any of them needs their review again, and new ones are drafts until they approve them.
 - **Weapon primer:** the owner hasn't approved the drawings yet (#89). The owner approved the primer’s earlier wording and Data & Methods text (#86, #87), not the drawings’ text (#89). Changing either needs their review again.
+- **Source chips** (#101): the owner approved the chips, their wording and the “Sources and links” fold. Changing any of them needs their review again. The map’s boundary credit stays on screen.
+- **Numbered citations** (#112): the owner approved the markers and per-block source lists on the weapon-class and range and speed pages. Changing that layout needs their review again.
 - **Range and speed page** (#88): the owner approved the page, its wording, the flight profiles, the prompt and the band ends. Changing any of them needs their review again.
 - **Lead-time budget** (#96): the owner approved its place, wording and 500 km starting distance. Changing any of them needs their review again.
 - **Monthly launch chart in guided mode** (#21): guided stops 2 and 3 use the stacked chart as the owner approved them. Changing that needs their review.

@@ -2,7 +2,7 @@
  * The wrapper every chart goes through. It adds a headline, a one-line subtitle, the
  * data-quality badges, a text description, tooltips that work with a mouse,
  * touch or keyboard, the "Show as table" toggle, the collapsed "How to read"
- * notes and the source line.
+ * notes, the source chips and the folded source credits.
  *
  * Badges come from chartFlags(); a chart has no option to leave one out. That
  * only holds if the chart draws the figures its columns declare, so don't draw
@@ -14,6 +14,8 @@ import { CLASS_IDS, CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
 import { classKeyFill, classSymbolPath, svgElement } from "../theme/marks.ts";
 import { primerHash } from "../weapons/weaponData.ts";
 import { chartFlags, combinedFlags, FLAG_TEXT, rowFlags, type ColumnSpec, type FlagId, type FlagInput } from "./flags.ts";
+import { sourceBlock } from "./sourceBlock.ts";
+import { checkSources, type ChartSource } from "./sourceData.ts";
 import { attachTooltips, type TooltipContent } from "./tooltips.ts";
 import "./chart.css";
 
@@ -58,8 +60,13 @@ export interface ChartSpec<Row extends object> extends FlagInput<Row> {
   legend?: "bar" | "line" | "point";
   /** A key for a scale other than weapon classes, shown above the drawing. */
   scaleKey?: HTMLElement;
-  /** Sources and credits, always visible under both the chart and the table. */
-  source: HTMLElement;
+  /**
+   * Where the figures come from. Each shows as a chip under both the chart and
+   * the table, with its credit folded. Every kind the columns need must be here.
+   */
+  sources: readonly ChartSource[];
+  /** A credit that must stay on screen, such as the map's boundaries. */
+  shownCredit?: HTMLElement;
   /** Methods notes, collapsed with "How to read". */
   footnote?: HTMLElement;
   /** Says why there is nothing to draw, in place of "No data for this selection." */
@@ -253,7 +260,7 @@ export interface LiveChart<Row extends object> {
   /**
    * Shows new figures in the same frame, keeping the table toggle and keyboard
    * focus. Badges are worked out again, and a "chart-flags" event bubbles up. The
-   * controls, footnote, source and pointer mode stay as they were first given.
+   * controls, footnote, sources and pointer mode stay as they were first given.
    */
   update(spec: ChartSpec<Row>): void;
 }
@@ -311,12 +318,18 @@ export function liveChartFrame<Row extends object>(initial: ChartSpec<Row>): Liv
   const howToRead = create("p", "chart-how-to-read");
   notes.append(summary, howToRead);
   if (initial.footnote) notes.append(initial.footnote);
-  const source = create("div", "chart-source");
-  source.append(initial.source);
+  const { chips, credits } = sourceBlock(initial.sources, initial.title);
+  const footer = create("div", "chart-footer");
+  footer.append(chips, notes, credits);
+  if (initial.shownCredit) {
+    const shown = create("div", "chart-credit");
+    shown.append(initial.shownCredit);
+    footer.append(shown);
+  }
 
   figure.append(title, name, subtitle, description);
   if (initial.controls) figure.append(initial.controls);
-  figure.append(bar, empty, chartView, tableView, notes, source);
+  figure.append(bar, empty, chartView, tableView, footer);
 
   let spec = initial;
   let flags: FlagId[] = [];
@@ -349,7 +362,8 @@ export function liveChartFrame<Row extends object>(initial: ChartSpec<Row>): Liv
     for (const field of ["title", "subtitle", "howToRead", "description"] as const) {
       if (!next[field].trim()) throw new Error(`A chart needs a ${field}`);
     }
-    // Worked out first, so a chart that can't be flagged correctly never renders.
+    // Both checked first, so a chart that can't be sourced or flagged correctly never renders.
+    checkSources(initial.sources, [...next.columns, ...(next.alsoDraws?.columns ?? [])]);
     flags = combinedFlags(chartFlags(next), next.alsoDraws ? chartFlags(next.alsoDraws) : []);
     spec = next;
 

@@ -215,12 +215,57 @@
   font-variant-numeric: tabular-nums;
 }
 
-.chart-notes {
+/*
+ * Under a chart or a row of tiles: the source chips, then the folds side by
+ * side, then any credit that stays on screen. An open fold takes a line of its own.
+ */
+.chart-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
   margin-top: var(--space-1);
+}
+
+.chart-footer > .source-chips,
+.chart-footer > .chart-credit,
+.chart-footer > details[open] {
+  flex-basis: 100%;
+}
+
+/*
+ * Plain outlined labels. Unlike the data-quality badges they have no icon, tint
+ * or underline, since they don't open and aren't caveats.
+ */
+.source-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-half);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.source-chips li {
+  padding: 0 var(--space-1);
+  color: var(--ink-secondary);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.chart-notes,
+.source-credits {
   font-size: var(--text-sm);
 }
 
-.chart-notes summary {
+.chart-footer summary {
+  width: fit-content;
+  min-height: 24px;
+}
+
+.chart-notes summary,
+.source-credits summary {
   width: fit-content;
   color: var(--accent);
   cursor: pointer;
@@ -230,14 +275,22 @@
   margin: 0.4rem 0;
 }
 
-.chart-source {
-  margin-top: var(--space-1);
+.chart-credit,
+.source-credits > :not(summary) {
   color: var(--ink-secondary);
   font-size: var(--text-xs);
   line-height: 1.4;
 }
 
-.chart-source p,
+/* Lines far enough apart that links on two lines stay separate targets. */
+.source-credits ul {
+  margin: 0.25rem 0;
+  padding-left: 1.2em;
+  line-height: 1.7;
+}
+
+.chart-credit p,
+.source-credits p,
 .chart-footnote p {
   margin: 0.25rem 0;
 }

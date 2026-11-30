@@ -48,13 +48,13 @@ function pointList(points: readonly Point[]): HTMLElement {
 }
 
 /**
- * One night's launch areas are part of its view, so the breakdown's notes and
- * source go below them, and they're on screen with the bars.
+ * One night's launch areas are part of its view, so the breakdown's source
+ * chips and folds go below them, and they're on screen with the bars.
  */
 function placesFirst(container: HTMLElement): void {
   const breakdown = container.querySelector(".night-breakdown .chart-frame");
   if (breakdown) {
-    const below = breakdown.querySelectorAll(".chart-notes, .chart-source");
+    const below = breakdown.querySelectorAll(".chart-footer");
     container.querySelector(".night-places-block")?.after(...below);
   }
 }

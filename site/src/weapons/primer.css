@@ -104,7 +104,6 @@
 .drawing figcaption,
 .drawing-note,
 .member-models,
-.cited-from,
 .by-source,
 .figures {
   font-size: var(--text-sm);
@@ -120,11 +119,6 @@
 
 .member-facts dd {
   margin: 0 0 var(--space-1);
-}
-
-.cited-from {
-  display: block;
-  color: var(--ink-secondary);
 }
 
 /* A label in words, boxed so it reads apart from the figure. */
@@ -161,10 +155,41 @@
   vertical-align: top;
 }
 
-/* Lines far enough apart that citation links on two lines stay separate targets. */
-.figures .citations,
-.by-source .citations {
-  line-height: 1.6;
+/* Numbered citations. Each is at least 24px square, so neighbors stay separate targets. */
+.citation-marker {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  line-height: 24px;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-align: center;
+}
+
+.citations {
+  margin-right: var(--space-half);
+}
+
+/* The numbered list under a weapon or class card. */
+.source-list {
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--rule-faint);
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+}
+
+.source-list p {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+/* Lines far enough apart that links on two lines stay separate targets. */
+.source-list ol {
+  margin: var(--space-half) 0 0;
+  padding-left: 2em;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 /* On a phone the tables need the width more than the cards need padding. */

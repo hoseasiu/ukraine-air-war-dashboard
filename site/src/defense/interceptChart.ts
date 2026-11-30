@@ -151,7 +151,7 @@ export function interceptRateChart(selection: Selection, fixed?: FixedView): HTM
     coverage: (row) => monthPeriod(row.month),
     pointer: "xy",
     scaleKey: lane ? tooFewKey(fewClasses, rateTable.minLaunched) : undefined,
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "Rate = reported destroyed ÷ launches in the same reports. Reports that are unpublished, blank or give more " +
         "destroyed than launched are left out of both. These are reported figures, not verified performance, and " +

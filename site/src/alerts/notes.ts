@@ -1,5 +1,7 @@
 /** Notes and credit shared by the alert line and panel charts. */
 import { formatMonth } from "../chart/chartFrame.ts";
+import { monthPeriod } from "../chart/flags.ts";
+import type { ChartSource } from "../chart/sourceData.ts";
 import { alertMonthly } from "../data.ts";
 
 export function paragraph(text: string): HTMLParagraphElement {
@@ -15,6 +17,11 @@ export function alertRangeNote(): string {
   );
 }
 
-export function alertCredit(): HTMLParagraphElement {
-  return paragraph("Alerts: official file of the Ukrainian air-raid sirens dataset (Vadimkin, MIT license).");
+/** The source of every alert chart. */
+export function alertSource(): ChartSource {
+  return {
+    kind: "official_alerts",
+    asOf: monthPeriod(alertMonthly.months.at(-1)!).to,
+    credit: () => paragraph("Alerts: official file of the Ukrainian air-raid sirens dataset (Vadimkin, MIT license)."),
+  };
 }

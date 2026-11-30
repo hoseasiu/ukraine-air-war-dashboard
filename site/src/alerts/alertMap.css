@@ -240,7 +240,7 @@
     min-width: 0;
   }
 
-  .chart-frame:has(.alert-map) > :is(h3, .chart-subtitle, .chart-notes, .chart-source) {
+  .chart-frame:has(.alert-map) > :is(h3, .chart-subtitle, .chart-footer) {
     grid-column: 1 / -1;
   }
 

@@ -190,7 +190,7 @@ export function saturationChart(selection: Selection, fixed?: FixedView, view: S
         ? periodKey(earlier.length > 0, later.length > 0)
         : undefined,
     pointer: "xy",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       ...(later.length ? [AFTER_NOTE] : []),
       "A night is the reports ending on one Kyiv date, without daytime reports. Its size is the sum of published " +

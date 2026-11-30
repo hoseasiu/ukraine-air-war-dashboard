@@ -68,11 +68,6 @@
   overflow-wrap: break-word;
 }
 
-/* Lines far enough apart that citation links on two lines stay separate targets. */
-.flight .citations {
-  line-height: 1.6;
-}
-
 /* The warning lead-time budget. */
 .budget-fields {
   display: flex;

@@ -49,10 +49,3 @@
   font-size: var(--text-sm);
   line-height: 1.4;
 }
-
-.summary-tiles .tile-source {
-  max-width: none;
-  margin: var(--space-1) 0 0;
-  color: var(--ink-secondary);
-  font-size: var(--text-xs);
-}

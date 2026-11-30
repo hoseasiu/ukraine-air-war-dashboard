@@ -5,6 +5,7 @@
 import * as Plot from "@observablehq/plot";
 import { chartFrame, formatMonth } from "../chart/chartFrame.ts";
 import { monthPeriod } from "../chart/flags.ts";
+import type { ChartSource } from "../chart/sourceData.ts";
 import { plotTargets } from "../chart/plotTargets.ts";
 import { buildInfo, formatDate, weaponClasses } from "../data.ts";
 import { CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
@@ -50,10 +51,16 @@ const labels = Object.fromEntries(weaponClasses.map((c) => [c.id, c.label])) as 
 const sampleClasses = Object.keys(INVENTED) as ClassId[];
 const monthAxis = { label: null, tickFormat: formatMonth };
 
+const SAMPLE_SOURCE: ChartSource = {
+  kind: "sample",
+  asOf: `${MONTHS.at(-1)}-31`,
+  credit: () => Object.assign(document.createElement("p"), { textContent: "Invented sample figures." }),
+};
+
 const rateChart = chartFrame<SampleRow>({
   title: "Sample: reported intercept rate by class (invented numbers)",
   subtitle: "Invented numbers, to show the chart frame.",
-  source: Object.assign(document.createElement("p"), { textContent: "Invented sample figures." }),
+  sources: [SAMPLE_SOURCE],
   howToRead:
     "Each line is one weapon class: the share of its launches reported destroyed that month. A break in a line means there is no rate, not a rate of zero.",
   description: "Line chart of invented monthly intercept rates for three weapon classes, May to October 2026.",
@@ -96,7 +103,7 @@ const rateChart = chartFrame<SampleRow>({
 const launchChart = chartFrame<SampleRow>({
   title: "Sample: monthly launches by class (invented numbers)",
   subtitle: "Invented numbers, to show the chart frame.",
-  source: Object.assign(document.createElement("p"), { textContent: "Invented sample figures." }),
+  sources: [SAMPLE_SOURCE],
   howToRead:
     "Each bar is one month’s published launches, stacked by weapon class. A class with no published count adds nothing to the bar, which doesn’t mean it launched nothing.",
   description: "Stacked bar chart of invented monthly launch counts for three weapon classes, May to October 2026.",

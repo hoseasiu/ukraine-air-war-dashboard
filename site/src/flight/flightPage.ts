@@ -14,12 +14,11 @@ import { withTerms } from "../glossary/popover.ts";
 import type { TermId } from "../glossary/terms.ts";
 import { CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
 import { classKeyFill, svgElement } from "../theme/marks.ts";
-import { citations, hidden, link, mark } from "../weapons/citations.ts";
+import { citationBlock, hidden, link, mark, type CitationBlock } from "../weapons/citations.ts";
 import {
   PRIMER_CLASS_IDS,
   primerHash,
   type PrimerClassId,
-  type WeaponSource,
 } from "../weapons/weaponData.ts";
 import {
   classBands,
@@ -56,9 +55,6 @@ const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 const classLabel = (id: ClassId) => weaponClasses.find((entry) => entry.id === id)!.label;
 
-const cited = (sources: readonly WeaponSource[]) =>
-  create("span", "cited-from", "Source: ", citations(sources));
-
 function section(name: string, ...items: Content[]): Content[] {
   return [create("dt", "", name), ...items.map((item) => create("dd", "", item))];
 }
@@ -66,15 +62,15 @@ function section(name: string, ...items: Content[]): Content[] {
 /** A sentence or more as one piece of a list item. */
 const part = (...content: Content[]) => create("span", "", ...content);
 
-function categories(classId: PrimerClassId): Content[] {
+function categories(classId: PrimerClassId, cite: CitationBlock): Content[] {
   return speedCategories(weapons, classId).map(({ category, members, sources }) => {
     const names = list.format(members.map((member) => member.name));
     const label = category[0]!.toUpperCase() + category.slice(1);
-    return part(`${label}: ${names}.`, ...(sources.length ? [...mark(sources), " ", cited(sources)] : []));
+    return part(`${label}: ${names}.`, ...(sources.length ? [" ", cite.markers(sources), ...mark(sources)] : []));
   });
 }
 
-function profiles(classId: PrimerClassId, seen: Set<TermId>): Content[] {
+function profiles(classId: PrimerClassId, seen: Set<TermId>, cite: CitationBlock): Content[] {
   const own = flightProfiles.filter((profile) => profile.member.classId === classId);
   const others = weapons.members.filter(
     (member) => member.classId === classId && !own.some((profile) => profile.member === member),
@@ -86,9 +82,9 @@ function profiles(classId: PrimerClassId, seen: Set<TermId>): Content[] {
         ": ",
         ...withTerms(profile.text, seen),
         profile.note ? ` ${profile.note}` : "",
-        ...mark(profile.sources),
         " ",
-        cited(profile.sources),
+        cite.markers(profile.sources),
+        ...mark(profile.sources),
       ),
     ),
     ...(others.length ? [part(`No profile collected here for: ${list.format(others.map((m) => m.name))}.`)] : []),
@@ -96,7 +92,7 @@ function profiles(classId: PrimerClassId, seen: Set<TermId>): Content[] {
 }
 
 /** An end of the band, with the figure it comes from and the table's notes on it. */
-function bandEnd(name: string, value: string, end: BandEnd, noted: Set<string>): HTMLElement {
+function bandEnd(name: string, value: string, end: BandEnd, noted: Set<string>, cite: CitationBlock): HTMLElement {
   const { figure, member } = end;
   // A weapon that sets two ends has its own note, which may cover either figure, written once.
   const note = noted.has(member.id) ? "" : member.note;
@@ -105,9 +101,9 @@ function bandEnd(name: string, value: string, end: BandEnd, noted: Set<string>):
     `${name}, ${value}: ${member.name}. Published as ${figure.value}.`,
     figure.note ? ` ${figure.note}` : "",
     note ? ` ${note}` : "",
-    ...mark([figure.source]),
     " ",
-    cited([figure.source]),
+    cite.markers([figure.source]),
+    ...mark([figure.source]),
   );
 }
 
@@ -135,6 +131,7 @@ function gaps(band: ClassBand): Content[] {
 function classFacts(band: ClassBand | NoBand): HTMLElement {
   const seen = new Set<TermId>();
   const noted = new Set<string>();
+  const cite = citationBlock();
   const swatch = svgElement("svg", { width: 24, height: 16, "aria-hidden": "true", focusable: "false" });
   swatch.classList.add("class-mark");
   swatch.append(svgElement("rect", { width: 24, height: 16, fill: classKeyFill(band.classId) }));
@@ -150,15 +147,15 @@ function classFacts(band: ClassBand | NoBand): HTMLElement {
     create(
       "dl",
       "",
-      ...section("Speed category", ...categories(band.classId)),
-      ...section("Typical flight profile", ...profiles(band.classId, seen)),
+      ...section("Speed category", ...categories(band.classId, cite)),
+      ...section("Typical flight profile", ...profiles(band.classId, seen, cite)),
       ...(hasBand(band)
         ? [
             ...section(
               "What sets the band",
-              bandEnd("Slowest speed", speedText(band.slowest.value), band.slowest, noted),
-              bandEnd("Fastest speed", speedText(band.fastest.value), band.fastest, noted),
-              bandEnd("Longest range", `${number.format(band.longest.value)} km`, band.longest, noted),
+              bandEnd("Slowest speed", speedText(band.slowest.value), band.slowest, noted, cite),
+              bandEnd("Fastest speed", speedText(band.fastest.value), band.fastest, noted, cite),
+              bandEnd("Longest range", `${number.format(band.longest.value)} km`, band.longest, noted, cite),
             ),
             ...section("Known gaps", ...gaps(band)),
           ]
@@ -166,6 +163,8 @@ function classFacts(band: ClassBand | NoBand): HTMLElement {
     ),
     create("p", "", primer, "."),
   );
+  // Last, once every marker above has its number.
+  card.append(...cite.list(classLabel(band.classId)));
   card.style.borderTopColor = CLASS_STYLES[band.classId].color;
   return card;
 }

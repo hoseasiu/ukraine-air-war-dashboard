@@ -16,7 +16,7 @@ import { withTerms } from "../glossary/popover.ts";
 import type { TermId } from "../glossary/terms.ts";
 import { CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
 import { classKeyFill, classSymbolPath, svgElement } from "../theme/marks.ts";
-import { citations, hidden, link, mark } from "./citations.ts";
+import { citationBlock, hidden, link, mark, type CitationBlock } from "./citations.ts";
 import { DRAWING_WIDTH_M, outlinePath, PERSON_HEIGHT_M, type Drawing, type Outline } from "./drawings.ts";
 import {
   allUnknown,
@@ -26,6 +26,7 @@ import {
   type Cited,
   type Measure,
   type Member,
+  type WeaponSource,
 } from "./weaponData.ts";
 import "./primer.css";
 
@@ -57,38 +58,36 @@ function classMark(id: ClassId): SVGSVGElement {
   return svg;
 }
 
-function fact(name: string, field: Cited, seen: Set<TermId>): Content[] {
+/** The publisher's name, for where a source's own figure is set out. */
+const publisher = (source: WeaponSource) => source.publisher.split(",")[0]!;
+
+function fact(name: string, field: Cited, seen: Set<TermId>, cite: CitationBlock): Content[] {
   return [
     create("dt", "", name),
     create(
       "dd",
       "",
       ...(field.sources.length
-        ? [...withTerms(field.text, seen), ...mark(field.sources), " ", create("span", "cited-from", "Source: ", citations(field.sources))]
+        ? [...withTerms(field.text, seen), " ", cite.markers(field.sources), ...mark(field.sources)]
         : [create("span", "unknown", "Unknown")]),
     ),
   ];
 }
 
-function figureRow(measure: Measure): HTMLTableRowElement {
+function figureRow(measure: Measure, cite: CitationBlock): HTMLTableRowElement {
   const row = create("tr");
   const heading = create("th", "", measure.label);
   heading.scope = "row";
   if (measure.value === null) {
     row.append(heading, create("td", "", create("span", "unknown", "Unknown"), `. ${measure.unknownReason}`));
-    row.lastElementChild!.setAttribute("colspan", "2");
   } else {
-    row.append(
-      heading,
-      create("td", "", measure.value, ...mark(measure.sources)),
-      create("td", "", citations(measure.sources)),
-    );
+    row.append(heading, create("td", "", measure.value, " ", cite.markers(measure.sources), ...mark(measure.sources)));
   }
   return row;
 }
 
 /** Each source's own figure, with the note on it, such as an upper limit. */
-function bySource(member: Member): HTMLDetailsElement {
+function bySource(member: Member, cite: CitationBlock): HTMLDetailsElement {
   const known = member.measures.filter((measure) => measure.value !== null);
   return create(
     "details",
@@ -100,14 +99,20 @@ function bySource(member: Member): HTMLDetailsElement {
       ...known.flatMap((measure) => [
         create("dt", "", measure.label),
         ...measure.figures.map((figure) =>
-          create("dd", "", citations([figure.source]), `: ${figure.value}.`, figure.note ? ` ${figure.note}` : ""),
+          create(
+            "dd",
+            "",
+            cite.markers([figure.source]),
+            ` ${publisher(figure.source)}: ${figure.value}.`,
+            figure.note ? ` ${figure.note}` : "",
+          ),
         ),
       ]),
     ),
   );
 }
 
-function figures(member: Member): Content[] {
+function figures(member: Member, cite: CitationBlock): Content[] {
   if (member.measures.every((measure) => measure.value === null)) {
     const reasons = [...new Set(member.measures.map((measure) => measure.unknownReason))].join(" ");
     return [
@@ -122,22 +127,22 @@ function figures(member: Member): Content[] {
   const table = create("table", "figures");
   table.createCaption().textContent = `Published figures: ${member.name}`;
   const head = table.createTHead().insertRow();
-  for (const title of ["Measure", "Published figure", "Cited from"]) {
+  for (const title of ["Measure", "Published figure"]) {
     const th = create("th", "", title);
     th.scope = "col";
     head.append(th);
   }
-  table.createTBody().append(...member.measures.map(figureRow));
+  table.createTBody().append(...member.measures.map((measure) => figureRow(measure, cite)));
   const scroller = create("div", "table-scroll", table);
   // Focusable so keyboard users can scroll it on narrow screens.
   scroller.tabIndex = 0;
   scroller.setAttribute("role", "region");
   scroller.setAttribute("aria-label", `Published figures: ${member.name}`);
-  return [scroller, bySource(member)];
+  return [scroller, bySource(member, cite)];
 }
 
 /** The outline drawing, its dimensions and source, and what the shape was drawn from. */
-function drawingFigure(member: Member, drawing: Drawing): HTMLElement {
+function drawingFigure(member: Member, drawing: Drawing, cite: CitationBlock): HTMLElement {
   const svg = svgElement("svg", {
     viewBox: `0 0 ${DRAWING_WIDTH_M} ${+drawing.height.toFixed(3)}`,
     role: "img",
@@ -160,9 +165,9 @@ function drawingFigure(member: Member, drawing: Drawing): HTMLElement {
         "",
         `${spec.variant}, seen ${spec.view === "above" ? "from above" : "from the side"}. To scale: ` +
           `${drawing.dimensionText}.`,
-        ...mark([source]),
         " ",
-        create("span", "cited-from", "Dimensions from: ", citations([source])),
+        cite.markers([source]),
+        ...mark([source]),
       ),
       ...(spec.note ? [create("p", "", spec.note)] : []),
       create(
@@ -182,6 +187,7 @@ function drawingFigure(member: Member, drawing: Drawing): HTMLElement {
 }
 
 function memberBlock(member: Member, seen: Set<TermId>): HTMLElement {
+  const cite = citationBlock();
   const block = create("article", "member", create("h4", "", member.name));
   block.append(
     create(
@@ -193,11 +199,12 @@ function memberBlock(member: Member, seen: Set<TermId>): HTMLElement {
   );
   if (member.note) block.append(paragraph(member.note, seen));
   const drawing = drawings.get(member.id);
-  if (drawing) block.append(drawingFigure(member, drawing));
+  if (drawing) block.append(drawingFigure(member, drawing, cite));
   if (allUnknown(member)) {
     const reasons = [...new Set(member.measures.map((measure) => measure.unknownReason))].join(" ");
     block.append(
       create("p", "", create("span", "unknown", "Unknown"), `: role, launch platform, speed and every figure. ${reasons}`),
+      ...cite.list(member.name),
     );
     return block;
   }
@@ -205,12 +212,14 @@ function memberBlock(member: Member, seen: Set<TermId>): HTMLElement {
     create(
       "dl",
       "member-facts",
-      ...fact("Role", member.role, seen),
-      ...fact("Launch platform", member.platform, seen),
-      ...fact("Speed category", member.speedCategory, seen),
+      ...fact("Role", member.role, seen, cite),
+      ...fact("Launch platform", member.platform, seen, cite),
+      ...fact("Speed category", member.speedCategory, seen, cite),
     ),
-    ...figures(member),
+    ...figures(member, cite),
   );
+  // Last, once every marker above has its number.
+  block.append(...cite.list(member.name));
   return block;
 }
 
