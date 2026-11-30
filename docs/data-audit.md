@@ -234,6 +234,8 @@ A fixed threshold of 100 would mark most 2026 nights as "massive". One all-perio
 - There are 71 distinct place tokens after splitting on " and ", mixing cities, oblasts, seas and directions. Splitting on " and " is itself only a heuristic.
 - `carrier` is filled in 7.3% of rows.
 
+Each token now has a kind and a location in the [launch-area table](../data/reference/launch_areas.md) (#93).
+
 **Supported:** listing the launch areas reported for a night or a row. **Not supported:** launches by area, or area shares. The same limit applies to A3's breakdown by class for combined rows.
 
 #### B2: salvo size and mix
