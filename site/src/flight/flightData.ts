@@ -104,6 +104,12 @@ export interface BandEnd {
   figure: SourceFigure;
 }
 
+/**
+ * Members whose published speeds are for air defense. The bands leave them out,
+ * as the reference table leaves out their ranges (owner, Nov 29, 2026, #88).
+ */
+export const AIR_DEFENSE_SPEEDS: readonly string[] = ["s_300", "s_400"];
+
 export interface ClassBand {
   classId: PrimerClassId;
   slowest: BandEnd;
@@ -112,6 +118,8 @@ export interface ClassBand {
   /** The weapons the speeds come from, and those with none cited. */
   withSpeed: Member[];
   withoutSpeed: Member[];
+  /** Weapons with a cited speed that the band leaves out (AIR_DEFENSE_SPEEDS). */
+  speedLeftOut: Member[];
   withoutRange: Member[];
 }
 
@@ -136,11 +144,18 @@ function ends(member: Member, id: "range" | "speed", figures: readonly Published
   return rows.map((row, index) => ({ row, member, figure: shown[index]! }));
 }
 
-/** One band per class: its slowest and fastest cited speeds, and its longest cited range. */
+/**
+ * One band per class: its slowest and fastest cited speeds, apart from those
+ * published for air defense, and its longest cited range.
+ */
 export function classBands(weapons: Weapons, figures: readonly PublishedFigure[]): (ClassBand | NoBand)[] {
   return PRIMER_CLASS_IDS.map((classId) => {
     const members = weapons.members.filter((member) => member.classId === classId);
-    const speeds = members.flatMap((member) => ends(member, "speed", figures));
+    const leftOut = members.filter(
+      (member) => AIR_DEFENSE_SPEEDS.includes(member.id) && measureOf(member, "speed").value !== null,
+    );
+    const inBand = members.filter((member) => !leftOut.includes(member));
+    const speeds = inBand.flatMap((member) => ends(member, "speed", figures));
     const ranges = members.flatMap((member) => ends(member, "range", figures));
     if (!speeds.length || !ranges.length) {
       const missing = [speeds.length ? "" : "speed", ranges.length ? "" : "range"].filter(Boolean).join(" or ");
@@ -157,8 +172,9 @@ export function classBands(weapons: Weapons, figures: readonly PublishedFigure[]
       slowest: { value: toKmh(slow.row.low, slow.row.unit), member: slow.member, figure: slow.figure },
       fastest: { value: toKmh(fast.row.high, fast.row.unit), member: fast.member, figure: fast.figure },
       longest: { value: long.row.high, member: long.member, figure: long.figure },
-      withSpeed: members.filter((member) => measureOf(member, "speed").value !== null),
+      withSpeed: inBand.filter((member) => measureOf(member, "speed").value !== null),
       withoutSpeed: members.filter((member) => measureOf(member, "speed").value === null),
+      speedLeftOut: leftOut,
       withoutRange: members.filter((member) => measureOf(member, "range").value === null),
     };
   });

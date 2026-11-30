@@ -184,7 +184,7 @@ export const TRACES: readonly Trace[] = [
     figure: "Nominal time over distance, by weapon class",
     shownOn: "Range and speed",
     method:
-      "A distance divided by the slowest and by the fastest cited speed of any weapon in the class, each held for the whole distance, up to the class’s longest cited range. Speeds published in Mach are converted at sea level, Mach 1 as 1,225 km/h. It isn’t a flight time.",
+      "A distance divided by the slowest and by the fastest cited speed of any weapon in the class, each held for the whole distance, up to the class’s longest cited range. S-300 and S-400 speeds are left out because they’re published for air defense. Speeds published in Mach are converted at sea level, Mach 1 as 1,225 km/h. It isn’t a flight time.",
     tables: ["weapon_figures.csv", "weapon_members.csv", "weapon_sources.csv"],
     handCompiled: true,
     code: ["site/src/flight/flightData.ts"],

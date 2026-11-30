@@ -115,6 +115,15 @@ function gaps(band: ClassBand): Content[] {
   return [
     part(`The band’s speeds come from ${band.withSpeed.length} of the ${total} weapons listed in this class.`),
     ...without("speed", band.withoutSpeed),
+    ...(band.speedLeftOut.length
+      ? [
+          part(
+            `Speeds left out of the band because they’re published for air defense: ${list.format(
+              band.speedLeftOut.map((member) => member.name),
+            )}.`,
+          ),
+        ]
+      : []),
     ...without("range", band.withoutRange),
     part("The sources collected here give no typical average speed over a whole flight."),
   ];

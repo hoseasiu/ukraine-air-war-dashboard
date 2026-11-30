@@ -143,6 +143,7 @@ export function timeChart(
       "These are nominal ranges for analysis and design. Real flight paths aren’t straight lines, and real warning " +
       "time also depends on detection and alert delays. " +
       "Each panel divides distances by two speeds: the slowest and the fastest published for any weapon in the class. " +
+      "S-300 and S-400 speeds are left out because they’re published for air defense. " +
       "Distances run from zero to the longest published range in the class. The two speeds and that range may belong " +
       "to different weapons, so no single weapon need fit the whole band, and weapons with no cited speed aren’t in " +
       "it. Each panel has its own scales: compare the numbers, not the slopes. " +

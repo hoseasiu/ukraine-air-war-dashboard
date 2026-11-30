@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { chartFlags } from "../src/chart/flags.ts";
 import {
+  AIR_DEFENSE_SPEEDS,
   classBands,
   durationText,
   hasBand,
@@ -62,7 +63,7 @@ test("each end of a class's band is a cited figure of one of its weapons, and no
   for (const band of bands.filter(hasBand)) {
     const members = weapons.members.filter((member) => member.classId === band.classId);
     const of = (measure: string) => members.flatMap((member) => rowsFor(member.id, measure));
-    const speeds = of("speed");
+    const speeds = of("speed").filter((row) => !AIR_DEFENSE_SPEEDS.includes(row.member));
     assert.equal(band.slowest.value, Math.min(...speeds.map((row) => toKmh(row.low, row.unit))));
     assert.equal(band.fastest.value, Math.max(...speeds.map((row) => toKmh(row.high, row.unit))));
     assert.equal(band.longest.value, Math.max(...of("range").map((row) => row.high)));
@@ -71,8 +72,22 @@ test("each end of a class's band is a cited figure of one of its weapons, and no
       assert.ok(end.figure.source.url.startsWith("https://"));
       assert.ok(end.member.measures.some((measure) => measure.figures.includes(end.figure)));
     }
-    assert.equal(band.withSpeed.length + band.withoutSpeed.length, members.length);
+    assert.equal(band.withSpeed.length + band.withoutSpeed.length + band.speedLeftOut.length, members.length);
   }
+});
+
+test("speeds published for air defense set no end of a band, and are named as left out", () => {
+  const band = bands.filter(hasBand).find((entry) => entry.classId === "antiship_other")!;
+  assert.deepEqual(
+    band.speedLeftOut.map((member) => member.id),
+    AIR_DEFENSE_SPEEDS,
+  );
+  // The table cites a speed for each and no range, which is why the range chart shows them as unknown.
+  for (const member of AIR_DEFENSE_SPEEDS) {
+    assert.ok(rowsFor(member, "speed").length, member);
+    assert.equal(rowsFor(member, "range").length, 0, member);
+  }
+  assert.ok(![band.slowest, band.fastest].some((end) => AIR_DEFENSE_SPEEDS.includes(end.member.id)));
 });
 
 test("a class with no cited speed gets a reason instead of a band, and no rows", () => {

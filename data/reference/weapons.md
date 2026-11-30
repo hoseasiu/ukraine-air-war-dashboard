@@ -137,7 +137,7 @@ The [range and speed page](../../site/src/flight/flightPage.ts) shows these besi
 - **Coverage:** at least one member in each of the five classes; the rest have none here. That isn't a claim that nothing is published about them. The Kalibr page said nothing about how the land-attack version flies.
 - **Weak spots:** the Shahed-136, Zircon and Kh-22 rows rest only on Wikipedia, and the Kh-22 section cites no sources. The Kh-101 page gives both very low flight and a much higher cruising altitude.
 
-The same page also reads `weapon_figures.csv` for range and speed. It converts Mach at sea level, as the speed categories do. Its S-300 and S-400 speeds are published for air defense, and the S-300 figure sets the fast edge of the anti-ship and other band ([open question](../../docs/plan.md#11-decisions)).
+The same page also reads `weapon_figures.csv` for range and speed. It converts Mach at sea level, as the speed categories do. Its time bands leave out the S-300 and S-400 speeds, which are published for air defense, as the ranges are left out here (owner, Nov 29, 2026, [#88](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/88)).
 
 ## Wording for the primer
 
