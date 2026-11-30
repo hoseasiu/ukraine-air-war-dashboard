@@ -73,6 +73,8 @@ export const MEASURES = {
   nominal_range: { launchBased: false, ew: false, alert: false },
   /** A distance divided by a published speed (#88). */
   nominal_time: { launchBased: false, ew: false, alert: false },
+  /** A delay the reader assumes (#96). */
+  assumed_delay: { launchBased: false, ew: false, alert: false },
 } as const;
 
 export type Measure = keyof typeof MEASURES;

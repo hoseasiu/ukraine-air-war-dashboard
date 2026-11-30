@@ -6,7 +6,8 @@
  * Nothing here names a place or gives a time to one, and nothing is worded as
  * warning or shelter advice (AGENTS.md rule 7). The owner approved the page, its
  * wording, the flight profiles and the discussion prompt on Nov 29, 2026 (#88);
- * changing any of them needs their review again.
+ * changing any of them needs their review again. The lead-time budget (#96) came
+ * later, and the owner approved it on the same day (#96).
  */
 import { flightProfiles, publishedFigures, weaponClasses, weapons } from "../data.ts";
 import { withTerms } from "../glossary/popover.ts";
@@ -31,6 +32,7 @@ import {
   type ClassBand,
   type NoBand,
 } from "./flightData.ts";
+import { budgetChart } from "./budgetChart.ts";
 import { rangeChart } from "./rangeChart.ts";
 import { timeChart } from "./timeChart.ts";
 import "../weapons/primer.css";
@@ -205,6 +207,7 @@ export function flightPage(): HTMLElement {
     ),
     rangeChart(rangeRows(weapons, publishedFigures), used(["range"]), coverage),
     timeChart(bands, timeRows(bands), bandSources, coverage),
+    budgetChart(bands, bandSources, coverage),
     create("h3", "", "Behind each class’s band"),
     create("div", "flight-classes", ...bands.map(classFacts)),
     create(
