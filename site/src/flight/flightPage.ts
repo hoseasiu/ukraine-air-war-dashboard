@@ -4,8 +4,9 @@
  * reference tables.
  *
  * Nothing here names a place or gives a time to one, and nothing is worded as
- * warning or shelter advice (AGENTS.md rule 7). The owner hasn't approved this
- * wording, the flight-profile statements or the page's discussion prompt yet.
+ * warning or shelter advice (AGENTS.md rule 7). The owner approved the page, its
+ * wording, the flight profiles and the discussion prompt on Nov 29, 2026 (#88);
+ * changing any of them needs their review again.
  */
 import { flightProfiles, publishedFigures, weaponClasses, weapons } from "../data.ts";
 import { withTerms } from "../glossary/popover.ts";

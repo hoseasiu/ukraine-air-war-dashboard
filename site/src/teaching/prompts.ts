@@ -24,8 +24,9 @@ export const TAB_PROMPTS = {
 } satisfies Record<string, string[]>;
 
 /**
- * The range and speed page (#88). A draft: the owner hasn't approved it, and the
- * approval at the top of this file doesn't cover it.
+ * The range and speed page (#88). The owner approved it on Nov 29, 2026,
+ * separately from the approval at the top of this file; a change needs their
+ * review again.
  */
 export const FLIGHT_PROMPTS = [
   "A warning system has to handle both a slow drone wave and a ballistic missile. How should its alert areas and " +

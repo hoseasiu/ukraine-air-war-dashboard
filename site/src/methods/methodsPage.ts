@@ -264,9 +264,9 @@ function sourcesSection(): Content[] {
       " draw on tables compiled by hand, apart from the data build (",
       repoFile("data/reference/weapons.md", "how to read them"),
       "). A coding agent compiled them from the pages below, read with an automated tool that returns extracts, some " +
-        "of them summaries. The project owner approved the tables and their wording, except the flight profiles on " +
-        "the range and speed page, which they haven’t reviewed. Approval doesn’t mean that anyone has checked each " +
-        "figure against its page. The figures are facts taken from those pages, which belong to " +
+        "of them summaries. The project owner approved the tables and their wording, including the flight profiles on " +
+        "the range and speed page, which doesn’t mean that anyone has checked each figure or statement against its " +
+        "page. The figures are facts taken from those pages, which belong to " +
         "their publishers; no text or images are copied. Our choice of figures, notes and citations is under CC BY " +
         "4.0. The table of members copies model strings from the strike dataset, so it is under CC BY-NC-SA 4.0.",
     ),
