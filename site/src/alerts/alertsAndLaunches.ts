@@ -8,6 +8,8 @@
 import * as Plot from "@observablehq/plot";
 import { chartFrame, formatMonth, type Drawing, type Target } from "../chart/chartFrame.ts";
 import { monthPeriod } from "../chart/flags.ts";
+import { monthHighlight } from "../chart/monthHighlight.ts";
+import { linkedMonths } from "../chart/monthLink.ts";
 import { monthBand } from "../chart/periodBandMarks.ts";
 import { RAION_BAND, RESTRICTED_BAND } from "../chart/periodBands.ts";
 import { plotTargets } from "../chart/plotTargets.ts";
@@ -168,7 +170,11 @@ function draw(rows: readonly AlertLaunchRow[], width: number, classes: readonly 
   ring.hidden = true;
   element.append(crosshair, ring);
 
+  const highlights = [monthHighlight(launches, months), monthHighlight(hours, months)];
+  linkedMonths.add(element, (month) => highlights.forEach((highlight) => highlight(month)));
+
   const mark = (target: Target<AlertLaunchRow> | null) => {
+    linkedMonths.show(target?.rows[0]!.month ?? null);
     const value = target?.rows[0]?.hours ?? null;
     crosshair.hidden = !target;
     // No ring without a figure: a missing month isn't zero.

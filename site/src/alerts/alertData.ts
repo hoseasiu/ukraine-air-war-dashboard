@@ -171,3 +171,20 @@ export function parseBoundaries(text: string, areas: readonly Area[]): Boundarie
   }
   return parsed;
 }
+
+export interface RankedArea {
+  /** 1 for the most hours. Areas with the same hours share a number. Null for an area with no figures. */
+  rank: number | null;
+  row: MapRow;
+}
+
+/** The map's rows from most hours to fewest, then the excluded areas, which have no place in the order. */
+export function rankAreas(rows: readonly MapRow[]): RankedArea[] {
+  const byName = (a: MapRow, b: MapRow) => a.name.localeCompare(b.name, "en");
+  const counted = rows.filter((row) => row.hours !== null).sort((a, b) => b.hours! - a.hours! || byName(a, b));
+  const excluded = rows.filter((row) => row.hours === null).sort(byName);
+  return [
+    ...counted.map((row) => ({ rank: 1 + counted.findIndex((other) => other.hours === row.hours), row })),
+    ...excluded.map((row) => ({ rank: null, row })),
+  ];
+}

@@ -72,6 +72,11 @@ body:has(.guided) nav .nav-primary a {
 
 /* The alert map's grid (alerts/alertMap.css) was laid out for the badges below the title. */
 @media (min-width: 62rem) {
+  /* A stop has one heading row fewer than the tab, so the row that takes the spare height is the fifth. */
+  .stop-view .chart-frame:has(.alert-map) {
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+  }
+
   .stop-view .chart-frame:has(.alert-map) > .chart-bar {
     grid-column: 1 / -1;
     grid-row: 1;

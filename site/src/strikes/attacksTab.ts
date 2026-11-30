@@ -1,13 +1,14 @@
 /** Tab A: scale and rhythm of attacks (plan §2 A1–A4, §6). */
 import { monthlyTable, nightTable } from "../data.ts";
 import type { Filters } from "../filters/state.ts";
+import type { SetFilters } from "../pages.ts";
 import { withTerms } from "../glossary/popover.ts";
 import { classMixChart, monthlyLaunchChart } from "./monthlyCharts.ts";
 import { nightBreakdown } from "./nightBreakdown.ts";
 import { massiveGapChart, nightCalendar, weekdayChart } from "./rhythm.ts";
 import { salvoHistogram } from "./salvoHistogram.ts";
 import { create, strikeSource } from "./shared.ts";
-import { attackTiles } from "../summary/tileData.ts";
+import { attackTiles, comparisonNote } from "../summary/tileData.ts";
 import { summaryTiles } from "../summary/tiles.ts";
 import { largestNight, massiveDates, monthsShown } from "./strikeData.ts";
 
@@ -15,6 +16,9 @@ import { largestNight, massiveDates, monthsShown } from "./strikeData.ts";
 let chosenNight: string | undefined;
 /** Whether the monthly chart shows event markers, kept the same way. */
 let showEvents = false;
+/** Whether each multi-panel chart is on one scale, kept the same way. */
+let monthlySameScale = false;
+let mixSameScale = false;
 
 function paragraph(text: string): HTMLParagraphElement {
   const p = create("p");
@@ -39,21 +43,35 @@ function breakdown(filters: Filters): HTMLElement {
   });
 }
 
-export function attacksTab(filters: Filters): HTMLElement {
+export function attacksTab(filters: Filters, setFilters: SetFilters): HTMLElement {
   const section = create("div");
   if (!monthsShown(monthlyTable, filters.from, filters.to).length) {
     section.append(paragraph("The months chosen are before the strike data starts. Widen “Months shown”."));
     return section;
   }
   section.append(
-    ...summaryTiles(attackTiles(monthlyTable, nightTable, filters), [strikeSource()]),
+    ...summaryTiles(
+      attackTiles(monthlyTable, nightTable, filters),
+      [strikeSource()],
+      comparisonNote(monthlyTable, monthsShown(monthlyTable, filters.from, filters.to)),
+    ),
     monthlyLaunchChart(filters, {
       events: showEvents,
       onEventsChange: (events) => {
         showEvents = events;
       },
+      sameScale: monthlySameScale,
+      onSameScaleChange: (same) => {
+        monthlySameScale = same;
+      },
+      onSelectMonths: (from, to) => setFilters({ from, to }),
     }),
-    classMixChart(filters),
+    classMixChart(filters, {
+      sameScale: mixSameScale,
+      onSameScaleChange: (same) => {
+        mixSameScale = same;
+      },
+    }),
     salvoHistogram(filters),
     breakdown(filters),
     nightCalendar(filters),

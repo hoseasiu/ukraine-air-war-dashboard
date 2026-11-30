@@ -39,6 +39,17 @@
   font-weight: var(--weight-bold);
 }
 
+.tile .tile-earlier {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.tiles-comparison {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+}
+
 .tile .chart-badges {
   margin-bottom: var(--space-1);
 }

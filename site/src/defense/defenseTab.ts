@@ -4,7 +4,7 @@ import type { Filters } from "../filters/state.ts";
 import { withTerms } from "../glossary/popover.ts";
 import { create, strikeSource } from "../strikes/shared.ts";
 import { monthsShown } from "../strikes/strikeData.ts";
-import { defenseTiles } from "../summary/tileData.ts";
+import { comparisonNote, defenseTiles } from "../summary/tileData.ts";
 import { summaryTiles } from "../summary/tiles.ts";
 import { eventPanels } from "./eventPanels.ts";
 import type { WindowDays } from "./eventWindowData.ts";
@@ -22,13 +22,29 @@ function paragraph(text: string): HTMLParagraphElement {
 let eventChoice: { event: string; days: WindowDays } | undefined;
 /** The saturation chart's view, kept the same way. */
 let saturationSplit = false;
+/** The intercept-rate chart's markers and panel sizes, kept the same way. */
+let rateEvents = false;
+let rateSameScale = false;
 
 export function defenseTab(filters: Filters): HTMLElement {
   const section = create("div");
   if (monthsShown(rateTable, filters.from, filters.to).length) {
     section.append(
-      ...summaryTiles(defenseTiles(rateTable, filters), [strikeSource()]),
-      interceptRateChart(filters),
+      ...summaryTiles(
+        defenseTiles(rateTable, filters),
+        [strikeSource()],
+        comparisonNote(rateTable, monthsShown(rateTable, filters.from, filters.to)),
+      ),
+      interceptRateChart(filters, undefined, {
+        events: rateEvents,
+        onEventsChange: (events) => {
+          rateEvents = events;
+        },
+        sameScale: rateSameScale,
+        onSameScaleChange: (same) => {
+          rateSameScale = same;
+        },
+      }),
       saturationChart(filters, undefined, {
         split: saturationSplit,
         onSplit: (split) => {

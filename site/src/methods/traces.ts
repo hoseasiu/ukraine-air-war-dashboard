@@ -105,9 +105,10 @@ export const TRACES: readonly Trace[] = [
   {
     figure: "Alert-hours map, with each area’s alert count",
     shownOn: "Tab E; stop 9",
-    method: "One month of the monthly alert table.",
+    method:
+      "One month of the monthly alert table. Beside the map on tab E, the same figures ranked from most hours to fewest, with excluded areas last and unranked.",
     tables: ["alert_hours_monthly.json"],
-    code: ["pipeline/alerts.py", "site/src/alerts/alertData.ts"],
+    code: ["pipeline/alerts.py", "site/src/alerts/alertData.ts", "site/src/alerts/rankedList.ts"],
   },
   {
     figure: "National alert hours above the map’s month slider",
@@ -134,7 +135,7 @@ export const TRACES: readonly Trace[] = [
     figure: "Attacks tab summary: weapons launched, and the median and largest night",
     shownOn: "Tab A",
     method:
-      "Published launches in the months and classes shown. Launches come from the monthly table, daytime reports included; the two night figures from the nights table, without them.",
+      "Published launches in the months and classes shown. Launches come from the monthly table, daytime reports included; the two night figures from the nights table, without them. A year-earlier figure is worked out the same way for the same months a year before, for 12 months or fewer that the tables cover in full.",
     tables: ["monthly_by_class.json", "nights.json"],
     code: ["site/src/summary/tileData.ts"],
   },
@@ -142,14 +143,15 @@ export const TRACES: readonly Trace[] = [
     figure: "Defense tab summary: shares reported destroyed",
     shownOn: "Tab B",
     method:
-      "Reported destroyed ÷ launches with an outcome over the months shown, with the monthly minimum count. The share over several classes and the missile-class shares stop at July 2026.",
+      "Reported destroyed ÷ launches with an outcome over the months shown, with the monthly minimum count. The share over several classes and the missile-class shares stop at July 2026. A year-earlier share counts the same months a year before as its tile does, under the same minimum.",
     tables: ["monthly_by_class.json"],
     code: ["site/src/summary/tileData.ts"],
   },
   {
     figure: "Alerts tab summary: alert hours in an average month",
     shownOn: "Tab E",
-    method: "The mean of the monthly alert table’s hours over the months shown: all areas, then each compared area.",
+    method:
+      "The mean of the monthly alert table’s hours over the months shown: all areas, then each compared area. A year-earlier mean covers the same months a year before, for 12 months or fewer in the table.",
     tables: ["alert_hours_monthly.json"],
     code: ["site/src/summary/tileData.ts"],
   },

@@ -230,7 +230,7 @@
   .chart-frame:has(.alert-map) {
     display: grid;
     grid-template-columns: 19rem minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto 1fr auto auto;
+    grid-template-rows: auto auto auto auto auto 1fr auto;
     column-gap: 1.25rem;
     align-items: start;
   }
@@ -240,13 +240,14 @@
     min-width: 0;
   }
 
-  .chart-frame:has(.alert-map) > :is(h3, .chart-subtitle, .chart-footer) {
+  .chart-frame:has(.alert-map) > :is(h3, .chart-name, .chart-subtitle, .chart-footer) {
     grid-column: 1 / -1;
   }
 
   .chart-frame:has(.alert-map) > :is(.chart-view, .chart-table) {
     grid-column: 2;
-    grid-row: 3 / span 3;
+    /* After the headline, the chart's name and the subtitle, which each take a whole row. */
+    grid-row: 4 / span 3;
   }
 
   /* Room for the points near the map's lower edge, so it doesn't get a scrollbar. */
@@ -276,4 +277,39 @@
   .chart-frame:has(.alert-map) .month-sparkline-caption {
     grid-column: 1 / -1;
   }
+}
+
+/* The ranked bars beside the map (rankedList.ts). */
+.alert-rank-text {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+
+.alert-rank-row {
+  fill: transparent;
+}
+
+.alert-rank-bar {
+  fill: var(--ink-secondary);
+}
+
+/* The area in use, on the map and in the list. */
+.alert-map-area.in-use {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.alert-rank.in-use .alert-rank-row {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.month-sparkline-other {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed var(--ink);
+  pointer-events: none;
 }

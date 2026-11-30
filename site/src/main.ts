@@ -1,6 +1,6 @@
 import { dataNotes } from "./chart/dataNotes.ts";
 import { alertAreas, buildInfo, formatDate } from "./data.ts";
-import { filterControls, filterNotes } from "./filters/controls.ts";
+import { FILTERS_CHANGED, filterControls, filterNotes } from "./filters/controls.ts";
 import {
   defaultFilters,
   filterSearch,
@@ -120,10 +120,27 @@ function render(): void {
 
   const content = document.createElement("div");
   const notes = dataNotes(content);
+  let controls: HTMLElement | undefined;
   const draw = () => {
+    // A redraw empties the page for a moment, so hold the reader's place.
+    const place = window.scrollY;
+    content.style.minHeight = `${content.offsetHeight}px`;
     content.replaceChildren();
-    page.render(content, readFilters());
+    page.render(content, readFilters(), setFilters);
     notes.refresh();
+    // After the charts have drawn themselves at their new width.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        content.style.minHeight = "";
+      }),
+    );
+    window.scrollTo(0, place);
+  };
+  /** A change made from a chart: the controls have to show it too. */
+  const setFilters = (change: Partial<Filters>) => {
+    writeFilters({ ...readFilters(), ...change });
+    controls?.dispatchEvent(new Event(FILTERS_CHANGED));
+    draw();
   };
   if (page.filters) {
     // Only the content is redrawn on a change, so focus stays on the control.
@@ -131,16 +148,14 @@ function render(): void {
       writeFilters(filters);
       draw();
     };
-    main.append(
-      filterControls({
-        bounds: filterBounds,
-        oblasts: page.filters.oblasts ?? false,
-        read: readFilters,
-        write: update,
-        reset: () => update(defaultFilters(filterBounds)),
-      }),
-      filterNotes(page.filters.notes),
-    );
+    controls = filterControls({
+      bounds: filterBounds,
+      oblasts: page.filters.oblasts ?? false,
+      read: readFilters,
+      write: update,
+      reset: () => update(defaultFilters(filterBounds)),
+    });
+    main.append(controls, filterNotes(page.filters.notes));
   }
   // Only the chart tabs, which take filters, get the strip. Data & Methods writes the notes out itself.
   if (page.filters) main.append(notes.element);

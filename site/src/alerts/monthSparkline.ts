@@ -7,6 +7,7 @@
  * are in the table under "Launches and alert hours by month", on the same tab.
  */
 import { formatMonth } from "../chart/chartFrame.ts";
+import { linkedMonths } from "../chart/monthLink.ts";
 import { svgElement } from "../theme/marks.ts";
 import type { NationalMonth } from "./alertData.ts";
 import { sparklinePoints } from "./sparklineData.ts";
@@ -51,7 +52,16 @@ export function monthSparkline(rows: readonly NationalMonth[]): { element: HTMLE
   const rule = create("span", "month-sparkline-rule");
   const dot = create("span", "month-sparkline-dot");
   for (const marker of [rule, dot]) marker.setAttribute("aria-hidden", "true");
-  track.append(svg, rule, dot);
+  // A second, dashed line for the month in use on another chart. The map keeps its own month.
+  const other = create("span", "month-sparkline-other");
+  other.setAttribute("aria-hidden", "true");
+  other.hidden = true;
+  track.append(svg, other, rule, dot);
+  linkedMonths.add(element, (month) => {
+    const index = rows.findIndex((row) => row.month === month);
+    other.hidden = index < 0;
+    if (index >= 0) other.style.left = `${points[index]!.x}%`;
+  });
   plot.append(track);
   element.append(caption, plot);
 

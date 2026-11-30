@@ -7,6 +7,7 @@
 import { geoConicEqualArea, geoPath } from "d3-geo";
 import { formatMonth, liveChartFrame, type ChartSpec, type Drawing } from "../chart/chartFrame.ts";
 import { monthPeriod } from "../chart/flags.ts";
+import { linkedMonths } from "../chart/monthLink.ts";
 import { alertAreas, alertMonthly, boundaries, excludedAlertAreas } from "../data.ts";
 import { mapHeadline } from "../summary/headlineText.ts";
 import { ALERT_BINS, alertBin } from "../theme/alertScale.ts";
@@ -22,6 +23,7 @@ import {
   type NationalMonth,
 } from "./alertData.ts";
 import { monthSparkline } from "./monthSparkline.ts";
+import { rankedHeight, rankedList } from "./rankedList.ts";
 import { alertSource } from "./notes.ts";
 import "./alertMap.css";
 
@@ -138,14 +140,30 @@ function label(x: number, y: number, text: string): SVGTextElement {
   return element;
 }
 
+/** The ranked list's width beside the map, the space before it, and the narrowest frame that has room for both. */
+const LIST_WIDTH = 252;
+const LIST_GAP = 12;
+const SIDE_BY_SIDE = 740;
+
+function valueText(hours: number | null): string {
+  // A small amount mustn't read as none.
+  return hours === null ? "Excluded" : hours > 0 && hours < 0.5 ? "<1" : hoursText.format(hours);
+}
+
 function drawMap(
   rows: readonly MapRow[],
-  width: number,
+  frameWidth: number,
   highlight: readonly string[],
   maxHeight: number,
+  /** Left out of a guided stop's view. */
+  list: boolean,
 ): Drawing<MapRow> {
+  const beside = list && frameWidth >= SIDE_BY_SIDE;
+  const width = beside ? frameWidth - LIST_WIDTH - LIST_GAP : frameWidth;
   // Capped so the whole map fits on a projected screen; a wider frame centers it.
   const height = Math.round(Math.min(width * 0.68, maxHeight));
+  const listTop = beside || !list ? 0 : height + LIST_GAP;
+  const drawingHeight = Math.max(height, list ? listTop + rankedHeight(rows) : 0);
   const projection = geoConicEqualArea()
     .parallels([46, 51])
     .rotate([-31, 0])
@@ -158,7 +176,12 @@ function drawMap(
     );
   const path = geoPath(projection);
 
-  const svg = svgElement("svg", { width, height, viewBox: `0 0 ${width} ${height}`, class: "alert-map" });
+  const svg = svgElement("svg", {
+    width: frameWidth,
+    height: drawingHeight,
+    viewBox: `0 0 ${frameWidth} ${drawingHeight}`,
+    class: "alert-map",
+  });
   const defs = svgElement("defs");
   defs.append(excludedPattern(EXCLUDED_PATTERN));
   const areas = svgElement("g");
@@ -187,9 +210,7 @@ function drawMap(
       );
     }
 
-    // A small amount mustn't read as none.
-    const value =
-      row.hours === null ? "Excluded" : row.hours > 0 && row.hours < 0.5 ? "<1" : hoursText.format(row.hours);
+    const value = valueText(row.hours);
     if (row.oblast === KYIV_CITY) {
       const boxX = x - width * 0.12;
       const boxY = Math.max(14, y - height * 0.22);
@@ -214,7 +235,45 @@ function drawMap(
     return { x, y, rows: [row], shape };
   });
 
-  return { element: svg, targets };
+  if (!list) return { element: svg, targets };
+
+  // Its own layer, moved into place. An area's row picks it just as its shape does.
+  const ranked = rankedList(
+    rows,
+    {
+      left: beside ? width + LIST_GAP : 0,
+      width: beside ? LIST_WIDTH : Math.min(frameWidth, LIST_WIDTH + 80),
+      longest: Math.max(1, ...alertMonthly.rows.map((row) => row.hours)),
+    },
+    {
+      fill: () => `url(#${EXCLUDED_PATTERN})`,
+      value: (row) => valueText(row.hours),
+      highlight,
+    },
+  );
+  const listLayer = svgElement("g", { transform: `translate(0,${listTop})` });
+  listLayer.append(ranked.heading);
+  svg.append(listLayer);
+
+  const marked = targets.map((target) => {
+    const entry = ranked.entries.get(target.rows[0]!.oblast)!;
+    // In rank order already, so appending in target order would undo it.
+    return { ...target, otherShape: entry };
+  });
+  listLayer.append(...ranked.entries.values());
+
+  return {
+    element: svg,
+    targets: marked,
+    /** Outlines the area in use on the map and in the list. */
+    mark(target) {
+      for (const { shape, otherShape } of marked) {
+        const on = target?.shape === shape;
+        shape.firstElementChild!.classList.toggle("in-use", on);
+        otherShape.classList.toggle("in-use", on);
+      }
+    },
+  };
 }
 
 function describe(rows: readonly MapRow[], month: string): string {
@@ -247,7 +306,11 @@ function spec(
     howToRead:
       "Darker areas had more hours under air-raid alert in the month, averaged over the oblast’s raions, so it " +
       "isn’t the time that any part of the oblast was under alert. The colors mean the same in every month. " +
-      `Hatched areas have no figures, which doesn’t mean no alerts.${outlined}`,
+      `Hatched areas have no figures, which doesn’t mean no alerts.${outlined}` +
+      (headline
+        ? " The list beside the map (under it on a narrow screen) puts the same figures in order, from most hours to " +
+          "fewest, with bars on one scale for every month. Excluded areas come last, without a number or a bar."
+        : ""),
     description: rows.length ? describe(rows, month) : "No map: the chosen months have no alert figures.",
     columns: [
       { key: "name", label: "Oblast", type: "text" },
@@ -270,7 +333,18 @@ function spec(
     rows,
     coverage: monthPeriod(month),
     pointer: "shape",
-    draw: (data, width) => drawMap(data, width, highlight, maxHeight),
+    // A guided stop's view (no headline) has no ranked list: the owner approved the stop with the map alone.
+    draw: (data, width) => {
+      const drawing = drawMap(data, width, highlight, maxHeight, headline);
+      return {
+        ...drawing,
+        // Pointing at an area marks the map's month on the other charts.
+        mark(target) {
+          drawing.mark?.(target);
+          linkedMonths.show(target ? month : null);
+        },
+      };
+    },
   };
 }
 
@@ -331,6 +405,7 @@ export function alertMap(settings: AlertMapSettings): HTMLElement {
     buttons.append(element);
     return element;
   }
+  buttons.addEventListener("focusout", () => linkedMonths.show(null));
   const previous = button("Previous month", () => step(-1));
   const next = button("Next month", () => step(1));
   const play = button("Play months", () => (timer === undefined ? start() : stop(true)));
@@ -411,6 +486,7 @@ export function alertMap(settings: AlertMapSettings): HTMLElement {
     const to = index + by;
     if (to < 0 || to >= offered.length) return;
     show(to);
+    linkedMonths.show(current());
     announcer.textContent = `Map shows ${formatMonth(current())}.`;
   }
 
@@ -418,7 +494,10 @@ export function alertMap(settings: AlertMapSettings): HTMLElement {
     stop(false);
     announcer.textContent = "";
     show(Number(slider.value));
+    linkedMonths.show(current());
   });
+  // The charts below stop marking the map's month once the slider is left.
+  slider.addEventListener("blur", () => linkedMonths.show(null));
 
   onMotionChange = () => {
     if (reducedMotion.matches) stop(true);

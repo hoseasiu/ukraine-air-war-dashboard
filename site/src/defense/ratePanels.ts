@@ -41,6 +41,44 @@ const ONE_ROW_WEIGHT = 1.3;
 /** Room for a name on two lines, which a single row's narrow panels need. */
 const TWO_LINE_TITLE = 44;
 
+/** Whether the classes shown would get panels of two sizes, so there's something to make equal. */
+export function hasTwoSizes(classes: readonly ClassId[]): boolean {
+  return new Set(classes.map((id) => LARGE_RATE_CLASSES.includes(id))).size > 1;
+}
+
+/**
+ * Every panel the same size, a large one's, so a percentage point and a month
+ * take the same room in each. A panel keeps its kind: lines or dots.
+ */
+export function equalRateLayout(classes: readonly ClassId[], width: number): RateLayout {
+  const ordered = [...classes].sort(
+    (a, b) => Number(LARGE_RATE_CLASSES.includes(b)) - Number(LARGE_RATE_CLASSES.includes(a)),
+  );
+  const perRow = width >= 880 ? 2 : 1;
+  const panelWidth = Math.floor(width / perRow);
+  const height = LARGE_PLOT + RATE_PANEL_TITLE;
+  const panels = ordered.map((id, index): RatePanel => ({
+    id,
+    large: LARGE_RATE_CLASSES.includes(id),
+    left: (index % perRow) * panelWidth,
+    top: Math.floor(index / perRow) * height,
+    width: panelWidth,
+    height,
+    titleHeight: RATE_PANEL_TITLE,
+  }));
+  return { panels, height: Math.ceil(panels.length / perRow) * height };
+}
+
+/** Makes the top row's panels `space` taller, for event markers, and moves the rest down. */
+export function withHeadroom({ panels, height }: RateLayout, space: number): RateLayout {
+  return {
+    panels: panels.map((panel) =>
+      panel.top === 0 ? { ...panel, height: panel.height + space } : { ...panel, top: panel.top + space },
+    ),
+    height: height + space,
+  };
+}
+
 /**
  * `fixedHeight` is about how tall a guided stop's drawing should be. Where two
  * rows don't fit it, a wide screen takes every panel in one, large ones wider.

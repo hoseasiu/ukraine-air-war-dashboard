@@ -15,6 +15,10 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-11-30",
     changes: [
+      "Attacks, defense and alerts tabs: where 12 months or fewer are shown and the data covers the same months a year earlier, each summary figure now has that year-earlier figure under it, and the tile’s badges cover both.",
+      "Monthly launches, class mix, intercept-rate and nominal-time charts can each be switched to one scale on every panel. The intercept-rate panels already ran from 0% to 100%; the switch makes them one size.",
+      "Intercept-rate chart: optional numbered markers for the cited events. Monthly launches: dragging across the top panel chooses the months shown.",
+      "Alert map: a list beside it ranks the areas by that month’s alert hours, with excluded areas last. Pointing at a month on one chart now marks it on the tab’s other monthly charts. No data or definition changed.",
       "Weapon-class and range-and-speed pages: citations are now numbered links, with a numbered source list under each weapon and class card. “Wikipedia only” is still written out. The same pages are cited, and no figure changed.",
       "Under each chart and row of summary figures, labels now name each kind of source and the month it runs to (for weapon figures, when the pages were checked). The full credits and links moved under “Sources and links”. The map’s boundary credit still shows. No data or figure changed.",
     ],

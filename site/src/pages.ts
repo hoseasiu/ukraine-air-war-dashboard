@@ -5,7 +5,7 @@ import { oblastComparison } from "./alerts/oblastComparison.ts";
 import { attacksTab } from "./strikes/attacksTab.ts";
 import { alertAreas, alertMonthly, excludedAlertAreas } from "./data.ts";
 import { alertSource } from "./alerts/notes.ts";
-import { alertTiles } from "./summary/tileData.ts";
+import { alertComparisonNote, alertTiles } from "./summary/tileData.ts";
 import { summaryTiles } from "./summary/tiles.ts";
 import { defenseTab } from "./defense/defenseTab.ts";
 import type { Filters } from "./filters/state.ts";
@@ -30,8 +30,11 @@ export interface Page {
     notes: string[];
   };
   /** Draws the page below the heading and filters. Called again whenever the filters change. */
-  render(container: HTMLElement, filters: Filters): void;
+  render(container: HTMLElement, filters: Filters, setFilters: SetFilters): void;
 }
+
+/** Lets a chart change the filters, as the controls do. The page redraws. */
+export type SetFilters = (change: Partial<Filters>) => void;
 
 function heading(text: string): HTMLHeadingElement {
   const h3 = document.createElement("h3");
@@ -68,8 +71,8 @@ export const PAGES: [Page, ...Page[]] = [
     group: "data",
     heading: "Attacks: scale and rhythm",
     filters: { notes: ["Strike data starts Sept 28, 2022."] },
-    render(container, filters) {
-      container.append(attacksTab(filters), discussion(TAB_PROMPTS.attacks));
+    render(container, filters, setFilters) {
+      container.append(attacksTab(filters, setFilters), discussion(TAB_PROMPTS.attacks));
     },
   },
   {
@@ -103,6 +106,7 @@ export const PAGES: [Page, ...Page[]] = [
         ...summaryTiles(
           alertTiles(alertMonthly, alertAreas, compared, excludedAlertAreas(), filters),
           [alertSource()],
+          alertComparisonNote(alertMonthly, filters),
         ),
         alertMap({
           from: filters.from,
