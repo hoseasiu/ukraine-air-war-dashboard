@@ -133,7 +133,7 @@ function spec(chosen: Annotation, days: WindowDays, classes: readonly ClassId[])
   return {
     title: `Reported intercept rate before and after: ${chosen.label}`,
     subtitle: "Each class’s rate in equal windows before and after the event’s date. It doesn’t show a cause.",
-    source: strikeSource(),
+    sources: [strikeSource()],
     howToRead: panelHowToRead(rateTable.minLaunched),
     description: rows.length
       ? "A dumbbell chart: one row for each weapon class, with the rate before the event’s date and the rate after " +

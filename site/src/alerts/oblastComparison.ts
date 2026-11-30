@@ -18,7 +18,7 @@ import { plotDefaults, titledScale } from "../theme/plot.ts";
 import { assignStyles, comparisonRows, type ComparisonRow } from "./comparisonData.ts";
 import { endLabelRoom, endLabels, focusControl, type FocusControl } from "./comparisonMarks.ts";
 import { monthAxisTicks, type FixedView } from "../strikes/shared.ts";
-import { alertCredit, alertRangeNote, paragraph } from "./notes.ts";
+import { alertRangeNote, alertSource, paragraph } from "./notes.ts";
 import "./oblastComparison.css";
 
 export interface ComparisonSettings {
@@ -186,7 +186,7 @@ export function oblastComparison(settings: ComparisonSettings): HTMLElement {
     coverage: (row) => monthPeriod(row.month),
     scaleKey: key(oblasts, styles, focus),
     footnote,
-    source: alertCredit(),
+    sources: [alertSource()],
     emptyText: rows.length ? undefined : alertRangeNote(),
     pointer: "x",
     draw: (data, width) => {

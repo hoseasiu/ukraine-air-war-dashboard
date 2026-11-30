@@ -126,7 +126,7 @@ export function nightCalendar(selection: Selection, options: { fixed?: boolean }
     coverage: (row) => ({ from: row.date, to: row.date }),
     scaleKey: calendarKey(),
     pointer: "shape",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "A night is the reports ending on one Kyiv date, without daytime reports. " +
         (options.fixed ? "" : "Colors mean the same whatever the filters show. ") +
@@ -255,7 +255,7 @@ export function weekdayChart(selection: Selection, options: { fixed?: FixedView 
     rows,
     coverage: (row) => ({ from: row.from, to: row.to }),
     pointer: "xy",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "A median over several years mixes years in which a typical night had very different sizes. " +
         (options.fixed ? "" : "Narrow the months to look at one year. ") +
@@ -340,7 +340,7 @@ export function massiveGapChart(selection: Pick<Selection, "from" | "to">): HTML
     rows,
     coverage: (row) => ({ from: row.previous ?? row.date, to: row.date }),
     pointer: "xy",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "A gap is counted from the massive night before, even if that night is outside the months shown. The first " +
         "massive night in the data has no gap, so it has no point; it is in the table.",

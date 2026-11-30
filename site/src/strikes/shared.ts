@@ -1,5 +1,6 @@
 /** What the tab A charts have in common. */
 import { formatMonth } from "../chart/chartFrame.ts";
+import type { ChartSource } from "../chart/sourceData.ts";
 import { formatDate, nightTable, weaponClasses } from "../data.ts";
 import type { ClassId } from "../theme/classStyles.ts";
 import { svgElement } from "../theme/marks.ts";
@@ -44,14 +45,19 @@ export function footnote(...paragraphs: string[]): HTMLElement {
   return note;
 }
 
-/** The source line under every strike chart. */
-export function strikeSource(): HTMLParagraphElement {
-  return create(
-    "p",
-    "",
-    "Strikes: national military reports in “Massive Missile Attacks on Ukraine” (Petro Ivaniuk, Kaggle, CC BY-NC-SA 4.0), " +
-      `grouped into our weapon classes. Data from ${formatDate(nightTable.firstDay)} through ${formatDate(nightTable.lastDay)}.`,
-  );
+/** The source of every strike chart. */
+export function strikeSource(): ChartSource {
+  return {
+    kind: "strikes",
+    asOf: nightTable.lastDay,
+    credit: () =>
+      create(
+        "p",
+        "",
+        "Strikes: national military reports in “Massive Missile Attacks on Ukraine” (Petro Ivaniuk, Kaggle, CC BY-NC-SA 4.0), " +
+          `grouped into our weapon classes. Data from ${formatDate(nightTable.firstDay)} through ${formatDate(nightTable.lastDay)}.`,
+      ),
+  };
 }
 
 /** Plain-language definition (data audit). Show the year's bar wherever "massive" appears. */

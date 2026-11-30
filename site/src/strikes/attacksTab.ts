@@ -46,7 +46,7 @@ export function attacksTab(filters: Filters): HTMLElement {
     return section;
   }
   section.append(
-    ...summaryTiles(attackTiles(monthlyTable, nightTable, filters), strikeSource()),
+    ...summaryTiles(attackTiles(monthlyTable, nightTable, filters), [strikeSource()]),
     monthlyLaunchChart(filters, {
       events: showEvents,
       onEventsChange: (events) => {

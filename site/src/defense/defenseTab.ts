@@ -27,7 +27,7 @@ export function defenseTab(filters: Filters): HTMLElement {
   const section = create("div");
   if (monthsShown(rateTable, filters.from, filters.to).length) {
     section.append(
-      ...summaryTiles(defenseTiles(rateTable, filters), strikeSource()),
+      ...summaryTiles(defenseTiles(rateTable, filters), [strikeSource()]),
       interceptRateChart(filters),
       saturationChart(filters, undefined, {
         split: saturationSplit,

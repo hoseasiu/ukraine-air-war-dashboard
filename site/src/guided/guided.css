@@ -118,8 +118,20 @@ body:has(.guided) nav .nav-primary a {
   margin-top: 0.25rem;
 }
 
-.stop-view .chart-notes {
+.stop-view .chart-notes,
+.stop-view .source-credits {
   font-size: 0.85rem;
+}
+
+/* The chips, the folds and a shown credit share a line where they fit, to save height. */
+.stop-view .chart-footer {
+  margin-top: 0.25rem;
+}
+
+.stop-view .chart-footer > .source-chips,
+.stop-view .chart-footer > .chart-credit {
+  flex-basis: auto;
+  margin: 0;
 }
 
 /* One row for the title, snapshot date and tabs. */
@@ -164,7 +176,7 @@ body:has(.guided) nav .nav-primary a {
   /* The full width, to save lines. */
   .guided .stop-caption,
   .guided .stop-prompts ul,
-  .stop-view .chart-source {
+  .stop-view .chart-credit p {
     max-width: none;
   }
 }
@@ -300,11 +312,15 @@ body:has(.guided) nav .nav-primary a {
 
 /*
  * The projector setting (engine.ts): chart text at 16px or more, heavier lines,
- * and the collapsed methods notes put away. Badges, sources, citations and the
+ * and the collapsed methods notes put away. Badges, source chips, citations and the
  * notes a stop shows without opening all stay.
  */
 .guided.projector .chart-notes {
   display: none;
+}
+
+.guided.projector .stop-view .source-chips {
+  font-size: max(16px, 0.9rem);
 }
 
 .guided.projector .stop-view .chart-stage svg,

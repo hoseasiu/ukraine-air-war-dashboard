@@ -25,7 +25,7 @@ import {
   type Entry,
 } from "./budgetData.ts";
 import { hasBand, type ClassBand, type NoBand } from "./flightData.ts";
-import { sourceLine, WARNING_CAVEAT } from "./notes.ts";
+import { WARNING_CAVEAT, weaponSource } from "./notes.ts";
 import { drawingRoot, text, tickStep, ticks } from "./svgText.ts";
 
 /** Where the distance box starts. It's only an example, and the reader changes it. */
@@ -325,7 +325,7 @@ export function budgetChart(
       scaleKey: barKey(band.classId),
       controls,
       emptyText,
-      source: sourceLine(sources),
+      sources: [weaponSource(sources)],
       draw,
     };
   }

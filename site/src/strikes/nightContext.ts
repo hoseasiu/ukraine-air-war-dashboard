@@ -48,7 +48,7 @@ function spec(date: string, headline: boolean): ChartSpec<YearNightRow> {
     rows,
     coverage: (row) => ({ from: row.date, to: row.date }),
     pointer: "x",
-    source: strikeSource(),
+    sources: [strikeSource()],
     footnote: footnote(
       "A night’s size is the sum of its published launch counts, so it can leave some out. A date with no bar has " +
         "no night with a published count: it may have been quiet or unreported. A year’s bar uses all its nights, " +

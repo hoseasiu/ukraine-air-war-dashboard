@@ -13,6 +13,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-11-30",
+    changes: [
+      "Weapon-class and range-and-speed pages: citations are now numbered links, with a numbered source list under each weapon and class card. “Wikipedia only” is still written out. The same pages are cited, and no figure changed.",
+      "Under each chart and row of summary figures, labels now name each kind of source and the month it runs to (for weapon figures, when the pages were checked). The full credits and links moved under “Sources and links”. The map’s boundary credit still shows. No data or figure changed.",
+    ],
+  },
+  {
     date: "2026-11-29",
     changes: [
       "The footer and Data & Methods now call this a retrospective tool, no longer a teaching tool. No data or figure changed.",

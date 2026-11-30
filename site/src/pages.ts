@@ -4,7 +4,7 @@ import { assignStyles, comparisonAreas, DEFAULT_COMPARISON } from "./alerts/comp
 import { oblastComparison } from "./alerts/oblastComparison.ts";
 import { attacksTab } from "./strikes/attacksTab.ts";
 import { alertAreas, alertMonthly, excludedAlertAreas } from "./data.ts";
-import { alertCredit } from "./alerts/notes.ts";
+import { alertSource } from "./alerts/notes.ts";
 import { alertTiles } from "./summary/tileData.ts";
 import { summaryTiles } from "./summary/tiles.ts";
 import { defenseTab } from "./defense/defenseTab.ts";
@@ -97,7 +97,7 @@ export const PAGES: [Page, ...Page[]] = [
       container.append(
         ...summaryTiles(
           alertTiles(alertMonthly, alertAreas, compared, excludedAlertAreas(), filters),
-          alertCredit(),
+          [alertSource()],
         ),
         alertMap({
           from: filters.from,
