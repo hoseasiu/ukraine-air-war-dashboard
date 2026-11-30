@@ -53,6 +53,11 @@ const defaultComparisonNames = new Intl.ListFormat("en-US").format(
   DEFAULT_COMPARISON.map((id) => alertAreas.find((area) => area.id === id)!.name),
 );
 
+/** "July 2026", from the built table, so the note keeps up with the data. */
+const lastAlertMonth = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+  new Date(`${alertMonthly.months.at(-1)}-01`),
+);
+
 /** The first page is shown when the hash is empty or unknown. */
 export const PAGES: [Page, ...Page[]] = [
   {
@@ -83,7 +88,7 @@ export const PAGES: [Page, ...Page[]] = [
         "Weapon classes apply only to launch figures, not to alert hours.",
         "Chosen oblasts are outlined on the map and drawn in the comparison. With none chosen, " +
           `the comparison shows ${defaultComparisonNames}.`,
-        "Alert figures end at July 2026, whatever months are selected.",
+        `Alert figures end at ${lastAlertMonth}, whatever months are selected.`,
       ],
     },
     render(container, filters) {

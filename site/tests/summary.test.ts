@@ -20,6 +20,7 @@ import {
 import * as headline from "../src/summary/headlineText.ts";
 import { alertTiles, attackTiles, defenseTiles } from "../src/summary/tileData.ts";
 import { CLASS_IDS, type ClassId } from "../src/theme/classStyles.ts";
+import { ALERT_LAST_DAY, ALERT_LAST_MONTH, LAST_MONTH, shiftMonth } from "./snapshot.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -32,7 +33,7 @@ const nights = parseNights(nightsJson);
 const outcomes = parseOutcomes(nightsJson);
 const alerts = parseAlertMonthly(JSON.parse(read("../../data/processed/alert_hours_monthly.json")), areas);
 
-const everything = { from: "2022-03", to: "2026-11", classes: CLASS_IDS };
+const everything = { from: "2022-03", to: LAST_MONTH, classes: CLASS_IDS };
 const labels = Object.fromEntries(CLASS_IDS.map((id) => [id, id])) as Record<ClassId, string>;
 const sum = (values: (number | null)[]) => values.reduce<number>((total, value) => total + (value ?? 0), 0);
 const rowsOf = (json: { rows: Record<string, any>[] }) => json.rows;
@@ -85,7 +86,7 @@ test("every share tile carries the EW badge, and only the drone share runs past 
 });
 
 test("a share tile with nothing it may count shows no figure, not 0%", () => {
-  const late = defenseTiles(rates, { from: "2026-08", to: "2026-11", classes: ["cruise"] });
+  const late = defenseTiles(rates, { from: "2026-08", to: LAST_MONTH, classes: ["cruise"] });
   assert.equal(late.length, 2);
   for (const tile of late) {
     assert.equal(tile.value, "No figure");
@@ -98,11 +99,11 @@ test("tab E's tiles are an average month for all areas and each compared one", (
   const tiles = alertTiles(alerts, areas, DEFAULT_COMPARISON, ["Crimea"], everything);
   assert.equal(tiles.length, 1 + DEFAULT_COMPARISON.length);
   assert.equal(tiles[0]!.value, Math.round(sum(alerts.rows.map((row) => row.hours)) / alerts.rows.length).toString());
-  assert.deepEqual(tiles[0]!.period, { from: "2022-04-01", to: "2026-07-31" });
+  assert.deepEqual(tiles[0]!.period, { from: "2022-04-01", to: ALERT_LAST_DAY });
   for (const tile of tiles) {
     assert.ok(tile.flags.includes("alert_regions_excluded") && tile.flags.includes("alert_granularity_change"));
   }
-  assert.deepEqual(alertTiles(alerts, areas, DEFAULT_COMPARISON, [], { from: "2026-09", to: "2026-11" }), []);
+  assert.deepEqual(alertTiles(alerts, areas, DEFAULT_COMPARISON, [], { from: shiftMonth(ALERT_LAST_MONTH, 1), to: shiftMonth(ALERT_LAST_MONTH, 3) }), []);
 });
 
 /** Every chart headline for the unfiltered tabs. */

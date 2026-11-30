@@ -204,6 +204,10 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 
 Wording approval (owner, Nov 29, 2026, #104): the owner approved the coding agent's new on-screen wording in PR 108, which the agent had quoted to them: the footer's "retrospective tool" sentence, the matching Data & Methods sentence, the page description and the changelog entry. It doesn't approve the PR's other changes to the docs, or record an accessibility or projector check.
 
+Forks (#105; built by the coding agent; the owner's approval of the rules split is below): `AGENTS.md` keeps the rules a fork should inherit, all twelve hard rules among them, with their numbers unchanged. Owner sign-offs, approved wording, deployment and the issue process moved to [maintaining.md](maintaining.md), which `AGENTS.md` tells an agent to follow when it's working on this repository. The deploy and dependency-graph workflows run only here. Tests read where the data ends from the built tables; tests of facts in the current history are left as they are. The alerts tab's note on where alert figures end is now built from the data and reads the same on this snapshot. [forking.md](forking.md) is the guide.
+
+Rules split approval (owner, Nov 30, 2026, #105): the owner approved moving the sign-off rules out of `AGENTS.md` into [maintaining.md](maintaining.md). Before approving, they were told that an agent working on this repository now has to open that second file to see which wording is approved. This doesn't review the rest of the #105 work, including the forking guide.
+
 **Settled (Nov 25, 2026)**
 - Purpose: teaching material for Build for Ukraine 3.0.
 - Scope v1: question families A, B and E.
