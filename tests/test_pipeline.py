@@ -3,10 +3,12 @@
 import csv
 import hashlib
 import json
+from datetime import timedelta
 
 import pytest
 
 from pipeline import __main__ as cli
+from pipeline.alerts import FIRST_DAY, LAST_DAY
 from pipeline.budget import BUDGET_BYTES
 from pipeline.build import build
 from pipeline.columns import COLUMNS, read_raw
@@ -46,7 +48,7 @@ def raw(tmp_path):
             "oblast": "Testova", "raion": "North", "level": "raion",
             "started_at": f"{day} 10:00:00+00:00", "finished_at": f"{day} 11:30:00+00:00",
         }
-        for day in ("2022-03-15", "2024-05-05", "2026-08-02")
+        for day in (FIRST_DAY - timedelta(days=17), "2024-05-05", LAST_DAY + timedelta(days=2))
     ])
     return folder
 

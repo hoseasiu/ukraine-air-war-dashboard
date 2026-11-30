@@ -16,6 +16,7 @@ import { parseAreas } from "../src/buildData.ts";
 import { chartFlags, combinedFlags, monthPeriod, type ColumnSpec } from "../src/chart/flags.ts";
 import { parseMonthly } from "../src/strikes/strikeData.ts";
 import { CLASS_IDS } from "../src/theme/classStyles.ts";
+import { ALERT_LAST_MONTH, LAST_MONTH, shiftMonth, STRIKE_LAST_MONTH } from "./snapshot.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -23,7 +24,9 @@ const areas = parseAreas(read("../../data/reference/oblasts.csv"));
 const alerts = parseAlertMonthly(JSON.parse(read("../../data/processed/alert_hours_monthly.json")), areas);
 const strikes = parseMonthly(JSON.parse(read("../../data/processed/monthly_by_class.json")));
 
-const everything = { from: "2022-03", to: "2026-11", classes: CLASS_IDS };
+const everything = { from: "2022-03", to: LAST_MONTH, classes: CLASS_IDS };
+/** The first month with no alert figures. The strike data currently runs past it. */
+const AFTER_ALERTS = shiftMonth(ALERT_LAST_MONTH, 1);
 const launchRows = (change: Partial<Parameters<typeof alertLaunchRows>[2]> = {}) =>
   alertLaunchRows(alerts, strikes, { ...everything, ...change });
 const row = (rows: ReturnType<typeof launchRows>, month: string) => rows.find((r) => r.month === month)!;
@@ -37,15 +40,16 @@ const flags = (rows: ReturnType<typeof launchRows>) =>
 test("with no oblast chosen the comparison shows the three defaults, which all have figures", () => {
   assert.deepEqual(comparisonAreas([]), DEFAULT_COMPARISON);
   assert.deepEqual(comparisonAreas(["UA-51"]), ["UA-51"]);
-  const rows = comparisonRows(alerts, areas, DEFAULT_COMPARISON, "2022-03", "2026-11");
+  const rows = comparisonRows(alerts, areas, DEFAULT_COMPARISON, "2022-03", LAST_MONTH);
   assert.equal(rows.length, 3 * alerts.months.length);
   assert.deepEqual(rows.slice(0, 3).map((r) => r.name), ["Kharkiv oblast", "Kyiv city", "Lviv oblast"]);
 });
 
 test("the comparison follows the month range and refuses excluded areas and a fourth oblast", () => {
-  const rows = comparisonRows(alerts, areas, ["UA-30"], "2026-06", "2026-11");
-  assert.deepEqual(rows.map((r) => r.month), ["2026-06", "2026-07"]);
-  assert.deepEqual(comparisonRows(alerts, areas, ["UA-30"], "2026-08", "2026-11"), []);
+  const before = shiftMonth(ALERT_LAST_MONTH, -1);
+  const rows = comparisonRows(alerts, areas, ["UA-30"], before, shiftMonth(AFTER_ALERTS, 3));
+  assert.deepEqual(rows.map((r) => r.month), [before, ALERT_LAST_MONTH]);
+  assert.deepEqual(comparisonRows(alerts, areas, ["UA-30"], AFTER_ALERTS, shiftMonth(AFTER_ALERTS, 3)), []);
   assert.throws(() => comparisonRows(alerts, areas, ["UA-43"], "2023-01", "2023-02"), /No alert figures/);
   assert.throws(
     () => comparisonRows(alerts, areas, ["UA-05", "UA-07", "UA-12", "UA-14"], "2023-01", "2023-02"),
@@ -65,12 +69,12 @@ test("an oblast keeps its line style when others are added or removed", () => {
 test("monthly launches add up to the table's, and alert hours are a mean over areas", () => {
   const rows = launchRows();
   assert.equal(rows[0]!.month, "2022-04");
-  assert.equal(rows.at(-1)!.month, "2026-11");
+  assert.equal(rows.at(-1)!.month, LAST_MONTH);
   const total = (list: { launched: number | null }[]) => list.reduce((sum, r) => sum + (r.launched ?? 0), 0);
   assert.equal(total(rows), total(strikes.rows));
-  const july = alerts.rows.filter((r) => r.month === "2026-07");
-  assert.equal(july.length, 24);
-  assert.equal(row(rows, "2026-07").hours, july.reduce((sum, r) => sum + r.hours, 0) / 24);
+  const lastMonth = alerts.rows.filter((r) => r.month === ALERT_LAST_MONTH);
+  assert.equal(lastMonth.length, 24);
+  assert.equal(row(rows, ALERT_LAST_MONTH).hours, lastMonth.reduce((sum, r) => sum + r.hours, 0) / 24);
 });
 
 test("months outside either source are unknown rather than zero", () => {
@@ -78,8 +82,12 @@ test("months outside either source are unknown rather than zero", () => {
   assert.equal(row(rows, "2022-08").launched, null);
   assert.equal(row(rows, "2022-08").launch_note, "Before the strike data begins");
   assert.match(row(rows, "2022-09").launch_note, /^Reports from Sep 28 only/);
-  assert.match(row(rows, "2026-11").launch_note, /Reports through Nov 21 only/);
-  assert.equal(row(rows, "2026-08").hours, null);
+  // A last month that stops early says so. Made-up end days, so both cases are always tried.
+  const lastNote = (lastDay: string) =>
+    row(alertLaunchRows(alerts, { ...strikes, lastDay }, everything), STRIKE_LAST_MONTH).launch_note;
+  assert.match(lastNote(`${STRIKE_LAST_MONTH}-21`), /Reports through [A-Z][a-z]{2} 21 only/);
+  assert.doesNotMatch(lastNote(monthPeriod(STRIKE_LAST_MONTH).to), /Reports through/);
+  assert.equal(row(rows, AFTER_ALERTS).hours, null);
   assert.deepEqual(launchRows({ from: "2022-03", to: "2022-03" }), []);
 });
 
@@ -120,10 +128,10 @@ test("the sparkline's months are the national means, on a scale from zero", () =
 });
 
 test("a month without figures is never drawn as zero", () => {
-  assert.equal(nationalMonth(alerts, "2026-08").hours, null);
+  assert.equal(nationalMonth(alerts, AFTER_ALERTS).hours, null);
   assert.throws(
-    () => sparklinePoints([nationalMonth(alerts, "2026-07"), nationalMonth(alerts, "2026-08")]),
-    /No alert figures for 2026-08/,
+    () => sparklinePoints([nationalMonth(alerts, ALERT_LAST_MONTH), nationalMonth(alerts, AFTER_ALERTS)]),
+    new RegExp(`No alert figures for ${AFTER_ALERTS}`),
   );
 });
 

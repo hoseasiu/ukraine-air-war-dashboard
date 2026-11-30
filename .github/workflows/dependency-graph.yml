@@ -35,8 +35,9 @@ concurrency:
 
 jobs:
   update:
+    # Upstream only: it rewrites an issue in this repository's tracker.
     # Hand edits to the generated issue are overwritten on the next run, not at once.
-    if: ${{ !contains(github.event.issue.labels.*.name, 'auto:dependency-graph') }}
+    if: ${{ github.repository == 'hoseasiu/ukraine-air-war-dashboard' && !contains(github.event.issue.labels.*.name, 'auto:dependency-graph') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

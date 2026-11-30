@@ -1,6 +1,8 @@
 name: Deploy to GitHub Pages
 
 # Publishes the site. It builds from the committed processed data; raw files aren't in git.
+# It runs only in the upstream repository, so a fork doesn't try to publish. To publish a
+# fork, put its own owner/name in the check below (docs/forking.md).
 on:
   push:
     branches: [main]
@@ -22,7 +24,7 @@ concurrency:
 jobs:
   build:
     # A manual run from another branch must not publish it.
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'hoseasiu/ukraine-air-war-dashboard' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

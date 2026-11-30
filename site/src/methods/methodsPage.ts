@@ -44,10 +44,10 @@ import { CHANGELOG } from "./changelog.ts";
 import { datesWithoutNight, type BucketId, type SourceFile } from "./methodsData.ts";
 import { TRACES } from "./traces.ts";
 import { primerHash, SOURCE_KINDS } from "../weapons/weaponData.ts";
+import { SITE_CONFIG } from "../siteConfig.ts";
 import "./methods.css";
 
-const REPO = "https://github.com/hoseasiu/ukraine-air-war-dashboard";
-const SITE = "https://hoseasiu.github.io/ukraine-air-war-dashboard/";
+const REPO = SITE_CONFIG.repo;
 const BOUNDARY_SOURCE = "https://data.humdata.org/dataset/cod-ab-ukr";
 const BOUNDARY_LICENSE = "https://creativecommons.org/licenses/by/3.0/igo/legalcode";
 const STRIKE_LICENSE = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
@@ -654,16 +654,18 @@ function citeSection(): Content[] {
       "While the note at the top of the site calls this an early preview, please don’t cite it yet. After that, cite " +
         "the dashboard with its snapshot date and the day you read it:",
     ),
-    citation(`Siu, Hosea. The Air War, in Data. Data snapshot ${snapshot}. ${SITE} (accessed [date]).`),
+    citation(
+      `${SITE_CONFIG.citationAuthor}. ${SITE_CONFIG.title}. Data snapshot ${snapshot}. ${SITE_CONFIG.url} (accessed [date]).`,
+    ),
     paragraph(seen, "Credit the data too, with the files’ own terms. For strike figures:"),
     citation(
       `Ivaniuk, Petro. Massive Missile Attacks on Ukraine. Kaggle, snapshot ${snapshot}. ${kaggle.url}. ` +
-        `${kaggle.license}. Adapted by The Air War, in Data.`,
+        `${kaggle.license}. Adapted by ${SITE_CONFIG.title}.`,
     ),
     paragraph(seen, "For alert figures:"),
     citation(
       `Klymenko, Vadym. Ukrainian air raid sirens dataset, commit ${alerts.commit.slice(0, 7)}. ${alerts.url}. ` +
-        `${alerts.license} license. Adapted by The Air War, in Data.`,
+        `${alerts.license} license. Adapted by ${SITE_CONFIG.title}.`,
     ),
     paragraph(seen, "With the map, also give its boundary credit:"),
     citation(`${boundaries.attribution} CC BY-IGO.`),

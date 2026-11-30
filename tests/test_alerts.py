@@ -284,7 +284,7 @@ def included_areas():
 def test_committed_daily_hours_fit_in_each_day():
     daily = processed("alert_daily")
     days = all_days()
-    assert (daily["first_day"], daily["last_day"]) == ("2022-04-01", "2026-07-31")
+    assert (daily["first_day"], daily["last_day"]) == (FIRST_DAY.isoformat(), LAST_DAY.isoformat())
     assert sorted(daily["hours"]) == daily["areas"] == included_areas()
     # The window really does include both kinds of clock change.
     assert {day_hours(d) for d in days} == {23, 24, 25}
