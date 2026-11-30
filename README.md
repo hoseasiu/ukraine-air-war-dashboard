@@ -1,17 +1,36 @@
 # The Air War, in Data
 
-A teaching dashboard on Russia's missile and drone campaign against Ukraine, built for **Build for Ukraine 3.0** (Day 1: Wed Jan 13, 2027).
+A starting point for projects in the **Build for Ukraine** class: an open data pipeline on Russia's missile and drone campaign against Ukraine, the tables it builds, and a static dashboard that shows what they hold and where they fall short. Fork it and build on it, within the [license terms](#license).
 
 **[Open the dashboard](https://hoseasiu.github.io/ukraine-air-war-dashboard/)** (early preview)
 
-**Status:** an unfinished preview that hasn't had its accessibility review, so don't cite it yet. The three tabs, the 12 guided stops and the Data & Methods page are built; design changes and review are still to come. To run it locally, see the site commands in [AGENTS.md](AGENTS.md#commands).
+**Status:** an early preview, so don't cite it yet. A [forking guide](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/105), [CSV exports with a data dictionary and notebook](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/106) and [versioned releases](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/107) are planned but not built.
 
-It will have two modes:
+## What's here
 
-- **Guided mode:** a step-through lecture segment of about 20 minutes, in 12 stops, made for a projector.
-- **Free exploration:** tabs for attacks, air defense and air-raid alerts, plus a Data & Methods page.
+- **Data:** [small JSON tables](data/README.md) of strikes by night and month and alert hours by oblast, with data-quality flags, plus [reference tables](data/reference/) for weapon classes and places.
+- **Pipeline:** one command rebuilds the tables from the raw files, and stops on new values such as an unknown model string.
+- **Dashboard:** tabs for attacks, air defense and air-raid alerts, pages on weapons, range and speed, and data and methods, and a self-paced guided tour in 12 stops.
 
-This is a retrospective teaching tool built on a frozen data snapshot. It shows no real-time data and must not be used for live warning or targeting.
+## Run it
+
+The processed tables are committed, so the site runs without the raw files or a Kaggle login. With Node 22.12 or later, from the repo root:
+
+```powershell
+cd site
+```
+
+```powershell
+npm ci
+```
+
+```powershell
+npm run dev
+```
+
+To rebuild the data, see [data/README.md](data/README.md). All commands are in [AGENTS.md](AGENTS.md#commands).
+
+This is a retrospective tool built on a frozen data snapshot. It shows no real-time data and must not be used for live warning or targeting.
 
 ## Reading the data
 
@@ -42,19 +61,9 @@ The code is [MIT](LICENSE) and our writing is CC BY 4.0. Material from the data 
 - **Site:** Vite and TypeScript, Observable Plot and d3-geo; static, with no backend
 - **Hosting:** [GitHub Pages](https://hoseasiu.github.io/ukraine-air-war-dashboard/), deployed from `main` by a [workflow](.github/workflows/deploy.yml)
 
-## Roadmap
+## Plans
 
-| Phase | Work | Target |
-|---|---|---|
-| 0 | Data audit | ~Dec 12, 2026 |
-| 1 | Processing pipeline | |
-| 2 | Site skeleton and tab A (attacks) | |
-| 3 | Tabs B (defense) and E (alerts) | |
-| 4 | Guided mode | |
-| 5 | Methods page, annotations, teaching layer | |
-| 6 | Review, accessibility, deploy | Draft ~Dec 23, final ~Jan 8, 2027 |
-
-Work is tracked in [GitHub issues](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues), with one milestone per phase.
+Work is tracked in [GitHub issues](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues). The [build plan](docs/plan.md#9-build-plan) says what's next.
 
 ## Docs
 

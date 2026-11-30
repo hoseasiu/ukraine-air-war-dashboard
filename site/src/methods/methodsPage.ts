@@ -144,7 +144,7 @@ function snapshotSection(): Content[] {
       seen,
       `The data snapshot is dated ${formatDate(buildInfo.snapshotDate)}: the latest date on which a strike report ` +
         "in the file ends. Nothing is fetched when you open a page, and nothing here is real-time. This is a " +
-        "retrospective teaching tool, not for live warning or targeting.",
+        "retrospective tool, not for live warning or targeting.",
     ),
     bullets([
       [`Strike figures: ${formatDate(nightTable.firstDay)} through ${formatDate(nightTable.lastDay)}. The first and last months can be partial.`],

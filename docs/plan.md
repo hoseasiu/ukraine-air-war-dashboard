@@ -1,8 +1,8 @@
 # The Air War, in Data: Build Plan
 
-> Repo copy of the planning note (Nov 25, 2026). This is the product spec; open work is tracked in GitHub issues. Record new decisions and open questions in §11.
+> Repo copy of the planning note (Nov 25, 2026), with its purpose restated on Nov 29, 2026 (§11). This is the product spec; open work is tracked in GitHub issues. Record new decisions and open questions in §11.
 
-A teaching dashboard on Russia's missile and drone campaign against Ukraine, built for **Build for Ukraine 3.0** (Day 1, Wed Jan 13, 2027). It has two modes: a **guided mode** for a ~20-minute lecture segment, and a **free-exploration mode** that students can use for the rest of the class.
+A starting point for projects in the **Build for Ukraine** class: an open data pipeline on Russia's missile and drone campaign against Ukraine, the tables it builds, and a static dashboard that shows what they hold and where they fall short. Teams mainly **fork the code**. The dashboard has a **guided mode**, a self-paced tour of the data, and a **free-exploration mode**. It isn't built to be presented as a lecture.
 
 This is the handoff spec for coding sessions. Phases in §9 have done-when criteria.
 
@@ -11,9 +11,11 @@ This is the handoff spec for coding sessions. Phases in §9 have done-when crite
 ## 1. Goals and non-goals
 
 **Goals**
-- Give students a grounded, quantitative picture of the air war before they start on civil-defense projects: how big it is, how it has changed, how well defenses work, and what it costs civilians in time under alert.
+- Give project teams a codebase they can fork and build on: one command builds the data, and the site shows how to use it.
+- Package the data so it can be used without the site, with its caveats attached (planned, #106). Add new tables only when a project asks for them.
+- Publish the data as versioned, dated releases that a team can pin (planned, #107).
+- Give teams a grounded, quantitative picture of the air war: how big it is, how it has changed, how well defenses work, and what it costs civilians in time under alert.
 - Teach data literacy along the way: where these numbers come from, what "destroyed" means, and what the public data can't tell you.
-- Run on a projector as a step-through lecture, and work just as well as a self-serve tool afterwards.
 
 **Non-goals (v1)**
 - No trajectory reconstruction or approach-corridor analysis (question family C).
@@ -23,7 +25,7 @@ This is the handoff spec for coding sessions. Phases in §9 have done-when crite
 - No Ukrainian translation. English only for now.
 - Not tied to specific 3.0 challenges yet. Discussion prompts stay generic.
 
-**Audience:** MIT and Ukrainian-partner students in an engineering-heavy, project-based class, with mixed backgrounds. They're comfortable with charts but not necessarily with defense terminology, so define terms such as cruise vs. ballistic, Shahed-type, and decoy in place.
+**Audience:** teams working on a range of projects in an engineering-heavy, project-based class (MIT and Ukrainian-partner students), with mixed backgrounds. They're comfortable with charts but not necessarily with defense terminology, so define terms such as cruise vs. ballistic, Shahed-type, and decoy in place.
 
 ---
 
@@ -62,7 +64,7 @@ This is the handoff spec for coding sessions. Phases in §9 have done-when crite
 - **alerts.in.ua API** (history goes back only one month, at 2 requests/minute). It's not usable for historical work, but could be useful later for a live view.
 - ACLED is deferred to v2.
 
-**Snapshot:** freeze the data through **Dec 31, 2026** if the Kaggle copy is current by early January. If not, use the latest complete month. The build reruns from one command, and the snapshot date appears on every page.
+**Snapshots:** each refresh is to be a frozen, dated release that a team can pin (#107). The owner chooses when to refresh and where it cuts off; no course date sets it. The build reruns from one command, and the snapshot date appears on every page.
 
 ---
 
@@ -92,11 +94,11 @@ All processing happens offline in Python. The site only loads small, precomputed
 
 ---
 
-## 5. Guided mode (Day 1, ~20 minutes)
+## 5. Guided mode (a self-paced tour)
 
-The presenter steps through numbered stops with Next/Back, using the arrow keys or a clicker. Each stop sets the charts to a fixed view, highlights one point and shows a 1–2 sentence caption in large type that reads well on a projector. A small "stop 4 / 11" indicator is always visible. Each stop also has a URL hash (`#stop-4`), so slides or links can jump straight to it.
+The reader steps through numbered stops with Next/Back or the arrow keys. Each stop sets the charts to a fixed view, highlights one point and shows a 1–2 sentence caption in large type. A small "stop 4 / 11" indicator is always visible. Each stop also has a URL hash (`#stop-4`), so a link can jump straight to it. The tour has no time limit. Clicker keys and the large-text "Projector view" stay in, for anyone who does present it.
 
-Draft stops (Hosea to edit):
+The original draft of the stops follows. The titles and captions on the site are the ones the owner approved (§11).
 
 1. **Title.** "Every night, an air war." Three headline numbers, each with its own dates: total launched since Sept 28, 2022, the share intercepted (with the caveat) and mean alert hours per area.
 2. **The long view** (A1). Monthly launches by class since Sept 28, 2022, with event markers.
@@ -110,8 +112,6 @@ Draft stops (Hosea to edit):
 10. **Three cities** (E2). A frontline oblast, Kyiv and a western oblast compared by month.
 11. **What this data can't tell you.** Data-literacy stop: reporting windows, EW, OPSEC gaps, no trajectories or impact points.
 12. **Over to you.** Three generic design questions for students to carry into their projects (see §7).
-
-Leave about 3–5 minutes of the 20 for questions. Stops 6 and 8 make natural pauses for discussion.
 
 ---
 
@@ -147,14 +147,14 @@ Leave about 3–5 minutes of the 20 for questions. Stops 6 and 8 make natural pa
 
 ## 8. Design, stack and hosting
 
-- **Hosting:** a static site. **GitHub Pages is the default** (same pattern as ACW and StackWatch, no secrets needed because the data is baked in). Vercel works too if it ends up easier. Either way, link it from sites.mit.edu/build4ukraine.
+- **Hosting:** a static site. **GitHub Pages is the default** (same pattern as ACW and StackWatch, no secrets needed because the data is baked in). Vercel works too if it ends up easier. It can be linked from sites.mit.edu/build4ukraine (#29).
 - **Suggested stack** (the Code session can adjust):
   - **Offline data build:** Python (pandas + DuckDB) → small JSON files committed to the repo, run with one command such as `make data`.
   - **Front end:** Vite + TypeScript, Observable Plot for charts, d3-geo for the map. No backend.
 - **Repo:** new public repo, suggested name `b4u-air-war-dashboard`. Raw source files go in `data/raw/` (gitignored if the Kaggle license forbids redistribution; check in Phase 0), processed outputs in `data/processed/`.
 - **Visual design:**
-  - Projector-first: large type in guided mode, high-contrast palette, no reliance on color alone.
-  - Light and dark themes are optional, and light is the default for projectors.
+  - Large type in guided mode, high-contrast palette, no reliance on color alone.
+  - Light and dark themes are optional, and light is the default.
   - One consistent color per weapon class across every chart.
   - Run the dataviz skill's palette validator.
 - **Accessibility (WCAG 2.2 AA):**
@@ -163,47 +163,22 @@ Leave about 3–5 minutes of the 20 for questions. Stops 6 and 8 make natural pa
   - meaningful alt text and descriptions
   - checked contrast
   - reduced-motion setting respected for the map animation
-- **Performance:** must load quickly on classroom Wi-Fi and on Zoom screen-share. Target under 2 MB of total data.
+- **Performance:** must load quickly. Keep the site's total data and fonts under 2 MB.
 
 ---
 
-## 9. Phased build plan
+## 9. Build plan
 
-### Phase 0: Data audit (target: by ~Dec 12)
-*Hosea:* download the Kaggle dataset and drop it in the repo's `data/raw/` (or attach it to the session). *Received Nov 25; see `data/README.md`.*
-- Inspect the schemas, date coverage, missing values, model-string variety, license and last update for both main sources.
-- Draft the weapon-class mapping CSV and the oblast gazetteer.
-- Answer these questions:
-  - Does Kaggle separate decoys and jet Shaheds?
-  - Does the alert data carry the yellow/red levels?
-  - How much ballistic data is missing after Aug 12, 2026?
-- **Done when:** a one-page "Data Audit" note (`docs/data-audit.md`) lists what each question in §2 can and can't support, with proposed definitions for "massive" and intercept rate. Hosea signs off on the taxonomy.
+**Done:** the original Phases 0–5 (data audit, pipeline, exploration tabs, guided mode, Data & Methods, annotations and the teaching layer) and the Phase 6 accessibility review ([accessibility-review.md](accessibility-review.md), which records its results and limits). The lecture deadlines and rehearsal are dropped. Where issues and code comments cite a phase, they mean that original numbering.
 
-### Phase 1: Processing pipeline
-- Build the scripts that turn the raw files into the derived tables in §4, with the flags included.
-- Add tests: totals reconcile with the raw files, there are no unmapped model strings, and alert durations are non-negative.
-- **Done when:** `make data` reproduces every processed file from raw, and a summary report prints the headline numbers.
+**Next, to make the repo a project starter** (milestone "Project starter"):
 
-### Phase 2: Exploration-mode skeleton and tab A
-- Scaffold the site, global filters, URL state and the A charts.
-- **Done when:** tab A works with filters, and table toggles and tooltips are in place.
+1. **Restate the purpose** (#104). *Done when:* remaining lecture wording is history or intentional.
+2. **Make forks work** (#105): tests that don't depend on the current snapshot, one site config file, rules split between forks and this repo, and a forking guide. *Done when:* a fresh clone without raw files passes its checks by following the guide, and a data refresh fails tests only on real data rules.
+3. **Package the data** (#106): CSV exports, a data dictionary, license notices and a starter notebook. *Done when:* tests show the exports match the built tables, and the notebook runs from top to bottom.
+4. **Versioned releases** (#107, then #28). *Done when:* the process is documented and the first release is cut by following it.
 
-### Phase 3: Tabs B and E
-- Intercept and saturation charts; choropleth, oblast comparison and alerts-versus-launches.
-- **Done when:** all §6 charts are rendered and the data-quality badges appear where they apply.
-
-### Phase 4: Guided mode
-- Stop engine (Next/Back, keyboard, URL hash) and the stops from §5 with captions.
-- **Done when:** Hosea can run all 12 stops on a projector in about 17 minutes.
-
-### Phase 5: Methods page, annotations and the teaching layer
-- Cited annotation list, glossary, discussion prompts and the Data & Methods page.
-- **Done when:** every number shown traces to its source and every annotation has a citation.
-
-### Phase 6: Review, accessibility pass and deploy (target: draft by ~Dec 23, final by ~Jan 8)
-- Run the WCAG audit, test on a projector and over Zoom screen-share, and refresh the snapshot.
-- Deploy to GitHub Pages and link it from the course site.
-- **Done when:** a live URL is up, the accessibility audit has no AA failures, and Hosea has rehearsed the walkthrough once.
+Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 
 ---
 
@@ -213,12 +188,19 @@ Leave about 3–5 minutes of the 20 for questions. Stops 6 and 8 make natural pa
 - Keep raw source column names in `data/raw/`. All renaming happens in one mapping module.
 - Weapon-class colors are defined once and imported everywhere.
 - Describe changes around annotated events neutrally. No causal language unless an analysis actually supports it.
-- No real-time data and nothing that could work as live targeting or warning information. This is a retrospective teaching tool. Analysis that informs the design of future warning systems is in scope, including flight times and distances by weapon class, launch area or oblast. Show them as ranges of published nominal estimates with their sources, and never as guidance for when to take shelter or for an attack under way.
+- No real-time data and nothing that could work as live targeting or warning information. This is a retrospective tool. Analysis that informs the design of future warning systems is in scope, including flight times and distances by weapon class, launch area or oblast. Show them as ranges of published nominal estimates with their sources, and never as guidance for when to take shelter or for an attack under way.
 - If something is ambiguous, write the question down in the Decisions section of this note rather than guessing.
 
 ---
 
 ## 11. Decisions
+
+**Purpose restated (owner, Nov 29, 2026, #104).** The owner said that tying the repo to lectures and lecture dates was a misinterpretation: the website isn't meant to be used directly as a lecture tool, but to bootstrap data for a range of related projects in the Build for Ukraine class. The owner chose these from options the coding agent put to them, then approved the agent's plan:
+- **Main use:** teams fork the code. The agent had suggested putting data first, with forking and the site both supported.
+- **Guided mode:** kept as a self-paced data tour, without lecture timing, projector or rehearsal requirements. Changed captions still need the owner's approval.
+- **Data scope:** package the current data. New tables wait until a project asks.
+- **Updates:** versioned, dated releases that teams can pin, refreshed when the owner chooses.
+- **Supersedes, below:** the Purpose, Modes and Guided mode entries, the student data pack's "not yet", and any rehearsal, Jan 13 or Dec 31 deadline and projector requirement. "Build the full plan" stays as the record of why a dashboard was built. Older entries are left as written. This doesn't withdraw any approval of wording or choices that they record.
 
 **Settled (Nov 25, 2026)**
 - Purpose: teaching material for Build for Ukraine 3.0.
@@ -368,13 +350,18 @@ Leave about 3–5 minutes of the 20 for questions. Stops 6 and 8 make natural pa
 - Terms of the sources behind the alert data (#26): the dataset is MIT, but it's collected from Telegram channels, including a volunteer one (eTryvoga), whose terms we don't know ([data audit](data-audit.md#alerts-license)). The site uses only the official-channel file.
 - Sources for the glossary (#24). The owner approved the wording (see Settled) without answering this separately: the general descriptions of weapons, EW and decoys in [terms.ts](../site/src/glossary/terms.ts) have no cited source. Suggested: decide before shipping whether they need citations (§9 Phase 5 asks that numbers trace to a source), alongside the Data & Methods page (#23). The weapon reference sources (#86) [cover some claims about particular weapons](../data/reference/weapons.md#what-these-sources-cover-in-the-glossary), not the general definitions or electronic warfare.
 - Intercept-rate months with too few launches (#65): the issue asks for faded or hollow points rather than only gaps. Under 10 launches with an outcome there is no `intercept_rate` (#5), so for now they are hollow markers in a row under each panel, at no rate height. Showing a faded point at its rate instead would change that rule: the pipeline would have to publish those rates.
-- Snapshot cutoff date: Dec 31, 2026 or the latest complete month (decide in early January). The 2026 massive-night bar and labels can change with it (#28).
+- Cutoff for the first release (#28): which date it freezes through. The 2026 massive-night bar and labels can change with it.
+- Timing (#104): does Jan 13, 2027 still matter as the date the first release should be ready?
+- Reach (#104): is this only for the Build for Ukraine 3.0 class, or for later cohorts and hackathons too?
+- Forking (#104, #105): should teams use GitHub forks or a template repository? The coding agent assumes forks and has changed no repository settings.
 - Stop 9's animation (#22): is pressing the Play button enough, or should a clicker be able to start it?
 
 ---
 
-## 12. Roadmap (after v1)
-- **Student data pack:** cleaned CSVs, a data dictionary and a starter notebook (Colab or Jupyter) for teams to use during studio time.
+## 12. Roadmap (later)
+
+The student data pack that was listed here is now in scope (§9, #106).
+
 - **Family C (geography):** target oblasts over time, launch-area-to-target flows. Approach corridors are approximate at best.
 - **Family D (impact and harm):** join ACLED air/drone-strike events and infrastructure tags by date and oblast. Needs Hosea's ACLED account.
 - **Family F:** cost-exchange view with transparent price assumptions; exploratory forecasting of massive strikes.
@@ -407,13 +394,12 @@ Leave about 3–5 minutes of the 20 for questions. Stops 6 and 8 make natural pa
 
 **Where our version adds value**
 1. **Strikes and alerts joined in one place.** Nothing found connects attack volume to the time civilians spend under alert, which is the most relevant link for a civil-defense class.
-2. **Built for a lecture.** Existing tools are for analysts or readers, not for a 20-minute projector walkthrough with planned discussion pauses.
-3. **Data limits as part of the lesson.** This matters more now: since August 2026, the Air Force has only partially published cruise and ballistic data, so KAS says reliable missile deployment and interception statements aren't possible. Teaching students to notice gaps like this is valuable in itself.
+2. **Something to build on** (replaces the review's point about a lecture walkthrough, Nov 29, 2026): a forkable pipeline and site with the data caveats built into the code. The review didn't check whether existing tools offer this.
+3. **Data limits up front.** This matters more now: since August 2026, the Air Force has only partially published cruise and ballistic data, so KAS says reliable missile deployment and interception statements aren't possible. Teaching students to notice gaps like this is valuable in itself.
 4. **A reusable data asset.** A cleaned strikes + alerts dataset could feed the student data pack, a Hack for Ukraine data challenge, an LRAF regional baseline and future editions of the class.
 
 **Where it doesn't add much**
 - As a public resource, it won't beat CSIS or KAS on depth or freshness.
-- For the 20-minute lecture alone, a cited slide deck gets most of the value at a fraction of the effort.
 
 **Implication for scope.** If built, lean into (1)–(4). Treat the alert map and the intercept charts as context rather than the main story, and link out to CSIS, KAS and the UCSC map from the Methods page.
 

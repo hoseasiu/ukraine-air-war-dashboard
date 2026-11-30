@@ -1,7 +1,7 @@
 [project]
 name = "air-war-pipeline"
 version = "0.1.0"
-description = "Offline data build for the Ukraine air-war teaching dashboard"
+description = "Offline data build for the Ukraine air-war dashboard"
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.1",
