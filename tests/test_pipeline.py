@@ -73,6 +73,21 @@ def reference(tmp_path):
     write_csv(folder / "model_classes.csv", ["model", "class"],
               [{"model": "Тест", "class": "mixed"}])
     write_csv(folder / "launch_areas.csv", list(LAUNCH_AREA_COLUMNS))
+    # No weapon has a speed, so the flight-time table has no rows.
+    write_csv(folder / "weapon_members.csv", ["member", "class", "model_strings"])
+    write_csv(folder / "weapon_figures.csv",
+              ["member", "measure", "low", "high", "unit", "source"])
+    square = [[[30, 49], [30, 50], [31, 50], [31, 49], [30, 49]]]
+    testova = {
+        "properties": {"iso_3166_2": "UA-05"},
+        "geometry": {"type": "Polygon", "coordinates": square},
+    }
+    for name, features in (
+        ("ukraine_admin1.geojson", [testova]),
+        ("launch_regions.geojson", []),
+    ):
+        outlines = {"attribution": "made up", "license": "made up", "features": features}
+        (folder / name).write_text(json.dumps(outlines), encoding="utf-8")
     return folder
 
 
@@ -104,6 +119,7 @@ def test_build_is_reproducible(raw, reference, tmp_path):
     assert {
         "alert_hours_monthly.json", "alert_daily.json", "nights.json",
         "monthly_by_class.json", "strike_reconciliation.json",
+        "launch_flight_times.json",
     } <= set(first)
     build(raw, out, checksums(raw), reference)
     assert {p.name: p.read_bytes() for p in out.iterdir()} == first

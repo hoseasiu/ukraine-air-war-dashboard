@@ -18,6 +18,8 @@ function siteNotices(): string {
     "Our definitions, discussion prompts, captions, event labels and explanations are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Credit: Hosea Siu, The Air War, in Data.",
     "== Map boundaries ==",
     `${boundaries.attribution}\n${boundaries.license}\nNo endorsement by Kartographia or OCHA is implied.`,
+    "== Launch areas ==",
+    "The distances on the launch-areas page use the map boundaries above for Ukraine. Outlines of Russian regions and Belarus are made with Natural Earth (public domain, https://www.naturalearthdata.com/about/terms-of-use/). Points come from Wikidata (https://www.wikidata.org/), under CC0.",
     "== Font ==",
     read("./src/theme/fonts/OFL.txt").trim(),
     "== Weapon drawings ==",

@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-11-30",
     changes: [
+      "Added the launch-areas page and its table: straight-line distances and nominal published estimates of time, as ranges, from each launch area the strike reports name for a weapon class to each oblast. The speeds are the range and speed page’s. Russian region and Belarus outlines come from Natural Earth. No count or rate changed.",
       "Attacks, defense and alerts tabs: where 12 months or fewer are shown and the data covers the same months a year earlier, each summary figure now has that year-earlier figure under it, and the tile’s badges cover both.",
       "Monthly launches, class mix, intercept-rate and nominal-time charts can each be switched to one scale on every panel. The intercept-rate panels already ran from 0% to 100%; the switch makes them one size.",
       "Intercept-rate chart: optional numbered markers for the cited events. Monthly launches: dragging across the top panel chooses the months shown.",

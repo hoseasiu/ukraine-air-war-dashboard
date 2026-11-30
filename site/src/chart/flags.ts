@@ -73,6 +73,8 @@ export const MEASURES = {
   nominal_range: { launchBased: false, ew: false, alert: false },
   /** A distance divided by a published speed (#88). */
   nominal_time: { launchBased: false, ew: false, alert: false },
+  /** A straight-line distance between two areas, worked out from their outlines (#94). */
+  straight_distance: { launchBased: false, ew: false, alert: false },
   /** A delay the reader assumes (#96). */
   assumed_delay: { launchBased: false, ew: false, alert: false },
 } as const;
@@ -107,7 +109,8 @@ export type ColumnSpec = {
   tableOnly?: boolean;
 } & (
   | { type: "text" | "date" | "month" | "class" }
-  | { type: "number"; measure: Measure; format?: (value: number) => string }
+  /** `row` is for wording that depends on more than the value, such as "up to". */
+  | { type: "number"; measure: Measure; format?: (value: number, row: object) => string }
 );
 
 export interface FlagInput<Row> {

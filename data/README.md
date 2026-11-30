@@ -146,6 +146,24 @@ uv run python -m pipeline fetch
 
 A file that doesn't match its pinned checksum stops the build and is never overwritten. To move the pin (#28), change the commit and checksums in [pipeline/sources.py](../pipeline/sources.py) and the table above.
 
+### Launch-region outlines
+
+Source: [Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/), Admin-1 states and provinces, 10m, v5.1.1. **Public domain.** The owner approved this source and download on Nov 30, 2026 (#94).
+
+Only needed to rebuild `reference/launch_regions.geojson`, which is committed. Downloaded Nov 30, 2026:
+
+| File | Size | SHA-256 |
+|---|---|---|
+| `ne_10m_admin_1_states_provinces.zip` | 14,909,524 bytes | `efc59726337323058f9446210adc96673179cd344e053666ee3d28cb58ba2b05` |
+
+In PowerShell, from the repo root:
+
+```powershell
+Invoke-WebRequest -Uri "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_1_states_provinces.zip" -OutFile "data/raw/ne_10m_admin_1_states_provinces.zip"
+```
+
+Then run `uv run pipeline/reference/build_launch_regions.py`. It stops on a different hash. Ukrainian areas aren't taken from this source, which draws Crimea and Sevastopol as Russian.
+
 ### Boundaries
 
 Source: [Ukraine - Subnational Administrative Boundaries](https://data.humdata.org/dataset/cod-ab-ukr) (OCHA COD-AB v05, on HDX). **License: CC BY-IGO.** Details are in the [gazetteer notes](reference/gazetteer.md#boundaries).
@@ -163,3 +181,24 @@ Invoke-WebRequest -Uri "https://data.humdata.org/dataset/d23f529f-31e4-4021-a65b
 ```
 
 HDX may replace the file at this link. The build script then stops on the hash, so review the change before updating it.
+
+## Launch-area flight times
+
+`processed/launch_flight_times.json` ([#94](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/94), built by [flight_times.py](../pipeline/flight_times.py)) gives, for a weapon class and a reported launch area, a range of **straight-line distance** and of **nominal time** to every oblast and city in the boundary file. Its license is [CC BY-NC-SA 4.0](processed/LICENSE.md).
+
+It's for retrospective analysis and the design of future warning systems ([rule 7](../AGENTS.md#hard-rules)). A nominal time is a distance divided by a published speed held all the way. **It isn't a flight time or a warning time:** real paths are longer and indirect, speeds change along a flight, and real warning time also depends on detection and alert delays. Never use it as live warning information or as advice on when to take shelter.
+
+| Row column | Meaning |
+|---|---|
+| `class` | Weapon class ID. |
+| `launch_area` | The `place` from [launch_areas.csv](reference/launch_areas.md). |
+| `iso_3166_2` | The target oblast or city. |
+| `km_low`, `km_high` | The shortest and longest great-circle distance between any part of the launch area and any part of the target, rounded outward to 10 km. |
+| `minutes_low`, `minutes_high` | `km_low` over the class's fastest speed, and `km_high` over its slowest, rounded outward to 0.1 min. Both null if `range_status` is `beyond`: out of range, not missing. |
+| `range_status` | Against the class's longest published range: `within`, `partly_beyond` (the whole spread is still given) or `beyond`. |
+
+- **`km_low` = 0** means the two areas overlap, touch or come within 10 km (the owner chose to show such a pair only as "up to", never as 0). It doesn't mean anything arrives at once. A `minutes_low` of 0 with a larger `km_low` is a time under 0.1 min.
+- **Which pairs** (what was reported, not every possible one): a pair of class and launch area is listed if any report in the daily file names both, with a model string naming a weapon whose speed the class uses. A combined string such as `Iskander-M/KN-23` counts if it names one such weapon. All reports count, whatever their account or `status_data`. A report naming several places doesn't say which weapon came from which, and unpublished reports may leave places out. There are no counts, and no dates beyond the file's first and last day. Each listed pair has a row for every target.
+- **Left out,** listed in `not_computed` with the reason: seas, directions and ambiguous names (unplaced); aircraft bases, whose origin is unknown (owner, #93); and places reported only for weapons whose speed isn't used, such as S-300s, whose speeds are published for air defense. `classes_left_out` names a class with no usable speed (`mixed`).
+- **Speeds and ranges** are in `classes`, each with its weapon and source ID in [weapon_sources.csv](reference/weapon_sources.csv). They're the [range and speed page's](reference/weapons.md): the slowest and fastest speed and the longest range of any weapon in the class, without the S-300 and S-400 speeds, and Mach at sea level (1,225 km/h). They come from different weapons, so a class's spread is wide.
+- **Distances** are on a sphere of radius 6,371.0088 km, from outline points filled in to about 2 km. A launch point is Wikidata's point for the place, which covers ground around it; a region or Belarus is its whole outline. Ukrainian outlines are the [map boundaries](reference/gazetteer.md#boundaries) and the others are [Natural Earth's](#launch-region-outlines), so shared borders don't match exactly, which the 10 km rounding mostly absorbs. They're rough and aren't for locating anything.

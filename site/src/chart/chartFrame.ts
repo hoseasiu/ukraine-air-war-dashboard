@@ -107,8 +107,8 @@ function classLabel(value: unknown): string {
   return found.label;
 }
 
-function formatNumber(value: number, column: Extract<ColumnSpec, { type: "number" }>): string {
-  if (column.format) return column.format(value);
+function formatNumber(value: number, column: Extract<ColumnSpec, { type: "number" }>, row: object): string {
+  if (column.format) return column.format(value, row);
   if (column.measure === "intercept_rate") {
     return new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 }).format(value);
   }
@@ -129,7 +129,7 @@ function formatValue(row: object, column: ColumnSpec): string {
       if (typeof value !== "number" || !Number.isFinite(value)) {
         throw new Error(`Column ${column.key} needs a number or null, got ${String(value)}`);
       }
-      return formatNumber(value, column);
+      return formatNumber(value, column, row);
     case "class":
       return classLabel(value);
     case "date":
