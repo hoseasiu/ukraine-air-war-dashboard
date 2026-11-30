@@ -138,8 +138,9 @@ function tooltipContent<Row extends object>(
   columns: readonly ColumnSpec[],
   flags: readonly FlagId[],
 ): TooltipContent {
-  const names = columns.filter((column) => column.type !== "number");
-  const numbers = columns.filter((column) => column.type === "number");
+  const shown = columns.filter((column) => !column.tableOnly);
+  const names = shown.filter((column) => column.type !== "number");
+  const numbers = shown.filter((column) => column.type === "number");
   const shared = names.filter((column) => new Set(rows.map((row) => formatValue(row, column))).size === 1);
   const own = names.filter((column) => !shared.includes(column));
   const first = rows[0];

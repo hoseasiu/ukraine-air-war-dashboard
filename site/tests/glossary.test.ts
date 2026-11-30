@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { parseWeaponClasses } from "../src/buildData.ts";
 import { FLAG_TEXT } from "../src/chart/flags.ts";
 import { GLOSSARY, splitTerms, TERM_IDS, type TermId } from "../src/glossary/terms.ts";
-import { STOP_PROMPTS, TAB_PROMPTS } from "../src/teaching/prompts.ts";
+import { FLIGHT_PROMPTS, STOP_PROMPTS, TAB_PROMPTS } from "../src/teaching/prompts.ts";
 
 const found = (text: string) =>
   splitTerms(text).flatMap((segment) => (typeof segment === "string" ? [] : [[segment.id, segment.text]]));
@@ -55,6 +55,7 @@ test("splitting never changes the text", () => {
   const texts = [
     ...Object.values(FLAG_TEXT).map((flag) => flag.text),
     ...Object.values(TAB_PROMPTS).flat(),
+    ...FLIGHT_PROMPTS,
     ...Object.values(STOP_PROMPTS).flat(),
     "",
   ];

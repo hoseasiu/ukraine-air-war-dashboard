@@ -21,6 +21,7 @@ SITE_REFERENCE_FILES = (
     "weapon_classes.csv",
     "weapon_figures.csv",
     "weapon_members.csv",
+    "weapon_profiles.csv",
     "weapon_sources.csv",
 )
 

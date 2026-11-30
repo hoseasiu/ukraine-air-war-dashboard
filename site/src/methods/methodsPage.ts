@@ -259,11 +259,14 @@ function sourcesSection(): Content[] {
       seen,
       "The ",
       link(primerHash(), "weapon-class primer"),
-      " draws on tables compiled by hand, apart from the data build (",
+      " and the ",
+      link("#range-speed", "range and speed page"),
+      " draw on tables compiled by hand, apart from the data build (",
       repoFile("data/reference/weapons.md", "how to read them"),
       "). A coding agent compiled them from the pages below, read with an automated tool that returns extracts, some " +
-        "of them summaries. The project owner approved the tables and their wording, which doesn’t mean that anyone " +
-        "has checked each figure against its page. The figures are facts taken from those pages, which belong to " +
+        "of them summaries. The project owner approved the tables and their wording, except the flight profiles on " +
+        "the range and speed page, which they haven’t reviewed. Approval doesn’t mean that anyone has checked each " +
+        "figure against its page. The figures are facts taken from those pages, which belong to " +
         "their publishers; no text or images are copied. Our choice of figures, notes and citations is under CC BY " +
         "4.0. The table of members copies model strings from the strike dataset, so it is under CC BY-NC-SA 4.0.",
     ),
@@ -363,7 +366,7 @@ function traceSection(): Content[] {
     paragraph(
       seen,
       "A count from the data goes from a raw source file, through the Python build, into a table committed to the " +
-        "repository, and from there to the page. The weapon primer’s figures are typed by hand into reference tables, " +
+        "repository, and from there to the page. The weapon figures are typed by hand into reference tables, " +
         "each with its cited page. Each chart also has a “Show as table” button with the numbers it draws. To " +
         "trace one, find its figure here, then open the built table and the code that reads it. Column meanings are " +
         "in ",

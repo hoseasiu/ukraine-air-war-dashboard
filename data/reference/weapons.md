@@ -8,6 +8,7 @@ What the members of the five weapon classes are, with cited figures. It's backgr
 |---|---|
 | `weapon_members.csv` | One row per member: its class, the raw `model` strings or parts of combined strings that name it (separated by `;`), role, launch platform, speed category, the sources for each, and a note. |
 | `weapon_figures.csv` | One row per member, measure and source: `low` and `high` in `unit`. A measure with no figure has one row with those and `source` blank, and `note` says why. |
+| `weapon_profiles.csv` | One row per described member: our summary of what one cited page says about how it typically flies, its sources and a note. [Not yet approved](#flight-profiles). |
 | `weapon_sources.csv` | One row per cited page: publisher, title, kind, link, the page's own date where read, and the day it was checked. |
 
 Membership follows [model_classes.csv](model_classes.csv). Each string in the five classes, or each part of a combined one, has a member. Some strings cover several (`Shahed-136/131`, `X-101/X-555`, `Banderol/Dan-T`). The members listed under `Shahed-136/131` beyond those two are what's known or unknown about its catch-all. Parts of `mixed` rows are the same weapons, so they aren't listed again.
@@ -125,6 +126,18 @@ The primer draws one member of each class. [drawings.ts](../../site/src/weapons/
 - **Scale:** every drawing is 13 m wide and shown at the same width, so they share one scale.
 - **Kh-101 diameter:** `csis-kh101` gives 0.51 m and `gur-kh101` 0.742 m. The drawing uses the latter.
 - **No drawing:** every other member. Each class has one representative drawing. Some of the others have no cited length, and for the unidentified ones there's no particular weapon to draw.
+
+## Flight profiles
+
+**Status: not yet approved ([#88](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/88)).** The approval at the top of this file doesn't cover `weapon_profiles.csv`.
+
+The [range and speed page](../../site/src/flight/flightPage.ts) shows these beside each class's band. A coding agent wrote them from pages already in `weapon_sources.csv`, opened again on Nov 29, 2026 with an automated fetch tool. CSIS pages came back as full text; only parts of the two long Wikipedia pages it used besides the Shahed one (Zircon and Kh-22) did, including the sections used.
+
+- **Qualitative only.** Altitude figures are left out, as in the tables above, even where a page gives them.
+- **Coverage:** at least one member in each of the five classes; the rest have none here. That isn't a claim that nothing is published about them. The Kalibr page said nothing about how the land-attack version flies.
+- **Weak spots:** the Shahed-136, Zircon and Kh-22 rows rest only on Wikipedia, and the Kh-22 section cites no sources. The Kh-101 page gives both very low flight and a much higher cruising altitude.
+
+The same page also reads `weapon_figures.csv` for range and speed. It converts Mach at sea level, as the speed categories do. Its S-300 and S-400 speeds are published for air defense, and the S-300 figure sets the fast edge of the anti-ship and other band ([open question](../../docs/plan.md#11-decisions)).
 
 ## Wording for the primer
 

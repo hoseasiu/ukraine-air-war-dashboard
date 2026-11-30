@@ -26,6 +26,7 @@ COLUMNS = {
     "weapon_sources.csv": [
         "source", "publisher", "title", "kind", "url", "page_date", "checked_on",
     ],
+    "weapon_profiles.csv": ["member", "profile", "sources", "note"],
 }
 
 
@@ -54,6 +55,19 @@ class WeaponTablesTest(unittest.TestCase):
             for row in rows:
                 self.assertEqual(list(row), columns, name)
                 self.assertNotIn(None, row.values(), name)
+
+    def test_profiles_are_cited_and_cover_every_class(self):
+        profiles = read("weapon_profiles.csv")
+        classes = {r["member"]: r["class"] for r in self.members}
+        sources = {r["source"] for r in self.sources}
+        members = [r["member"] for r in profiles]
+        self.assertEqual(len(members), len(set(members)))
+        for r in profiles:
+            self.assertIn(r["member"], classes)
+            self.assertTrue(r["profile"], r["member"])
+            self.assertTrue(split(r["sources"]), r["member"])
+            self.assertLessEqual(set(split(r["sources"])), sources, r["member"])
+        self.assertEqual({classes[m] for m in members}, CLASSES)
 
     def test_ids_unique(self):
         for rows, column in ((self.members, "member"), (self.sources, "source")):

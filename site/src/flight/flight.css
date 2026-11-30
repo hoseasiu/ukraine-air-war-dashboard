@@ -1,0 +1,74 @@
+/* Range, speed and time over distance by weapon class. */
+.flight a {
+  color: var(--accent);
+}
+
+.flight-plot text {
+  font-size: 16px;
+}
+
+.flight-plot .flight-unknown {
+  font-style: italic;
+  fill: var(--ink-secondary);
+}
+
+.flight-grid {
+  stroke: var(--rule-faint);
+}
+
+/* The row or the distance in use. */
+.flight-highlight {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.flight-now {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+/* The table's long source notes need a line length, not one long line. */
+.flight .chart-table td:last-child,
+.flight .chart-table td:nth-last-child(2):not(.numeric) {
+  min-width: 18rem;
+}
+
+.flight-classes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+  gap: var(--space-2);
+}
+
+.flight-class {
+  min-width: 0;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  border: 1px solid var(--rule-faint);
+  /* The top edge takes the class color, set in flightPage.ts. The heading names the class. */
+  border-top-width: 6px;
+  border-radius: var(--radius);
+}
+
+.flight-class h4 {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+.flight-class dt {
+  margin-top: var(--space-2);
+  font-weight: var(--weight-bold);
+}
+
+.flight-class dd {
+  margin: var(--space-half) 0 var(--space-1);
+  overflow-wrap: break-word;
+}
+
+/* Lines far enough apart that citation links on two lines stay separate targets. */
+.flight .citations {
+  line-height: 1.6;
+}
