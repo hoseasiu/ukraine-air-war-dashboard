@@ -12,11 +12,13 @@ import oblastsCsv from "../../data/reference/oblasts.csv?raw";
 import weaponClassesCsv from "../../data/reference/weapon_classes.csv?raw";
 import weaponFiguresCsv from "../../data/reference/weapon_figures.csv?raw";
 import weaponMembersCsv from "../../data/reference/weapon_members.csv?raw";
+import weaponProfilesCsv from "../../data/reference/weapon_profiles.csv?raw";
 import weaponSourcesCsv from "../../data/reference/weapon_sources.csv?raw";
 import { parseAlertMonthly, parseBoundaries } from "./alerts/alertData.ts";
 import { parseAnnotations } from "./annotations/annotationData.ts";
 import { parseAreas, parseBuildInfo, parseWeaponClasses } from "./buildData.ts";
 import { parseOutcomes, parseRates } from "./defense/defenseData.ts";
+import { parseProfiles, parsePublishedFigures } from "./flight/flightData.ts";
 import { parseManifest, parseReconciliation, parseTaxonomy } from "./methods/methodsData.ts";
 import { parseMonthly, parseNights } from "./strikes/strikeData.ts";
 import { buildDrawings } from "./weapons/drawings.ts";
@@ -36,6 +38,9 @@ export const rateTable = parseRates(monthlyByClassJson);
 // The weapon reference tables, for the primer and Data & Methods.
 export const weapons = parseWeapons(weaponMembersCsv, weaponFiguresCsv, weaponSourcesCsv);
 export const drawings = buildDrawings(weapons);
+// For the range and speed page.
+export const publishedFigures = parsePublishedFigures(weaponFiguresCsv);
+export const flightProfiles = parseProfiles(weaponProfilesCsv, weapons);
 // For Data & Methods.
 export const taxonomy = parseTaxonomy(weaponClassesCsv, modelClassesCsv);
 export const manifest = parseManifest(manifestJson);

@@ -69,6 +69,10 @@ export const MEASURES = {
   intercept_rate: { launchBased: true, ew: true, alert: false },
   alert_hours: { launchBased: false, ew: false, alert: true },
   alert_count: { launchBased: false, ew: false, alert: true },
+  /** Published figures about types of weapon, not counts from the data, so no data-quality flag applies. */
+  nominal_range: { launchBased: false, ew: false, alert: false },
+  /** A distance divided by a published speed (#88). */
+  nominal_time: { launchBased: false, ew: false, alert: false },
 } as const;
 
 export type Measure = keyof typeof MEASURES;
@@ -97,6 +101,8 @@ export type ColumnSpec = {
   label: string;
   /** Shown when the value is null or undefined. Missing is never shown as zero. */
   missing?: string;
+  /** Left out of tooltips, for text too long for one, such as each source's note. The table still shows it. */
+  tableOnly?: boolean;
 } & (
   | { type: "text" | "date" | "month" | "class" }
   | { type: "number"; measure: Measure; format?: (value: number) => string }

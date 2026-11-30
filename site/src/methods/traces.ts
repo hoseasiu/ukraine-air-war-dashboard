@@ -172,6 +172,33 @@ export const TRACES: readonly Trace[] = [
     code: ["site/src/weapons/drawings.ts"],
   },
   {
+    figure: "Published range by weapon",
+    shownOn: "Range and speed",
+    method:
+      "For each weapon in the five classes, the lowest and highest figure in its cited range rows. A weapon with none shows as unknown. Nothing comes from the strike data.",
+    tables: ["weapon_members.csv", "weapon_figures.csv", "weapon_sources.csv"],
+    handCompiled: true,
+    code: ["site/src/flight/flightData.ts"],
+  },
+  {
+    figure: "Nominal time over distance, by weapon class",
+    shownOn: "Range and speed",
+    method:
+      "A distance divided by the slowest and by the fastest cited speed of any weapon in the class, each held for the whole distance, up to the class’s longest cited range. S-300 and S-400 speeds are left out because they’re published for air defense. Speeds published in Mach are converted at sea level, Mach 1 as 1,225 km/h. It isn’t a flight time.",
+    tables: ["weapon_figures.csv", "weapon_members.csv", "weapon_sources.csv"],
+    handCompiled: true,
+    code: ["site/src/flight/flightData.ts"],
+  },
+  {
+    figure: "Speed categories, flight profiles and known gaps by class",
+    shownOn: "Range and speed",
+    method:
+      "Speed categories are the members table’s. Each flight profile is our summary of what one cited page says about one weapon. Gaps list the weapons in a class with no cited speed, range or profile.",
+    tables: ["weapon_members.csv", "weapon_figures.csv", "weapon_profiles.csv", "weapon_sources.csv"],
+    handCompiled: true,
+    code: ["site/src/flight/flightData.ts", "site/src/flight/flightPage.ts"],
+  },
+  {
     figure: "Chart headlines",
     shownOn: "Tabs A, B and E",
     method:

@@ -16,17 +16,16 @@ import { withTerms } from "../glossary/popover.ts";
 import type { TermId } from "../glossary/terms.ts";
 import { CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
 import { classKeyFill, classSymbolPath, svgElement } from "../theme/marks.ts";
+import { citations, hidden, link, mark } from "./citations.ts";
 import { DRAWING_WIDTH_M, outlinePath, PERSON_HEIGHT_M, type Drawing, type Outline } from "./drawings.ts";
 import {
   allUnknown,
   classOnlySearch,
   PRIMER_CLASS_IDS,
   primerHash,
-  wikipediaOnly,
   type Cited,
   type Measure,
   type Member,
-  type WeaponSource,
 } from "./weaponData.ts";
 import "./primer.css";
 
@@ -43,15 +42,7 @@ function create<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-function link(url: string, ...content: Content[]): HTMLAnchorElement {
-  const a = create("a", "", ...content);
-  a.href = url;
-  return a;
-}
-
 const paragraph = (text: string, seen: Set<TermId>, className = "") => create("p", className, ...withTerms(text, seen));
-
-const hidden = (text: string) => create("span", "visually-hidden", text);
 
 const classLabel = (id: ClassId) => weaponClasses.find((entry) => entry.id === id)!.label;
 
@@ -64,30 +55,6 @@ function classMark(id: ClassId): SVGSVGElement {
     svgElement("path", { d: classSymbolPath(id, 120), transform: "translate(40,9)", fill: CLASS_STYLES[id].color }),
   );
   return svg;
-}
-
-/**
- * Links to the cited pages, named by publisher. The page's title follows for
- * screen readers, and on screen where one publisher is cited twice.
- */
-function citations(sources: readonly WeaponSource[]): HTMLElement {
-  const shortName = (source: WeaponSource) => source.publisher.split(",")[0]!;
-  const names = sources.map(shortName);
-  return create(
-    "span",
-    "citations",
-    ...sources.flatMap((source, index) => {
-      const name = shortName(source);
-      const repeated = names.indexOf(name) !== names.lastIndexOf(name);
-      const title = repeated ? `: ${source.title}` : hidden(`: ${source.title}`);
-      return [...(index ? [", "] : []), link(source.url, name, title)];
-    }),
-  );
-}
-
-/** Said in words, so it doesn't rest on a symbol (owner, #86). */
-function mark(sources: readonly WeaponSource[]): Content[] {
-  return wikipediaOnly(sources) ? [" ", create("span", "wikipedia-only", "Wikipedia only")] : [];
 }
 
 function fact(name: string, field: Cited, seen: Set<TermId>): Content[] {

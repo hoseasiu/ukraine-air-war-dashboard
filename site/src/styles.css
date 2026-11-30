@@ -161,6 +161,7 @@ body:not(:has(.guided))
     .methods p,
     .methods > section > ul,
     .primer p,
+    .flight > p,
     .primer-about li,
     .gap-notes dd,
     .glossary dd

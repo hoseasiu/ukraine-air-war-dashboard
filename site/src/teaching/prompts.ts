@@ -24,6 +24,16 @@ export const TAB_PROMPTS = {
 } satisfies Record<string, string[]>;
 
 /**
+ * The range and speed page (#88). The owner approved it on Nov 29, 2026,
+ * separately from the approval at the top of this file; a change needs their
+ * review again.
+ */
+export const FLIGHT_PROMPTS = [
+  "A warning system has to handle both a slow drone wave and a ballistic missile. How should its alert areas and " +
+    "lead times differ?",
+];
+
+/**
  * For the stops in plan §5 that call for discussion: the two pauses (6 and 8)
  * and the closing stop (12). #21 and #22 attach them to the real stops.
  */

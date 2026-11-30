@@ -13,6 +13,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-11-29",
+    changes: [
+      "Added the range and speed page: published ranges by weapon, nominal time over distance by weapon class from the slowest and fastest published speeds (leaving out S-300 and S-400 speeds, which are published for air defense), and each class’s speed categories, cited flight profiles and gaps. The ranges and speeds are the weapon reference tables’; the flight profiles are new. It names no places. No count or rate changed.",
+    ],
+  },
+  {
     date: "2026-11-27",
     changes: [
       "Weapon classes: added a scale line drawing of one weapon in each class, beside a person for size. No figure or count changed.",
