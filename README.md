@@ -11,7 +11,7 @@ It will have two modes:
 - **Guided mode:** a step-through lecture segment of about 20 minutes, in 12 stops, made for a projector.
 - **Free exploration:** tabs for attacks, air defense and air-raid alerts, plus a Data & Methods page.
 
-This is a retrospective teaching tool built on a frozen data snapshot. It shows no real-time data and must not be used for warning or targeting.
+This is a retrospective teaching tool built on a frozen data snapshot. It shows no real-time data and must not be used for live warning or targeting.
 
 ## Reading the data
 
