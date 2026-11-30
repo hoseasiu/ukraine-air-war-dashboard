@@ -202,6 +202,8 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 - **Updates:** versioned, dated releases that teams can pin, refreshed when the owner chooses.
 - **Supersedes, below:** the Purpose, Modes and Guided mode entries, the student data pack's "not yet", and any rehearsal, Jan 13 or Dec 31 deadline and projector requirement. "Build the full plan" stays as the record of why a dashboard was built. Older entries are left as written. This doesn't withdraw any approval of wording or choices that they record.
 
+Wording approval (owner, Nov 29, 2026, #104): the owner approved the coding agent's new on-screen wording in PR 108, which the agent had quoted to them: the footer's "retrospective tool" sentence, the matching Data & Methods sentence, the page description and the changelog entry. It doesn't approve the PR's other changes to the docs, or record an accessibility or projector check.
+
 **Settled (Nov 25, 2026)**
 - Purpose: teaching material for Build for Ukraine 3.0.
 - Scope v1: question families A, B and E.
