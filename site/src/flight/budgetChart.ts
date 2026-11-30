@@ -4,7 +4,8 @@
  * for thinking about a design, with no places and no particular flight
  * (AGENTS.md rule 7).
  *
- * The wording and placement are drafts until the owner approves them (#96).
+ * The owner approved its placement, wording and starting distance on Nov 29, 2026
+ * (#96); changing any of them needs their review again.
  */
 import { liveChartFrame, type ChartSpec, type Drawing, type Target } from "../chart/chartFrame.ts";
 import type { Period } from "../chart/flags.ts";

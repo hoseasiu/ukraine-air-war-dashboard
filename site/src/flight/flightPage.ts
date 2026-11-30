@@ -7,7 +7,7 @@
  * warning or shelter advice (AGENTS.md rule 7). The owner approved the page, its
  * wording, the flight profiles and the discussion prompt on Nov 29, 2026 (#88);
  * changing any of them needs their review again. The lead-time budget (#96) came
- * later: the owner chose its place here, and its wording is a draft.
+ * later, and the owner approved it on the same day (#96).
  */
 import { flightProfiles, publishedFigures, weaponClasses, weapons } from "../data.ts";
 import { withTerms } from "../glossary/popover.ts";
