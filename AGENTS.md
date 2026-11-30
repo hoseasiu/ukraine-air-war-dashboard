@@ -4,7 +4,7 @@ Instructions for coding agents working in this repo.
 
 ## What this is
 
-A static teaching dashboard on Russia's missile and drone campaign against Ukraine, for a lecture on Jan 13, 2027. [docs/plan.md](docs/plan.md) is the spec: questions (§2), sources (§3), data model (§4), guided mode (§5), exploration mode (§6), teaching layer (§7), design and accessibility (§8), phases (§9) and decisions (§11). Read the sections your issue cites before writing code.
+A starting point for projects in the Build for Ukraine class: a data pipeline on Russia's missile and drone campaign against Ukraine and a static dashboard over its tables. Teams mainly fork the code. It isn't a lecture tool; guided mode is a self-paced tour. [docs/plan.md](docs/plan.md) is the spec: questions (§2), sources (§3), data model (§4), guided mode (§5), exploration mode (§6), teaching layer (§7), design and accessibility (§8), build plan (§9) and decisions (§11). Read the sections your issue cites before writing code.
 
 ## Hard rules
 
@@ -25,7 +25,7 @@ Tone is factual and sober: counts, not spectacle. Educational diagrams and image
 
 ## Needs the owner
 
-Issues labeled `needs:owner` need a decision, sign-off or manual step from the repo owner. Do the preparatory work, put the specific question on the issue, and leave it open. Don't record a sign-off that hasn't happened. This covers the weapon-class taxonomy, the "massive" definition, the three comparison oblasts, guided-stop captions, the annotation list, license changes, going public, the snapshot cutoff and the rehearsal.
+Issues labeled `needs:owner` need a decision, sign-off or manual step from the repo owner. Do the preparatory work, put the specific question on the issue, and leave it open. Don't record a sign-off that hasn't happened. This covers the weapon-class taxonomy, the "massive" definition, the three comparison oblasts, guided-stop captions, the annotation list, license changes, going public, the snapshot cutoff and cutting a release.
 
 ## Layout
 
@@ -100,7 +100,7 @@ Site tests cover only data and logic (the list above), not rendering. To see the
 - Pages are URL hashes (`#attacks`, `#defense`, `#alerts`, `#weapons`, `#range-speed`, `#methods`). Asset paths are relative, so the build works under any subpath. A plain in-page anchor such as `#main` would be read as a route.
 - Each chart tab starts with summary tiles ([tileData.ts](site/src/summary/tileData.ts)), which follow the filters. A chart's heading is its `headline` ([headlineText.ts](site/src/summary/headlineText.ts)), with `title`, its name, under it. Work a headline out from the chart's rows, so it stays true when the filters or data change and the chart's badges cover it. Say what the chart shows, never why. Leave it out of guided views, whose approved stops show the chart's name, and off the before/after chart (owner, #69). The owner approved the tiles, their notes and the headline wording (#69); changing any of them needs their review again.
 - Guided mode is `#stop-N`. Its stops are data in `site/src/guided/stops.ts`, and a new kind of chart view also needs a case in `views.ts`. A stop's view takes all its settings from that data, and guided mode never reads or writes the query string, which belongs to the exploration filters. #11 should keep it that way.
-- The owner approved the titles and captions of stops 1–6 (#21) and 7–12, with stop 7's definition and stop 11's points (#22); changing any of them needs their review again. New ones are drafts until they approve them. Keep counts out of captions. A stop with a `reveal` takes two presses of Next. For a chart's guided version, pass its `fixed` option, which sizes it to the screen and drops any wording about filters. Stop 10 compares `DEFAULT_COMPARISON`, the owner's three oblasts (#22), which are also tab E's default. Badges sit above each stop's chart, directly under the caption, with "Show as table" in the chart's top corner ([views.ts](site/src/guided/views.ts) moves both). The one-night stop also moves its chart's notes and source below the launch areas ([views.ts](site/src/guided/views.ts)). Check new stops at 1920 × 1080 and 1280 × 720.
+- The owner approved the titles and captions of stops 1–6 (#21) and 7–12, with stop 7's definition and stop 11's points (#22); changing any of them needs their review again. New ones are drafts until they approve them. Keep counts out of captions. A stop with a `reveal` takes two presses of Next. For a chart's guided version, pass its `fixed` option, which sizes it to the screen and drops any wording about filters. Stop 10 compares `DEFAULT_COMPARISON`, the owner's three oblasts (#22), which are also tab E's default. Badges sit above each stop's chart, directly under the caption, with "Show as table" in the chart's top corner ([views.ts](site/src/guided/views.ts) moves both). The one-night stop also moves its chart's notes and source below the launch areas ([views.ts](site/src/guided/views.ts)). Check new or changed stops in the browser, with the projector view on and off.
 - In guided mode the body scrolls and stops short of the control bar ([styles.css](site/src/styles.css)), so scroll `document.body` there, not the window. The projector view, on by default, sets chart text to 16px or more, thickens lines and hides each chart's “How to read” notes ([guided.css](site/src/guided/guided.css)). So nothing a stop needs may live only in those notes, and a chart's `fixed` layout must leave room for 16px labels.
 - Event markers come from `data/reference/annotations.csv`, only rows that are verified and approved ([annotationData.ts](site/src/annotations/annotationData.ts)). Always show `eventKey()` with them, for the citations.
 - A figure outside a chart still gets its badges from `chartFlags()`, drawn with `flagList()` ([headlineData.ts](site/src/guided/headlineData.ts)).
@@ -201,6 +201,6 @@ If you find new work, open an issue. Record each dependency as a GitHub "blocked
 
 - Pipeline: tests cover reconciliation with raw totals, unmapped model strings and non-negative alert durations. Fail loudly on new, unmapped values.
 - CI has no raw files. After changing the pipeline or the data, run `uv run pytest -rs` with them in `data/raw/` and check that nothing is skipped.
-- Site: WCAG 2.2 AA, full keyboard access, a table alternative for every chart, and reduced motion respected. Light theme by default, readable on a projector.
+- Site: WCAG 2.2 AA, full keyboard access, a table alternative for every chart, and reduced motion respected. Light theme by default, high contrast.
 - Total data and fonts the site loads stay under 2 MB. [budget.py](pipeline/budget.py) checks it; list a newly imported reference file or font there.
 - Every number shown traces to a source, and every annotation has a citation.
