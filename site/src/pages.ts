@@ -10,6 +10,7 @@ import { summaryTiles } from "./summary/tiles.ts";
 import { defenseTab } from "./defense/defenseTab.ts";
 import type { Filters } from "./filters/state.ts";
 import { flightPage } from "./flight/flightPage.ts";
+import { launchPage } from "./launch/launchPage.ts";
 import { methodsPage } from "./methods/methodsPage.ts";
 import { promptList } from "./teaching/promptList.ts";
 import { FLIGHT_PROMPTS, TAB_PROMPTS } from "./teaching/prompts.ts";
@@ -139,6 +140,15 @@ export const PAGES: [Page, ...Page[]] = [
     heading: "Range, speed and time over distance",
     render(container) {
       container.append(flightPage(), discussion(FLIGHT_PROMPTS));
+    },
+  },
+  {
+    id: "launch-areas",
+    nav: "Launch areas",
+    group: "reference",
+    heading: "Nominal times from reported launch areas",
+    render(container) {
+      container.append(launchPage());
     },
   },
   {

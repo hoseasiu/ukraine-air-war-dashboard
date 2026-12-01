@@ -236,6 +236,21 @@ function sourcesSection(): Content[] {
         "areas or locating anything.",
     ),
 
+    subheading("Launch areas"),
+    paragraph(
+      seen,
+      "The ",
+      link("#launch-areas", "launch-areas page"),
+      " places the launch areas named in strike reports with a table compiled by hand (",
+      repoFile("data/reference/launch_areas.md", "how to read it"),
+      "). Points come from ",
+      link("https://www.wikidata.org/", "Wikidata"),
+      " (CC0), and weren’t checked against a second source. Outlines of Russian regions and Belarus come from ",
+      link("https://www.naturalearthdata.com/", "Natural Earth"),
+      " (public domain), simplified. Ukrainian areas use the map boundaries above. The outlines are used only to " +
+        "work out rough straight-line distances, rounded to 10 km.",
+    ),
+
     subheading("Event annotations"),
     paragraph(
       seen,
@@ -615,6 +630,7 @@ function gapsSection(): Content[] {
       [`Rows with a blank launched count: ${whole.format(reconciliation.blankLaunched)}. With a blank destroyed count: ${whole.format(reconciliation.blankDestroyed)}. Rows not marked hidden that report more destroyed than launched: ${whole.format(reconciliation.destroyedAboveLaunched)}; such a row stays in launch totals but not in destroyed figures or rates.`],
       ["A report covers a time window, not the time of each launch. A night’s total may cover several waves."],
       ["Most launches come from reports that name several launch areas, so there are no counts by area."],
+      ["Where a report names several launch areas, it doesn’t say which weapon came from which. The launch-areas page lists a place for a class if any report names both, so some pairs may not be real ones."],
       ["The data has no flight paths or impact points, and says nothing here about damage or harm to people."],
     ]),
 

@@ -210,6 +210,22 @@ export const TRACES: readonly Trace[] = [
     code: ["site/src/flight/flightData.ts", "site/src/flight/flightPage.ts"],
   },
   {
+    figure: "Straight-line distance from a reported launch area to each oblast",
+    shownOn: "Launch areas",
+    method:
+      "The shortest and the longest great-circle distance between any part of the launch area (a point, or the outline of a region or Belarus) and any part of the oblast’s outline, rounded outward to 10 km. A pair that overlaps, touches or comes within 10 km shows only the longer distance, as “up to”. A launch area is listed for a class only if a strike report names it with that class and with a weapon whose speed the class uses. Aircraft bases, seas and directions aren’t computed. With all launch areas together, a row takes the smallest and the largest of theirs. Real paths are longer and indirect.",
+    tables: ["launch_flight_times.json"],
+    code: ["pipeline/flight_times.py", "site/src/launch/launchData.ts"],
+  },
+  {
+    figure: "Nominal time from a reported launch area to each oblast",
+    shownOn: "Launch areas",
+    method:
+      "The shorter distance divided by the fastest published speed used for the class, and the longer one by the slowest, with the same speeds as on the range and speed page. A pair partly beyond the class’s longest published range is marked, and one wholly beyond it has no time. With all launch areas together, the times come only from those within or partly within that range. It’s a nominal published estimate, not a flight time or a warning time.",
+    tables: ["launch_flight_times.json"],
+    code: ["pipeline/flight_times.py", "site/src/launch/launchData.ts"],
+  },
+  {
     figure: "Chart headlines",
     shownOn: "Tabs A, B and E",
     method:

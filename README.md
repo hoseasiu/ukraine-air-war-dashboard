@@ -10,7 +10,7 @@ A starting point for projects in the **Build for Ukraine** class: an open data p
 
 - **Data:** [small JSON tables](data/README.md) of strikes by night and month and alert hours by oblast, with data-quality flags, plus [reference tables](data/reference/) for weapon classes and places.
 - **Pipeline:** one command rebuilds the tables from the raw files, and stops on new values such as an unknown model string.
-- **Dashboard:** tabs for attacks, air defense and air-raid alerts, pages on weapons, range and speed, and data and methods, and a self-paced guided tour in 12 stops.
+- **Dashboard:** tabs for attacks, air defense and air-raid alerts, pages on weapons, range and speed, reported launch areas, and data and methods, and a self-paced guided tour in 12 stops.
 
 ## Run it
 
@@ -46,6 +46,7 @@ This is a retrospective tool built on a frozen data snapshot. It shows no real-t
 | [Massive Missile Attacks on Ukraine](https://www.kaggle.com/datasets/piterfm/massive-missile-attacks-on-ukraine) (Petro Ivaniuk, Kaggle) | Launches and intercepts | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | [Ukrainian air raid sirens dataset](https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset) (Vadimkin) | Alert hours | MIT |
 | [Ukraine administrative boundaries](https://data.humdata.org/dataset/cod-ab-ukr) (State Scientific Production Enterprise "Kartographia", via OCHA) | Map outlines, simplified | [CC BY-IGO](https://creativecommons.org/licenses/by/3.0/igo/legalcode) |
+| [Natural Earth](https://www.naturalearthdata.com/) | Outlines of Russian regions and Belarus, for distances | Public domain |
 
 Processed data derived from the Kaggle dataset may be shared only under CC BY-NC-SA 4.0: credit Petro Ivaniuk and link the dataset and license, say what was changed, keep use noncommercial and license adaptations the same way. See the [data audit](docs/data-audit.md).
 

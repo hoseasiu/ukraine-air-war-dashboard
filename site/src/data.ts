@@ -2,6 +2,7 @@
 import annotationsCsv from "../../data/reference/annotations.csv?raw";
 import alertMonthlyJson from "../../data/processed/alert_hours_monthly.json";
 import buildInfoJson from "../../data/processed/build_info.json";
+import flightTimesJson from "../../data/processed/launch_flight_times.json";
 import manifestJson from "../../data/processed/manifest.json";
 import monthlyByClassJson from "../../data/processed/monthly_by_class.json";
 import nightsJson from "../../data/processed/nights.json";
@@ -18,7 +19,8 @@ import { parseAlertMonthly, parseBoundaries } from "./alerts/alertData.ts";
 import { parseAnnotations } from "./annotations/annotationData.ts";
 import { parseAreas, parseBuildInfo, parseWeaponClasses } from "./buildData.ts";
 import { parseOutcomes, parseRates } from "./defense/defenseData.ts";
-import { parseProfiles, parsePublishedFigures } from "./flight/flightData.ts";
+import { classBands, parseProfiles, parsePublishedFigures } from "./flight/flightData.ts";
+import { checkBands, parseFlightTimes } from "./launch/launchData.ts";
 import { parseManifest, parseReconciliation, parseTaxonomy } from "./methods/methodsData.ts";
 import { parseMonthly, parseNights } from "./strikes/strikeData.ts";
 import { buildDrawings } from "./weapons/drawings.ts";
@@ -41,6 +43,9 @@ export const drawings = buildDrawings(weapons);
 // For the range and speed page.
 export const publishedFigures = parsePublishedFigures(weaponFiguresCsv);
 export const flightProfiles = parseProfiles(weaponProfilesCsv, weapons);
+// For the launch-areas page. The build fails if its speeds and the reference tables disagree.
+export const launchFlightTimes = parseFlightTimes(flightTimesJson, alertAreas.map((area) => area.id));
+checkBands(launchFlightTimes, classBands(weapons, publishedFigures));
 // For Data & Methods.
 export const taxonomy = parseTaxonomy(weaponClassesCsv, modelClassesCsv);
 export const manifest = parseManifest(manifestJson);

@@ -1,0 +1,33 @@
+/* Nominal times from reported launch areas to each oblast. It also uses flight.css. */
+.launch-controls {
+  margin-bottom: var(--space-1);
+}
+
+.launch-field {
+  /* Room for the longest class name and place name, within a narrow screen. */
+  max-width: min(32rem, 100%);
+}
+
+.flight-plot .launch-up-to {
+  fill: var(--ink-secondary);
+}
+
+.launch-left-out dt {
+  margin-top: var(--space-1);
+  font-weight: var(--weight-bold);
+}
+
+.launch-left-out dd {
+  margin: var(--space-half) 0 0;
+}
+
+.launch-left-out,
+.launch-speeds {
+  max-width: var(--measure);
+  overflow-wrap: break-word;
+}
+
+/* The mark key keeps its full width where its label wraps. */
+.launch .chart-legend svg {
+  flex: none;
+}

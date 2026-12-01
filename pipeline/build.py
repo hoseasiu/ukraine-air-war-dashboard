@@ -1,7 +1,7 @@
 """The data build.
 
 It checks the inputs, writes the manifest, the snapshot date, the alert tables and
-the strike tables, and prints the summary report.
+the strike tables and the launch-area flight times, and prints the summary report.
 """
 
 import json
@@ -11,6 +11,7 @@ from pipeline.alerts import OFFICIAL, build_tables
 from pipeline.budget import BUDGET_BYTES, check_budget, font_sizes, reference_sizes
 from pipeline.columns import read_raw
 from pipeline.errors import PipelineError
+from pipeline.flight_times import build_flight_times
 from pipeline.gazetteer import load_gazetteer
 from pipeline.launch_areas import check_launch_places, load_launch_areas
 from pipeline.sources import (
@@ -96,6 +97,17 @@ def render_table(table):
     return dump_lines(parts, "{", "}", 0) + "\n"
 
 
+def render_flight_times(table):
+    """One line per row and per list entry, so a refresh gives a readable diff."""
+    listed = ("classes", "classes_left_out", "launch_areas", "not_computed", "rows")
+    parts = [
+        f"{compact(key)}: "
+        + (dump_lines(map(compact, value), "[", "]", 2) if key in listed else compact(value))
+        for key, value in table.items()
+    ]
+    return dump_lines(parts, "{", "}", 0) + "\n"
+
+
 def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFERENCE_DIR):
     # Kaggle first: it can't be downloaded, so fail before fetching anything.
     require_kaggle(raw_dir)
@@ -110,11 +122,18 @@ def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFEREN
         "commit": ALERTS_COMMIT,
         "license": "MIT",
     }
-    monthly, daily = build_tables(alerts[OFFICIAL], load_gazetteer(reference_dir), alert_source)
-    check_launch_places(kaggle[KAGGLE_DAILY], load_launch_areas(reference_dir))
+    gazetteer = load_gazetteer(reference_dir)
+    monthly, daily = build_tables(alerts[OFFICIAL], gazetteer, alert_source)
+    launch_areas = load_launch_areas(reference_dir)
+    check_launch_places(kaggle[KAGGLE_DAILY], launch_areas)
     kaggle_source = {"url": KAGGLE_URL, "license": KAGGLE_LICENSE}
+    weapon_classes = load_weapon_classes(reference_dir)
     nights, monthly_by_class, reconciliation = build_strike_tables(
-        kaggle[KAGGLE_DAILY], load_weapon_classes(reference_dir), kaggle_source
+        kaggle[KAGGLE_DAILY], weapon_classes, kaggle_source
+    )
+    flight_times = build_flight_times(
+        kaggle[KAGGLE_DAILY], weapon_classes, launch_areas, gazetteer, reference_dir,
+        kaggle_source, nights["first_day"], nights["last_day"],
     )
     manifest = {
         "snapshot_date": snapshot,
@@ -139,6 +158,7 @@ def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFEREN
         "nights.json": render_table(nights),
         "monthly_by_class.json": render_table(monthly_by_class),
         "strike_reconciliation.json": render_json(reconciliation),
+        "launch_flight_times.json": render_flight_times(flight_times),
     }
     sizes = {name: len(content.encode("utf-8")) for name, content in outputs.items()}
     sizes.update(reference_sizes(reference_dir))
