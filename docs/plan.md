@@ -372,6 +372,8 @@ Wording approval (owner, Nov 30, 2026, #102): the owner approved the Data & Meth
 - Reach (#104): is this only for the Build for Ukraine 3.0 class, or for later cohorts and hackathons too?
 - Forking (#104, #105): should teams use GitHub forks or a template repository? The coding agent assumes forks and has changed no repository settings.
 - Stop 9's animation (#22): is pressing the Play button enough, or should a clicker be able to start it?
+- Time zone of strike-report times (#95): the daily file doesn't state one for `time_start` and `time_end`. The [alert-matching audit](data-audit.md#strikes-against-alerts) assumes Kyiv time. Matching alerts to nights in a chart would need this checked against source posts.
+- Strikes against alerts (#95): which comparison to build, if any, now that the [audit](data-audit.md#strikes-against-alerts) says what the data supports.
 
 ---
 
