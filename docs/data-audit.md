@@ -605,7 +605,7 @@ The trailing window needs 100 earlier nights, so it can't classify one before Ju
 
 ### Strikes against alerts
 
-For [#95](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/95), which asks whether nominal flight times can be set beside the alert data, to compare warning time with time under alert. Run Nov 30, 2026 on the snapshot ending Nov 21. **The verdicts are the coding agent's, and the owner hasn't reviewed them.** Rerun the figures with:
+For [#95](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/95), which asks whether nominal flight times can be set beside the alert data, to compare warning time with time under alert. Run Nov 30, 2026 on the snapshot ending Nov 21. **The verdicts are the coding agent's, and the owner hasn't reviewed them.** On Dec 1, 2026 the owner chose to build no chart ([plan §11](plan.md#11-decisions)). Rerun the figures with:
 
 ```powershell
 uv run pipeline/audit/alert_matching.py
