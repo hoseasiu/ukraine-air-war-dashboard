@@ -3,8 +3,8 @@
  * class and a launch area, and read every oblast's range.
  *
  * The owner chose the distance (nearest to farthest), the "up to" wording and a
- * page of its own on Nov 30, 2026. The owner hasn't approved the page's wording
- * yet: it's a draft until they do.
+ * page of its own, and then approved the page and its wording, on Nov 30, 2026.
+ * Changing the wording needs their review again.
  *
  * It's for retrospective analysis and the design of future warning systems.
  * Nothing here is live, and nothing is worded as warning or shelter advice

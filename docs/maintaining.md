@@ -17,6 +17,7 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 - **Source chips** (#101): the owner approved the chips, their wording and the “Sources and links” fold. Changing any of them needs their review again. The map’s boundary credit stays on screen.
 - **Numbered citations** (#112): the owner approved the markers and per-block source lists on the weapon-class and range and speed pages. Changing that layout needs their review again.
 - **Range and speed page** (#88): the owner approved the page, its wording, the flight profiles, the prompt and the band ends. Changing any of them needs their review again.
+- **Launch-areas page** (#94): the owner approved the page, its wording, its tab name, its Data & Methods text and license notices, and its rules: 10 km outward rounding, “up to” for a zero lower bound, which launch areas each class lists, how out-of-range pairs show, and starting on all launch areas together. Changing any of them needs their review again.
 - **Lead-time budget** (#96): the owner approved its place, wording and 500 km starting distance. Changing any of them needs their review again.
 - **Monthly launch chart in guided mode** (#21): guided stops 2 and 3 use the stacked chart as the owner approved them. Changing that needs their review.
 - **Comparison oblasts** (#22): the owner picked the three in `DEFAULT_COMPARISON`. Changing them needs their review.
