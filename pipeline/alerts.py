@@ -174,17 +174,25 @@ def _pairs(rows):
     return list(zip(rows["start"].tolist(), rows["end"].tolist(), strict=True))
 
 
+def units_of(rows, raions):
+    """One frame per unit of an area: each raion's rows with the oblast-level ones.
+
+    Hromada rows are left out. An area with no raions (Kyiv city) is one unit made
+    of its oblast-level rows.
+    """
+    rows = rows[rows["level"] != "hromada"]
+    whole = rows[rows["level"] == "oblast"]
+    return [
+        pd.concat([whole, rows[(rows["level"] == "raion") & (rows["raion"] == name)]])
+        for name in sorted(raions)
+    ] or [whole]
+
+
 def _one_area(rows, raions, edges):
     """Per day: seconds and alert starts summed over raions, and the assumed-end mark."""
     days = len(edges) - 1
     seconds, starts, assumed = [0] * days, [0] * days, [False] * days
-    rows = rows[rows["level"] != "hromada"]
-    whole = rows[rows["level"] == "oblast"]
-    # An area with no raions (Kyiv city) is one unit made of its oblast-level rows.
-    units = [
-        pd.concat([whole, rows[(rows["level"] == "raion") & (rows["raion"] == name)]])
-        for name in sorted(raions)
-    ] or [whole]
+    units = units_of(rows, raions)
     for unit in units:
         union = merge(_pairs(unit))
         for index, value in seconds_by_day(union, edges):

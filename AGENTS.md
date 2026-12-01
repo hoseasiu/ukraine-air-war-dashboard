@@ -72,6 +72,7 @@ Pipeline commands run from the repo root, in PowerShell or on Linux. `uv` instal
 | `uv run pipeline/audit/kaggle.py` | Prints the Kaggle audit figures quoted in `docs/data-audit.md`. Needs `data/raw/`. |
 | `uv run pipeline/audit/alerts.py` | Prints the alerts audit figures quoted in `docs/data-audit.md`. Needs the two alert CSVs in `data/raw/`. |
 | `uv run pipeline/audit/definitions.py` | Prints the evidence for the massive-night and intercept-rate definitions in `docs/data-audit.md`. Needs `data/raw/`. |
+| `uv run pipeline/audit/alert_matching.py` | Prints the figures in the [strikes against alerts](docs/data-audit.md#strikes-against-alerts) audit. Needs the Kaggle and official alert CSVs in `data/raw/`. |
 | `uv run pipeline/audit/weapon_classes.py` | Checks that every raw `model` string has exactly one weapon class, and prints the figures in `data/reference/README.md`. Needs `data/raw/`. |
 | `uv run pipeline/audit/gazetteer.py` | Checks that every alert-file oblast name and Kaggle `affected region` item resolves, and that the raion list matches the official alert file. Needs the Kaggle and alert CSVs in `data/raw/`. |
 | `uv run pipeline/audit/launch_areas.py` | Checks that every raw `launch_place` token has exactly one row in `data/reference/launch_areas.csv`, and prints the figures in [launch_areas.md](data/reference/launch_areas.md). Needs `data/raw/`. |

@@ -77,6 +77,7 @@ The owner later chose to compute any **all-class** share through July 31, 2026 a
 - **A.** [Kaggle strike data](#kaggle-massive-missile-attacks-on-ukraine) (#1)
 - **B.** [Alerts data](#alerts-ukrainian-air-raid-sirens-dataset) (#2)
 - **C.** [Definitions evidence](#definitions-evidence) (#5)
+- **D.** [Strikes against alerts](#strikes-against-alerts) (#95)
 
 Appendices A and B are the audits as run, before the definitions were chosen, so their own filters and counts can differ from the rules above.
 
@@ -601,3 +602,83 @@ The trailing window needs 100 earlier nights, so it can't classify one before Ju
   Raising the minimum to 20 or 30 would mostly empty the aeroballistic series. A rate on 10 launches is still coarse: one weapon moves it 10 points, so tables and tooltips should show both counts.
 - **Why missile rates stop at July 2026:** the dataset page says that when only `destroyed` is published, it's copied into `launched` as a minimum. Such a row would read as 100% intercepted, and **we can't tell** which unflagged rows are copies. The file doesn't show it clearly either way: in cruise rows from Aug 11, 15 of 29 have all launches destroyed, against 26 of 97 in the year before and 153 of 360 earlier, on few rows. The hidden rows we saw weren't raised that way ([audit](#ballistic-data-after-august-2026)). Only cruise loses months that would have met the minimum.
 - Around March 2025, eligible ballistic launches were 20 to 26 a month from January to April, and aeroballistic ones 0 in each month from January to May.
+
+### Strikes against alerts
+
+For [#95](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/95), which asks whether nominal flight times can be set beside the alert data, to compare warning time with time under alert. Run Nov 30, 2026 on the snapshot ending Nov 21. **The verdicts are the coding agent's, and the owner hasn't reviewed them.** On Dec 1, 2026 the owner chose to build no chart ([plan §11](plan.md#11-decisions)). Rerun the figures with:
+
+```powershell
+uv run pipeline/audit/alert_matching.py
+```
+
+It needs the Kaggle and official alert files in `data/raw/`, and reads the built flight-time and monthly alert tables. It uses the pipeline's own [row rules](#which-rows-count), [roll-up rule](#roll-up-rule) and flight times. The strike file doesn't state a time zone for report times, so the script **assumes Kyiv time**.
+
+#### Short answers
+
+| Comparison | Supported? |
+|---|---|
+| Warning time in the record: from a siren to a launch or an arrival | **Not supported.** The data has no launch times and no arrival times. |
+| Alert start times against `time_start` or `time_end` | **Not supported.** They're mostly rounded reporting windows, hours long. |
+| An oblast's alert time during a night's reporting window | **Partly:** about 70% of nights through July 2026, and it needs a new rule and a new table. |
+| An oblast's alert time on a night, by the classes that threatened it | **Not supported.** Reports rarely say where, and alerts don't say what. |
+| An oblast's mean alert length by month | **Partly.** It's the length of an alert, not warning time, and it isn't comparable across 2025. |
+| Monthly nominal times for the classes reported from areas that reach an oblast | **Not supported** as the issue words it. The flight-time table has no months, and range doesn't separate the oblasts. |
+| Alert lengths and nominal times in separate figures, with no dates joining them | **Partly.** Both exist or can be derived, but they measure different things. Don't share an axis, subtract or divide them. |
+
+#### How precise report times are
+
+On the 2,341 [night](#which-rows-count) rows:
+
+- **Both ends have a time of day in 1,618 (69.1%).** 668 (28.5%) have only the end and 55 (2.3%) are dates alone. By year, rows with both times are 55% in 2022, 39% in 2023, 32% in 2024, 99% in 2025 and 99.5% in 2026.
+- **They look like reporting windows.** 93.5% of start times and 95.1% of end times fall on the hour or half hour. The commonest start is 18:00 (557 rows) and the commonest end 08:00 (934).
+- **They're long.** The median window is 13.5 hours (middle half 8.5 to 14.5; 73.3% are 10 hours or more, 8.0% under 2). **Can't tell** what the short ones mark.
+- **Classes mostly share them.** Of 377 nights with two or more classes in timed rows, 276 (73.2%) give every one the same window. So a window doesn't say when in the night a weapon was launched.
+
+Alert start times are recorded to the second. The strike data has nothing that precise to pair them with. A nominal time is minutes to hours, and it counts from a launch that the data doesn't time.
+
+#### Matching alerts to nights
+
+**Time and double counting.** The July 2026 end leaves 1,081 of 1,193 nights (90.6%) and 59 of 62 massive nights. None of them reaches the Aug 11 missile restriction.
+
+- Within one area, the roll-up rule can be clipped to a night's window without counting any alert time twice: take each raion's merged intervals, cut them to the window and average the raions.
+- A window would be the span of a night's fully timed rows. Only **757 of the 1,081 nights (70.0%)** have one, and 729 (67.4%) have both times on every row. The gaps are mostly before 2025.
+- **11 windows (1.5%) overlap the one before**, by up to 11.5 hours, so adding nights together needs a rule for the shared time.
+- 665 windows (87.8%) cross midnight. `alert_daily` splits at midnight, so it can't be used; a night figure needs a new pipeline table.
+- From 2025, when nearly every night has a window, windows cover 56.1% of all hours and hold 65.8% of raion alert time. 18.1% of the raion alerts that touch a window run past one of its edges. So **a window isn't the time of an attack**, and about a third of alert time falls outside every window. Over Sept 29, 2022 to July 2026 the shares are 28.1%, 45.1% and 20.4%, which mostly reflects the missing windows.
+
+**Area.** National reports don't say which classes reached which oblast.
+
+- 1,775 rows (75.8%), holding **97.2% of launches**, have the target `Ukraine`.
+- `affected region` is filled in 215 rows (9.2%, holding 29.6% of launches), on 213 night dates from Jan 27, 2025. The dataset page doesn't define what it measures. A blank doesn't mean an area wasn't affected.
+- Alerts carry [no threat type](#yellow-and-red-alert-levels), so alert time can't be split by class.
+
+So a night's class list is a **national** one, the same for every oblast.
+
+**Classes by night.** Even nationally, the mix leaves little to compare. Of the 1,081 nights, 523 (48.4%) name only Shahed-type drones, and the rest fall into 34 other combinations. Shahed-type drones are on **every night in 2025 and 2026** through July (78% in 2022, 87% in 2023, 96% in 2024), so those years have no nights without them to compare with. Night sizes and [how alerts were issued](#the-raion-switch) changed over the same years. A difference in alert time between mixes **couldn't be put down to the classes** (and no causal claim would be allowed anyway).
+
+#### Alert length
+
+The length here is one raion's merged alert: its own rows joined with the oblast-wide ones. All 24 areas, by the year the alert started, in minutes. An oblast-wide alert counts once per raion, so areas with more raions weigh more.
+
+| Year | Alerts | Mean | Median | 10th to 90th percentile |
+|---|---|---|---|---|
+| 2022 (from April) | 68,616 | 55 | 37 | 16 to 112 |
+| 2023 | 90,914 | 61 | 39 | 18 to 131 |
+| 2024 | 117,210 | 87 | 42 | 17 to 195 |
+| 2025 | 96,914 | 129 | 56 | 17 to 331 |
+| 2026 (to July) | 61,173 | 131 | 50 | 15 to 309 |
+
+- **The mean is well above the median,** about 1.5 to 2.6 times it. Long alerts pull it up: 453 alerts (0.1%) last over 24 hours and hold 2.5% of alert minutes.
+- 392 merged alerts (0.1%) are exactly an hour long with a possibly [assumed end](#assumed-end-times-in-the-official-file). That count misses assumed ends inside a longer merged alert.
+- The published monthly figures nearly give the mean: `hours` over `n_alerts` is within 2.8% of the mean length of that month's alerts in 95% of 1,245 area-months, with a median gap under 0.05% and a largest gap of 32%. They differ because hours split at midnight and an alert counts on the day it starts. They can't give a median.
+- **An alert's length isn't warning time.** It runs from the siren to the all-clear, which can cover several threats, or none that arrives. The data doesn't say when anything arrived.
+- Alerting [changed in 2025](#roll-up-rule), so lengths aren't like-for-like across it.
+
+#### Nominal times beside a month
+
+- **The flight-time table has no months.** It lists a class and a launch area if any report in the whole file names both ([notes](../data/README.md#launch-area-flight-times)). A month-by-month list needs a new table.
+- **It would partly track what reports fill in.** Over Sept 2022 to July 2026, counted national reports (daytime ones included) name a computed launch area in 88.9% of ballistic rows, 88.4% of Shahed-type, 80.4% of aeroballistic and hypersonic, 51.9% of cruise, 20.8% of anti-ship and other, and none of mixed. A class can be reported in a month with no computed area: cruise in 5 of 47 months and anti-ship and other in 16 of 41. These are shares of report rows, not launches by area.
+- **Range doesn't pick out classes by oblast.** For each of the five classes with times, at least one listed launch area is in range of **all 24 areas**. "Classes reported from areas that reach it" would be the same list for every oblast; only the minutes would differ.
+- **Pooled ranges are wide.** Over all of a class's listed areas, cruise missiles run up to 220 minutes to Kharkiv oblast and 9 to 254 to Kyiv city. Ballistic ones run up to 7 and 1 to 9.
+
+**Not checked:** whether report times really are Kyiv time; any report window against its source post; what `affected region` measures; and individual alerts against any independent source.
