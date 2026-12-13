@@ -43,6 +43,11 @@ COLUMNS = {
         "region": "oblast",
         **_unchanged("started_at", "finished_at", "naive"),
     },
+    # The later commit added yellow and red levels. Both count as an alert (#130).
+    "recent/volunteer_data_en.csv": {
+        "region": "oblast",
+        **_unchanged("started_at", "finished_at", "naive", "alert_level"),
+    },
 }
 
 

@@ -37,6 +37,19 @@
           "sha256": "c67fb71a19c69e690d4921fd5edc8338892bcf4a5a6b6a23836e600bf2a5f454"
         }
       ]
+    },
+    "alerts_recent": {
+      "url": "https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset",
+      "commit": "b5a9eb9d",
+      "license": "MIT",
+      "files": [
+        {
+          "name": "recent/volunteer_data_en.csv",
+          "rows": 123597,
+          "bytes": 9674485,
+          "sha256": "0645be63b545e93e9be9308b859b49596c6d02f2432eb988e62719fb3cf528e0"
+        }
+      ]
     }
   }
 }

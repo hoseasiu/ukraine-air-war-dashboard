@@ -28,14 +28,24 @@ ALERTS_SHA256 = {
     "volunteer_data_en.csv": "c67fb71a19c69e690d4921fd5edc8338892bcf4a5a6b6a23836e600bf2a5f454",
 }
 
+# A later commit, pinned apart so that the tables and audit built on the one above don't
+# move (#130). Only its volunteer file is used in the build; the audit of the months after
+# July 2026 also reads its official file. Saved under raw/recent/.
+RECENT_ALERTS_COMMIT = "b5a9eb9d"
+RECENT_ALERTS_SHA256 = {
+    "official_data_en.csv": "834de6a6721e56d178e7a22c6b0fe752e160b7939694694df666b530646e3922",
+    "volunteer_data_en.csv": "0645be63b545e93e9be9308b859b49596c6d02f2432eb988e62719fb3cf528e0",
+}
+RECENT_DIR = "recent"
+
 
 def sha256_of(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def alert_url(name):
-    return f"https://raw.githubusercontent.com/{ALERTS_REPO}/{ALERTS_COMMIT}/datasets/{name}"
+def alert_url(name, commit=ALERTS_COMMIT):
+    return f"https://raw.githubusercontent.com/{ALERTS_REPO}/{commit}/datasets/{name}"
 
 
 def require_kaggle(raw_dir):
@@ -58,7 +68,7 @@ def download(url, destination):
         raise PipelineError(f"Couldn't download {url}: {error}") from error
 
 
-def fetch_alerts(raw_dir, checksums=ALERTS_SHA256, downloader=download):
+def fetch_alerts(raw_dir, checksums=ALERTS_SHA256, downloader=download, commit=ALERTS_COMMIT):
     """Make sure the pinned alert files are in raw_dir. Uses the network only if one is missing.
 
     A file that doesn't match its checksum is never overwritten.
@@ -70,16 +80,16 @@ def fetch_alerts(raw_dir, checksums=ALERTS_SHA256, downloader=download):
             actual = sha256_of(path)
             if actual != expected:
                 raise PipelineError(
-                    f"{path} doesn't match commit {ALERTS_COMMIT[:7]} "
+                    f"{path} doesn't match commit {commit[:7]} "
                     f"(sha256 {actual}, expected {expected}). Raw files must not be edited. "
                     f"Delete or move it, then run the build again."
                 )
             print(f"{name}: present, checksum OK")
             continue
-        print(f"{name}: downloading from commit {ALERTS_COMMIT[:7]}")
+        print(f"{name}: downloading from commit {commit[:7]}")
         partial = path.with_name(name + ".part")
         try:
-            downloader(alert_url(name), partial)
+            downloader(alert_url(name, commit), partial)
             actual = sha256_of(partial)
             if actual != expected:
                 raise PipelineError(
@@ -89,3 +99,9 @@ def fetch_alerts(raw_dir, checksums=ALERTS_SHA256, downloader=download):
         finally:
             partial.unlink(missing_ok=True)
         print(f"{name}: downloaded, checksum OK")
+
+
+def fetch_all(raw_dir, checksums=ALERTS_SHA256, recent=RECENT_ALERTS_SHA256, downloader=download):
+    """Both pinned sets of alert files."""
+    fetch_alerts(raw_dir, checksums, downloader)
+    fetch_alerts(raw_dir / RECENT_DIR, recent, downloader, RECENT_ALERTS_COMMIT)

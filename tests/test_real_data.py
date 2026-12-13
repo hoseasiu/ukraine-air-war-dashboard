@@ -18,12 +18,17 @@ from pipeline.sources import (
     KAGGLE_FILES,
     PROCESSED_DIR,
     RAW_DIR,
+    RECENT_ALERTS_SHA256,
+    RECENT_DIR,
     REFERENCE_DIR,
 )
 from pipeline.strikes import NATIONAL_ACCOUNTS, account_of
 
 # Every raw file must be there, so that no test run starts a download.
-MISSING = [n for n in (*KAGGLE_FILES, *ALERTS_SHA256) if not (RAW_DIR / n).is_file()]
+NEEDED = (
+    *KAGGLE_FILES, *ALERTS_SHA256, *(f"{RECENT_DIR}/{n}" for n in RECENT_ALERTS_SHA256),
+)
+MISSING = [n for n in NEEDED if not (RAW_DIR / n).is_file()]
 pytestmark = pytest.mark.skipif(
     bool(MISSING), reason=f"needs real files in data/raw/ (see data/README.md): {MISSING}"
 )

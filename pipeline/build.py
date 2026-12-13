@@ -8,6 +8,7 @@ import json
 from datetime import date
 
 from pipeline.alerts import OFFICIAL, build_tables
+from pipeline.alerts_volunteer import RECENT_VOLUNTEER, build_volunteer_table
 from pipeline.budget import BUDGET_BYTES, check_budget, font_sizes, reference_sizes
 from pipeline.columns import read_raw
 from pipeline.errors import PipelineError
@@ -22,8 +23,10 @@ from pipeline.sources import (
     KAGGLE_FILES,
     KAGGLE_LICENSE,
     KAGGLE_URL,
+    RECENT_ALERTS_COMMIT,
+    RECENT_ALERTS_SHA256,
     REFERENCE_DIR,
-    fetch_alerts,
+    fetch_all,
     require_kaggle,
     sha256_of,
 )
@@ -39,7 +42,7 @@ def snapshot_date(daily):
     """The latest `time_end` date in the daily strike file, as YYYY-MM-DD.
 
     It comes from the data, not from file timestamps, which change when files are
-    copied. It describes the strike data only; alert figures end at July 2026.
+    copied. It describes the strike data only, not the alert data.
     """
     if daily.empty:
         raise PipelineError(f"{KAGGLE_DAILY} has no rows.")
@@ -108,14 +111,16 @@ def render_flight_times(table):
     return dump_lines(parts, "{", "}", 0) + "\n"
 
 
-def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFERENCE_DIR):
+def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFERENCE_DIR,
+          recent_checksums=RECENT_ALERTS_SHA256):
     # Kaggle first: it can't be downloaded, so fail before fetching anything.
     require_kaggle(raw_dir)
-    fetch_alerts(raw_dir, alert_checksums)
+    fetch_all(raw_dir, alert_checksums, recent_checksums)
 
     kaggle = {name: read_raw(raw_dir, name) for name in KAGGLE_FILES}
     snapshot = snapshot_date(kaggle[KAGGLE_DAILY])
     alerts = {name: read_raw(raw_dir, name) for name in alert_checksums}
+    recent = read_raw(raw_dir, RECENT_VOLUNTEER)
     # Build every table before writing anything, so a failure leaves no mixed outputs.
     alert_source = {
         "url": f"https://github.com/{ALERTS_REPO}",
@@ -124,6 +129,8 @@ def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFEREN
     }
     gazetteer = load_gazetteer(reference_dir)
     monthly, daily = build_tables(alerts[OFFICIAL], gazetteer, alert_source)
+    recent_source = {**alert_source, "commit": RECENT_ALERTS_COMMIT}
+    volunteer = build_volunteer_table(recent, gazetteer, recent_source)
     launch_areas = load_launch_areas(reference_dir)
     check_launch_places(kaggle[KAGGLE_DAILY], launch_areas)
     kaggle_source = {"url": KAGGLE_URL, "license": KAGGLE_LICENSE}
@@ -146,6 +153,10 @@ def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFEREN
                 **alert_source,
                 "files": [describe(raw_dir, name, frame) for name, frame in alerts.items()],
             },
+            "alerts_recent": {
+                **recent_source,
+                "files": [describe(raw_dir, RECENT_VOLUNTEER, recent)],
+            },
         },
     }
 
@@ -155,6 +166,7 @@ def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFEREN
         "build_info.json": render_json({"snapshot_date": snapshot}),
         "alert_hours_monthly.json": render_table(monthly),
         "alert_daily.json": render_table(daily),
+        "alert_volunteer_monthly.json": render_table(volunteer),
         "nights.json": render_table(nights),
         "monthly_by_class.json": render_table(monthly_by_class),
         "strike_reconciliation.json": render_json(reconciliation),
@@ -171,7 +183,8 @@ def build(raw_dir, out_dir, alert_checksums=ALERTS_SHA256, reference_dir=REFEREN
         print(f"Wrote {name}")
     print(
         f"Snapshot date: {snapshot}. Alert figures run {monthly['first_day']} to "
-        f"{monthly['last_day']}. Strike figures run {nights['first_day']} to "
+        f"{monthly['last_day']}, and volunteer figures {volunteer['first_day']} to "
+        f"{volunteer['last_day']}. Strike figures run {nights['first_day']} to "
         f"{nights['last_day']}."
     )
     print()
