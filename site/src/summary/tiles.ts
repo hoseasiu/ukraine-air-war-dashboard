@@ -11,14 +11,16 @@ import "./tiles.css";
 function card(tile: Tile): HTMLLIElement {
   const item = create("li", "tile");
   item.dataset.tile = tile.id;
-  const label = create("span", "tile-label");
+  const label = create("p", "tile-label");
   label.append(...withTerms(tile.label));
   const note = create("p", "tile-note");
   note.append(...withTerms(tile.note));
-  // One paragraph, so a screen reader moving by element reads the number with what it counts.
-  const figure = create("p", "tile-figure");
-  figure.append(create("span", "tile-value", tile.value), " ", label);
-  item.append(figure);
+  // A screen reader reads the number at the start of its label's line. NVDA splits lines at any
+  // change of layout, so the large number is hidden from it and a copy of no size is read instead.
+  const value = create("p", "tile-value", tile.value);
+  value.setAttribute("aria-hidden", "true");
+  label.prepend(create("span", "tile-spoken", `${tile.value} `));
+  item.append(value, label);
   if (tile.period) item.append(create("p", "tile-dates", `${day(tile.period.from)} to ${day(tile.period.to)}`));
   if (tile.earlier) {
     const { value, period, caveat } = tile.earlier;

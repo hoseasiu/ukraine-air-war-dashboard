@@ -57,7 +57,7 @@ After the fixes, these checks found no WCAG 2.2 AA failure.
 
 ## Not checked
 
-- A screen reader.
+- A screen reader (three items were checked later, see [#122](#preview-note-tile-figures-and-tabs-122)).
 - Firefox, Safari, touch devices, forced colors (the tabs were checked later, see [#122](#preview-note-tile-figures-and-tabs-122)) and printing.
 - A real projector and Zoom, by this review (see [Physical checks](#physical-checks)).
 
@@ -74,13 +74,14 @@ Checked Nov 29, 2026, after the review above, on the warning lead-time budget on
 
 ## Preview note, tile figures and tabs (#122)
 
-Checked Dec 13, 2026, after the reviews above, in a headless Chrome driven by script, on the dev server. Forced colors was Chrome's emulation, not Windows High Contrast itself. **No screen reader was used.**
+Checked Dec 13, 2026, after the reviews above, in a headless Chrome driven by script, on the dev server. Forced colors was Chrome's emulation, not Windows High Contrast itself. The screen-reader results are from NVDA 2026.3.2 in Chrome, run the same day with keys sent by script and speech read from its log, not listened to.
 
 | Item | Result |
 |---|---|
-| Preview note | It came before the site's title. It now follows it and has the note role. |
-| Tile figures | The number and what it counts were separate paragraphs. They're now one in the accessibility tree. Not heard with a screen reader. |
+| Preview note | Failed: NVDA read it before the site's title. Fixed: it follows the title and has the note role. |
+| Tile figures | Failed: NVDA read a tile's number and what it counts as separate lines. Fixed: it reads them as one line. Putting both in one paragraph wasn't enough. |
 | Current tab, forced colors, light and dark | Failed: every tab got a top bar, so the current one hardly stood out. Fixed: only the current tab has a frame. |
+| Current tab, NVDA | Read as “current page” when Tab reaches it. |
 | Tabs by keyboard at 375 and 320 px | Failed: a partly hidden tab didn't scroll into view on focus. Fixed: Tab and Shift+Tab show each tab in full. |
 
-Still to check: all three items with NVDA or VoiceOver, and the tabs in Windows High Contrast.
+Still to check: the tabs in Windows High Contrast itself, and VoiceOver.
