@@ -276,6 +276,17 @@ def rate_for(cell, info, month):
     return round(cell["destroyed"] / cell["launched_with_outcome"], 4), None
 
 
+def rate_below_minimum(cell, gap):
+    """The rate of a month that has too few launches for `intercept_rate`, or None.
+
+    Published apart from `intercept_rate`, so the published rule doesn't change.
+    Only the site's minimum-launches setting reads it (#135).
+    """
+    if gap != "below_minimum" or not cell["launched_with_outcome"]:
+        return None
+    return round(cell["destroyed"] / cell["launched_with_outcome"], 4)
+
+
 def month_end(month):
     return (pd.Period(month, "M").end_time).date()
 
@@ -292,6 +303,7 @@ def build_monthly(rows, weapons, order):
             **cell,
             "intercept_rate": rate,
             "intercept_rate_gap": gap,
+            "intercept_rate_below_minimum": rate_below_minimum(cell, gap),
             **_flags(cell, month_end(month)),
         })
     return table

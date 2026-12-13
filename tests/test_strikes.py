@@ -210,6 +210,12 @@ def test_rate_needs_ten_eligible_launches(launched, rate, gap):
     assert cell["destroyed"] == 5
 
 
+@pytest.mark.parametrize(("launched", "below"), [("9", 0.5556), ("10", None), ("0", None)])
+def test_a_rate_below_the_minimum_is_published_apart(launched, below):
+    _, monthly, _ = tables(row(launched=launched, destroyed=str(min(5, int(launched)))))
+    assert pick(monthly, "shahed_drone")["intercept_rate_below_minimum"] == below
+
+
 def test_rate_adds_counts_before_dividing():
     _, monthly, _ = tables(row(launched="10", destroyed="10"), row(launched="30", destroyed="0"))
     assert pick(monthly, "shahed_drone")["intercept_rate"] == 0.25

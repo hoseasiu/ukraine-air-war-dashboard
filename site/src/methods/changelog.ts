@@ -13,6 +13,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-13",
+    changes: [
+      "Attacks tab: added a scatter of days since the previous massive night against night size, by year.",
+      "Attacks and defense tabs: sliders let you try another massive-night percentile and another minimum number of launches for an intercept rate. The published definitions, the built figures already on the site and the guided tour are unchanged.",
+      "The monthly table has a new column with the rate of each month below the 10-launch minimum, used only by the minimum slider. The intercept_rate column is unchanged.",
+      "Data & Methods: added tables of whether some readings of the charts hold at other definition values.",
+    ],
+  },
+  {
     date: "2026-11-30",
     changes: [
       "Added the launch-areas page and its table: straight-line distances and nominal published estimates of time, as ranges, from each launch area the strike reports name for a weapon class to each oblast. The speeds are the range and speed page’s. Russian region and Belarus outlines come from Natural Earth. No count or rate changed.",

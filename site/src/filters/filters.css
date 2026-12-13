@@ -294,3 +294,38 @@ html:has(.filters) {
 .filter-notes {
   margin-bottom: 1rem;
 }
+
+/* A definition setting's slider (settingControl.ts). */
+.definition-setting {
+  margin-block: var(--space-3);
+}
+
+.definition-setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.definition-setting label {
+  font-weight: var(--weight-bold);
+}
+
+.definition-setting input[type="range"] {
+  width: min(20rem, 100%);
+  min-height: 2rem;
+}
+
+.definition-setting output {
+  min-width: 14rem;
+}
+
+.definition-setting button[aria-disabled="true"] {
+  color: var(--ink-secondary);
+  cursor: default;
+}
+
+.definition-setting p {
+  margin-block: var(--space-1) 0;
+  max-width: var(--measure);
+}

@@ -449,6 +449,21 @@ export function massiveGaps(table: NightTable, range: Pick<Selection, "from" | "
     .filter((row) => inMonths(row.date.slice(0, 7), range));
 }
 
+export interface GapSizeRow extends GapRow {
+  year: string;
+  previous: string;
+  gap_days: number;
+}
+
+/** The massive nights in the months shown that have one before them, to set each gap against the night's size. */
+export function gapSizeRows(table: NightTable, range: Pick<Selection, "from" | "to">): GapSizeRow[] {
+  return massiveGaps(table, range).flatMap((row) =>
+    row.previous === null || row.gap_days === null
+      ? []
+      : [{ ...row, previous: row.previous, gap_days: row.gap_days, year: row.date.slice(0, 4) }],
+  );
+}
+
 export interface BreakdownRow extends NightRow {
   places: string;
   night_total: number | null;

@@ -97,6 +97,7 @@ One object per month and class in `rows`, by the month each report ends in, **da
 | `month` | `YYYY-MM`. |
 | `intercept_rate` | `destroyed ÷ launched_with_outcome`, a fraction to four decimals. `null` is a gap, never 0. **Use this column; don't divide the counts yourself**, or the suppressed months come back. Show both counts with it, and the EW caveat. |
 | `intercept_rate_gap` | `null` when there's a rate. Otherwise, the first that applies: `no_class_rate` (mixed), `missile_reporting_restricted` (missile classes from August 2026) or `below_minimum` (under 10 launches with an outcome). |
+| `intercept_rate_below_minimum` | The rate of a `below_minimum` month that has launches with an outcome, otherwise `null`. It isn't a published rate: only the site's minimum-launches slider reads it. Don't use it to fill gaps. |
 
 The header's `intercept_rate` gives the minimum, the missile classes and the first month they have no rate.
 

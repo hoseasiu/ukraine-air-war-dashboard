@@ -27,7 +27,7 @@ import { CLASS_IDS, CLASS_STYLES, type ClassId } from "../theme/classStyles.ts";
 import { classSymbolPath, svgElement } from "../theme/marks.ts";
 import { classColorScale, classSymbolScale, plotDefaults } from "../theme/plot.ts";
 import { interceptHeadline } from "../summary/headlineText.ts";
-import { RATE_SHOWN, rateRows, tooFewStatus, type RateChartRow } from "./defenseData.ts";
+import { minimumNote, RATE_SHOWN, rateRows, tooFewStatus, type RateChartRow, type RateTable } from "./defenseData.ts";
 import { equalRateLayout, hasTwoSizes, rateLayout, withHeadroom } from "./ratePanels.ts";
 
 /** Rates the eye can measure against, besides 0% and 100%. */
@@ -108,6 +108,8 @@ export interface InterceptChartOptions {
   events?: boolean;
   /** Offers a checkbox that turns the markers on and off, and is told each change. */
   onEventsChange?: (events: boolean) => void;
+  /** The rates, with the reader's minimum launches. Left out, the published ones. */
+  table?: RateTable;
   /** Draws every panel the same size. */
   sameScale?: boolean;
   /** Offers a checkbox for that, where the panels shown differ in size, and is told each change. */
@@ -120,11 +122,12 @@ export function interceptRateChart(
   fixed?: FixedView,
   options: InterceptChartOptions = {},
 ): HTMLElement {
-  const rows = rateRows(rateTable, selection);
-  const months = monthsShown(rateTable, selection.from, selection.to);
+  const table = options.table ?? rateTable;
+  const rows = rateRows(table, selection);
+  const months = monthsShown(table, selection.from, selection.to);
   const classes = CLASS_IDS.filter((id) => rows.some((row) => row.class === id));
-  const end = formatMonth(rateTable.missileRatesEndBefore);
-  const tooFew = tooFewStatus(rateTable.minLaunched);
+  const end = formatMonth(table.missileRatesEndBefore);
+  const tooFew = tooFewStatus(table.minLaunched);
   const fewClasses = classes.filter((id) => rows.some((row) => row.class === id && row.status === tooFew));
   const lane = fewClasses.length ? LANE : 0;
   const placed = rows.length ? placeMarkers(annotations, months) : [];
@@ -136,7 +139,8 @@ export function interceptRateChart(
   const spec = (): ChartSpec<RateChartRow> => ({
     title: "Reported intercept rate over time, by weapon class",
     headline: fixed ? undefined : interceptHeadline(rows, classLabels),
-    subtitle: "Share of each month’s launches reported destroyed. A missing point or a break in a line is a gap, not 0%.",
+    subtitle: "Share of each month’s launches reported destroyed. A missing point or a break in a line is a gap, not 0%." +
+      minimumNote(table, rateTable.minLaunched),
     howToRead:
       "One panel for each weapon class, all from 0% to 100%: the share of each month’s launches reported destroyed, " +
       "daytime reports included. " +
@@ -145,15 +149,15 @@ export function interceptRateChart(
           "with a line; those for rarer classes show each month as a dot. "
         : "Large panels join the months with a line; the smaller ones, for rarer classes, show each month as a dot. ") +
       "Thin gray lines mark 50%, 75% and 90%. A missing point or a break in a line is a " +
-      `gap, not 0%: fewer than ${rateTable.minLaunched} launches with an outcome, no report, or, for missiles from ` +
+      `gap, not 0%: fewer than ${table.minLaunched} launches with an outcome, no report, or, for missiles from ` +
       `${end}, restricted reporting. ` +
       (lane ? "Months with too few launches are marked by hollow symbols under the panel. " : "") +
       (events && placed.length
         ? "Each numbered marker sits over the month of an event listed under the chart; panels below the top row " +
           "show its line alone. "
         : "") +
-      `A rate on few launches is coarse: on ${rateTable.minLaunched}, one weapon moves it ` +
-      `${Math.round(100 / rateTable.minLaunched)} points. Tooltips and the table give both counts.`,
+      `A rate on few launches is coarse: on ${table.minLaunched}, one weapon moves it ` +
+      `${Math.round(100 / table.minLaunched)} points. Tooltips and the table give both counts.`,
     description: classes.length
       ? `Charts of the monthly reported intercept rate, one for each weapon class, ` +
         `${formatMonth(months[0]!)} to ${formatMonth(months[months.length - 1]!)}, with gaps where there is no rate. ` +
@@ -183,7 +187,7 @@ export function interceptRateChart(
     rows,
     coverage: (row) => monthPeriod(row.month),
     pointer: "xy",
-    scaleKey: lane ? tooFewKey(fewClasses, rateTable.minLaunched) : undefined,
+    scaleKey: lane ? tooFewKey(fewClasses, table.minLaunched) : undefined,
     sources: [strikeSource()],
     footnote: footnote(
       "Rate = reported destroyed ÷ launches in the same reports. Reports that are unpublished, blank or give more " +
@@ -265,7 +269,7 @@ export function interceptRateChart(
         // The lane's markers are placed by month alone: they have no rate to give them a height.
         const laneY = plotHeight - LANE / 2;
         if (few.length) {
-          const label = svgText(MARGIN_LEFT - 9, laneY + 4, `<${rateTable.minLaunched}`, {
+          const label = svgText(MARGIN_LEFT - 9, laneY + 4, `<${table.minLaunched}`, {
             "text-anchor": "end",
             "font-size": 13,
           });
