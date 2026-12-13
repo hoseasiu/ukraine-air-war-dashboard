@@ -103,6 +103,41 @@ def _strikes(nights, monthly):
     return lines
 
 
+def _daytime(monthly, alerts):
+    by_month = {}
+    for row in monthly["rows"]:
+        by_month.setdefault(row["month"], []).append(row)
+    hours = {}
+    for row in alerts["rows"]:
+        hours.setdefault(row["month"], []).append(row["daytime_hours"])
+    window = alerts["daytime_window"]
+    lines = [
+        f"Daytime reports, {monthly['first_day']} to {monthly['last_day']}",
+        "  A daytime report starts 05:00 to 12:59 and ends from 15:00 the same day. A report",
+        "  with no time of day can't be classed, so early years are likely undercounted.",
+        f"  Includes the missile-reporting restriction from {monthly['restriction_from']}.",
+    ]
+    for year in sorted({month[:4] for month in by_month}):
+        rows = [r for month, found in by_month.items() if month[:4] == year for r in found]
+        lines.append(
+            f"  {year}: {_sum(rows, 'daytime_launched'):,} launched, "
+            f"{_sum(rows, 'n_daytime_reports'):,} daytime report entries; "
+            f"{_sum(rows, 'n_untimed_reports'):,} of {_sum(rows, 'n_reports'):,} "
+            "entries have no time of day"
+        )
+    lines.append(
+        f"  By month with a daytime report: launched, and alert hours {window['from']} to "
+        f"{window['to']} (mean per area)"
+    )
+    for month, rows in sorted(by_month.items()):
+        if not _sum(rows, "n_daytime_reports"):
+            continue
+        found = hours.get(month)
+        alert = f"{sum(found) / len(found):,.1f} h" if found else "no alert figures"
+        lines.append(f"    {month}  {_sum(rows, 'daytime_launched'):>7,}  {alert:>16}")
+    return lines
+
+
 def _checks(reconciliation, sizes, budget):
     raw = reconciliation["raw_daily_file"]
     lines = [
@@ -127,6 +162,7 @@ def summary_report(nights, monthly, alerts, reconciliation, sizes, budget):
         [f"Summary report (strike snapshot {monthly['last_day']})"],
         _stop_1(monthly, alerts),
         _strikes(nights, monthly),
+        _daytime(monthly, alerts),
         _checks(reconciliation, sizes, budget),
     )
     return "\n\n".join("\n".join(lines) for lines in sections)

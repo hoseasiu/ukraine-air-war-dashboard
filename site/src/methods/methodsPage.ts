@@ -476,6 +476,11 @@ function definitionsSection(): Content[] {
         "15:00 the same day. Daytime reports count in monthly figures, so nights don’t add up to months. A night’s " +
         "size is the sum of its published launch counts.",
     ),
+    paragraph(
+      seen,
+      "A report with only a date for its start or end can’t be classed as daytime, so it is treated as any other " +
+        "report. Such reports are common before 2025, and the daytime figures for those months are likely too low.",
+    ),
 
     subheading("Massive night"),
     paragraph(
@@ -535,6 +540,12 @@ function definitionsSection(): Content[] {
       seen,
       "An alert count is the number of alert periods that started in a month, also averaged over raions, with " +
         "overlapping or touching alerts merged. It can be a fraction.",
+    ),
+    paragraph(
+      seen,
+      `Daytime alert hours are the part of those hours from ${alertMonthly.daytimeWindow.from} to ` +
+        `${alertMonthly.daytimeWindow.to} Kyiv time, on every day of the week, for alerts of any cause. The window ` +
+        "stands roughly for working and school hours. It isn’t the rule for a daytime report.",
     ),
   ];
 }

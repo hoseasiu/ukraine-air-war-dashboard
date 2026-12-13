@@ -5,7 +5,9 @@ The rules are the Phase 0 definitions (docs/data-audit.md#definitions):
 - Only classes with `counts_in_totals = yes`, and only national military reports.
 - **A night is keyed by the Kyiv date its reports end on.** An overnight report
   that starts on March 4 and ends on March 5 belongs to the night of March 5.
-  Daytime reports aren't part of a night. Monthly figures include them.
+  Daytime reports aren't part of a night. Monthly figures include them, and
+  also count them apart. A report with no time of day can't be told apart as
+  daytime, so the monthly table counts those too.
 - A `hidden` row's counts are unknown, and so is a blank count. Unknown is never zero.
 - "Destroyed" and intercept rates use only rows where both counts are usable.
 - A massive night had more weapons launched than 95% of the nights in its calendar year.
@@ -123,6 +125,7 @@ def prepare(daily, weapons):
         "hidden": daily["status_data"] == "hidden",
         "launch_place": daily["launch_place"].str.strip().str.translate(LOOKALIKES),
         "account": daily["source"].map(account_of),
+        "timed": timed,
     })
     frame["counted"] = frame["class"].map(
         {c: info.counts_in_totals for c, info in weapons.classes.items()}
@@ -265,6 +268,18 @@ def build_nights(rows, order):
     return table, years
 
 
+def _daytime(rows):
+    """The month's daytime reports, and how many reports can't be classed either way."""
+    daytime = rows[rows["daytime"]]
+    return {
+        "n_daytime_reports": len(daytime),
+        "daytime_launched": _total(daytime["known_launched"]),
+        "n_daytime_unknown_launched": int(daytime["known_launched"].isna().sum()),
+        "n_reports": len(rows),
+        "n_untimed_reports": int((~rows["timed"]).sum()),
+    }
+
+
 def rate_for(cell, info, month):
     """(intercept rate, None) or (None, why there's no rate)."""
     if not info.own_intercept_rate:
@@ -292,6 +307,7 @@ def build_monthly(rows, weapons, order):
             **cell,
             "intercept_rate": rate,
             "intercept_rate_gap": gap,
+            **_daytime(group),
             **_flags(cell, month_end(month)),
         })
     return table
@@ -338,6 +354,8 @@ def reconcile(frame, nights, monthly):
         ("monthly launched", monthly, "launched", used["launched"]),
         ("monthly destroyed", monthly, "destroyed", outcome["destroyed"]),
         ("monthly launched_with_outcome", monthly, "launched_with_outcome", outcome["launched"]),
+        ("monthly daytime_launched", monthly, "daytime_launched",
+         used[used["daytime"]]["launched"]),
         ("nights launched", nights, "launched", night_rows["launched"]),
         ("nights destroyed", nights, "destroyed", night_outcome["destroyed"]),
         ("nights launched_with_outcome", nights, "launched_with_outcome",
