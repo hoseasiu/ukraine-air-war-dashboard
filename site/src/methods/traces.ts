@@ -51,6 +51,14 @@ export const TRACES: readonly Trace[] = [
     code: ["site/src/strikes/strikeData.ts", "pipeline/strikes.py"],
   },
   {
+    figure: "Daytime reports and daytime alert hours by month",
+    shownOn: "Tab A",
+    method:
+      "Published launches, and report entries, in daytime reports of the classes shown, with the entries that give no time of day. Below them, each month’s alert hours inside the daytime window, as a mean over areas.",
+    tables: ["monthly_by_class.json", "alert_hours_monthly.json"],
+    code: ["pipeline/strikes.py", "pipeline/alerts.py", "site/src/strikes/daytimeData.ts"],
+  },
+  {
     figure: "Salvo sizes by year, with each year’s median, largest night and massive bar",
     shownOn: "Tab A; stop 4",
     method: "A night’s size is its published launches in the classes shown. Nights are counted in bins of sizes.",

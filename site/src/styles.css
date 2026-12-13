@@ -243,6 +243,7 @@ body:not(:has(.guided))
     .filter-notes p,
     .data-notes dd,
     .night-places-block p,
+    .tab-note,
     .event-details :is(p, li),
     .methods p,
     .methods > section > ul,

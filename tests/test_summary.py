@@ -25,6 +25,7 @@ def month_row(month, class_id, launched, destroyed, outcome, unknown=0):
     return {
         "month": month, "class": class_id, "launched": launched, "destroyed": destroyed,
         "launched_with_outcome": outcome, "n_unknown_launched": unknown,
+        "n_reports": 4, "n_untimed_reports": 0, "n_daytime_reports": 0, "daytime_launched": None,
     }
 
 
@@ -53,11 +54,12 @@ ALERTS = {
     "first_day": "2026-06-01",
     "last_day": "2026-07-31",
     "excluded_areas": [{"name": "Excluded oblast"}],
+    "daytime_window": {"from": "08:00", "to": "18:00"},
     "rows": [
-        {"oblast": "A", "month": "2026-06", "hours": 10.0},
-        {"oblast": "A", "month": "2026-07", "hours": 30.0},
-        {"oblast": "B", "month": "2026-06", "hours": 0.0},
-        {"oblast": "B", "month": "2026-07", "hours": 20.0},
+        {"oblast": "A", "month": "2026-06", "hours": 10.0, "daytime_hours": 4.0},
+        {"oblast": "A", "month": "2026-07", "hours": 30.0, "daytime_hours": 9.0},
+        {"oblast": "B", "month": "2026-06", "hours": 0.0, "daytime_hours": 0.0},
+        {"oblast": "B", "month": "2026-07", "hours": 20.0, "daytime_hours": 6.0},
     ],
 }
 RECONCILIATION = {
@@ -91,6 +93,16 @@ def test_report_gives_the_stop_1_figures_with_their_dates():
     assert "2026-06-01 to 2026-07-31:\n    15.0 hours in an average month. Areas: 2." in text
     assert "Excluded, not zero: Excluded oblast." in text
     assert "Site data and font: 3 of 100 bytes" in text
+
+
+def test_report_gives_daytime_figures_by_month_beside_daytime_alert_hours():
+    day = {"n_daytime_reports": 2, "daytime_launched": 70, "n_untimed_reports": 1}
+    monthly = {**MONTHLY, "rows": [{**MONTHLY["rows"][0], **day}, *MONTHLY["rows"][1:]]}
+    text = summary_report(NIGHTS, monthly, ALERTS, RECONCILIATION, {"a": 1}, 100)
+    assert "2026: 70 launched, 2 daytime report entries; 1 of 16 entries have no time" in text
+    (line,) = [x for x in text.splitlines() if x.startswith("    2026-07 ")]
+    assert line.split() == ["2026-07", "70", "7.5", "h"]
+    assert not any(x.startswith("    2026-09 ") for x in text.splitlines())
 
 
 def test_report_keeps_the_caveats():
