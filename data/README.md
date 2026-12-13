@@ -13,13 +13,13 @@ With the two Kaggle files in `raw/` (below), run this from the repo root. It wor
 uv run python -m pipeline
 ```
 
-It downloads the alert files if they're missing, checks the inputs and writes `processed/manifest.json` (snapshot date, plus each raw file's row count, size and SHA-256), `processed/build_info.json`, the two [alert tables](#alert-tables) and the [strike tables](#strike-tables). The same inputs give the same bytes, so after a rebuild `git diff data/processed` shows what changed.
+It downloads the alert and [weather](#weather-era5-through-open-meteo) files if they're missing, checks the inputs and writes `processed/manifest.json` (snapshot date, plus each raw file's row count, size and SHA-256), `processed/build_info.json`, the two [alert tables](#alert-tables), the [strike tables](#strike-tables) and the [night conditions](#night-conditions). The same inputs give the same bytes, so after a rebuild `git diff data/processed` shows what changed.
 
 The build ends by printing a **summary report**: the headline numbers (with those for guided stop 1), launches by class, each year's massive-night bar, how the raw rows were used and the size of the site's data. It's for checking. Nothing reads it, so don't type its numbers into the site. Its all-class share reported destroyed stops at July 31, 2026 ([owner's decision](../docs/plan.md#11-decisions)).
 
 **Size budget:** the build fails, writing nothing, if the processed JSON plus the reference files the site uses pass 2,000,000 bytes, counted before minifying or compression ([budget.py](../pipeline/budget.py)). The tables are JSON, not Parquet.
 
-**Tests:** `uv run pytest -rs`. With all four CSVs in `raw/`, [test_real_data.py](../tests/test_real_data.py) also rebuilds from them, compares the result with `processed/` byte for byte, and checks model strings, monthly launch totals and alert durations against the raw rows. Otherwise it's skipped, as in CI.
+**Tests:** `uv run pytest -rs`. With all four CSVs and the three weather files in `raw/`, [test_real_data.py](../tests/test_real_data.py) also rebuilds from them, compares the result with `processed/` byte for byte, and checks model strings, monthly launch totals and alert durations against the raw rows. Otherwise it's skipped, as in CI.
 
 See [processed/LICENSE.md](processed/LICENSE.md) for the license of those files.
 
@@ -109,6 +109,21 @@ Accounts for every raw row. `buckets` don't overlap and add up to `raw_daily_fil
 
 The build also stops on a model string with no class, a source account not listed in `pipeline/strikes.py`, a `hidden` row before Aug 11, 2026, an unknown `status_data` value, an unreadable time or count, or a new non-English `launch_place`.
 
+## Night conditions
+
+Built by [pipeline/conditions.py](../pipeline/conditions.py) (#131). `night_conditions.json` (CC BY 4.0, [notice](processed/LICENSE.md)) has **one value for every date** from `first_day` to `last_day`, the strike data's range, whether or not that date has a night. A date is keyed like a night in `nights.json`, by the day it ends.
+
+`points` lists the weather points ([weather_points.csv](reference/weather_points.csv)). `series` holds arrays in date order: `moon_illuminated` for all places, and the others once for each point id.
+
+| Series | Meaning |
+|---|---|
+| `moon_illuminated` | Fraction of the Moon's disk lit at 00:00 Kyiv time, 0 to 1. Computed. It says nothing about whether the Moon was up or hidden. |
+| `wind_100m_ms` | Mean wind speed at 100 m, m/s, over the window. |
+| `cloud_cover_pct` | Mean total cloud cover, %, over the window. |
+| `icing_hours` | Hours in the window with 2 m temperature from −10 to 0 °C and relative humidity of 90% or more. A rough stand-in, not an icing measurement. |
+
+The **window** is 18:00 the evening before to 09:00, Kyiv time: 15 hourly values, one fewer or more on the night the clocks change. A missing hour stops the build. The limits are in the [data audit](../docs/data-audit.md#weather-and-moonlight-131). Join to `nights.json` on `date`, and compare within a year: night sizes changed a great deal between years.
+
 ## Current raw files
 
 ### Kaggle: Massive Missile Attacks on Ukraine
@@ -129,6 +144,10 @@ Received Nov 25, 2026 as `archive.zip`. The files inside are dated Nov 21, 2026.
 ```powershell
 Expand-Archive -Path archive.zip -DestinationPath data/raw
 ```
+
+### Weather: ERA5 through Open-Meteo
+
+Source: <https://open-meteo.com/> (CC BY 4.0), no login or key. The build downloads one file per point, `weather_era5_<point>_<first day>_<last day>.json`, if it's missing; the dates follow the strike data, so a newer snapshot gets new files. The one change to a response before it's saved is to drop `generationtime_ms`, which differs on every request. The files aren't pinned: `manifest.json` records their checksums, so a rebuild shows it if the source revised the values. The free API is for noncommercial use.
 
 ### Air raid sirens
 

@@ -3,6 +3,7 @@ import { monthlyTable, nightTable } from "../data.ts";
 import type { Filters } from "../filters/state.ts";
 import type { SetFilters } from "../pages.ts";
 import { withTerms } from "../glossary/popover.ts";
+import { conditionsChart } from "./conditionsChart.ts";
 import { daytimeChart, daytimeWindowText } from "./daytimeChart.ts";
 import { classMixChart, monthlyLaunchChart } from "./monthlyCharts.ts";
 import { nightBreakdown } from "./nightBreakdown.ts";
@@ -91,6 +92,7 @@ export function attacksTab(filters: Filters, setFilters: SetFilters): HTMLElemen
     nightCalendar(filters),
     weekdayChart(filters),
     massiveGapChart(filters),
+    conditionsChart(filters),
   );
   return section;
 }

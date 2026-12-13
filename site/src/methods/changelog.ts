@@ -15,6 +15,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-13",
     changes: [
+      "Attacks tab: added a chart of night sizes grouped by moonlight, wind, cloud cover and near-freezing humid hours, year by year. A new table holds these for every date: moonlight we calculate, and ERA5 reanalysis weather from Open-Meteo at Kyiv, Kursk and Primorsko-Akhtarsk. No earlier figure changed.",
       "Attacks tab: added a chart of launches in daytime reports by month, above alert hours from 08:00 to 18:00. The monthly strike table gained daytime counts and a count of reports with no time of day, and the monthly alert table gained the daytime hours. No earlier figure changed.",
     ],
   },

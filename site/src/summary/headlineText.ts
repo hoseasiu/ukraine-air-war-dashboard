@@ -18,6 +18,7 @@
 import type { MapRow } from "../alerts/alertData.ts";
 import type { AlertLaunchRow } from "../alerts/alertLaunchData.ts";
 import type { ComparisonRow } from "../alerts/comparisonData.ts";
+import { FEW_NIGHTS, type ConditionRow } from "../strikes/conditionsData.ts";
 import type { DaytimeRow } from "../strikes/daytimeData.ts";
 import { RATE_SHOWN, type RateChartRow, type SaturationRow, type SizeBinRow } from "../defense/defenseData.ts";
 import {
@@ -277,4 +278,19 @@ export function daytimeHeadline(rows: readonly DaytimeRow[]): string | undefined
   return peak
     ? `Most launches in daytime reports in one month: ${whole.format(peak.launched!)}, in ${month(peak.month)}`
     : "No launches counted in daytime reports in the months shown";
+}
+
+/** The latest year with two groups large enough to quote. It gives their spread and no direction. */
+export function conditionsHeadline(rows: readonly ConditionRow[], condition: string): string | undefined {
+  for (const year of [...new Set(rows.map((row) => row.year))].reverse()) {
+    const medians = rows
+      .filter((row) => row.year === year && row.nights >= FEW_NIGHTS)
+      .map((row) => Math.round(row.median!));
+    if (medians.length < 2) continue;
+    return (
+      `${year}: median night of ${whole.format(Math.min(...medians))} to ${whole.format(Math.max(...medians))} ` +
+      `weapons across groups of ${condition}${subsetNote(rows)}`
+    );
+  }
+  return undefined;
 }
