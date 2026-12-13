@@ -212,11 +212,13 @@ Rules split approval (owner, Nov 30, 2026, #105): the owner approved moving the 
 
 Wording approval (owner, Nov 30, 2026, #102): the owner approved the Data & Methods paragraph saying what the tool isn't for, quoted to them in full, as the second paragraph of Snapshot, replacing that section's sentence "This is a retrospective tool, not for live warning or targeting." They chose it over the issue's draft, which ruled out "warning" without "live" and said all the data ends at the snapshot date. It has no changelog entry, since no data, definition or figure changed. The approval doesn't record an accessibility or projector check.
 
-Definition sliders and gap scatter (#134, #135; built by the coding agent, not yet reviewed by the owner, wording included):
+Definition sliders and gap scatter approval (owner, Dec 13, 2026, #134, #135): the owner answered "Yes, approve all" to the coding agent's question about the new wording and choices in PR 148: the sliders and their notes, the scatter's title, subtitle and notes, its discussion prompt, the Data & Methods section with its traces and changelog entry, the readings tested and the values tried, the year colors, the slider ranges, and publishing below-minimum rates in their own column. The agent listed these and didn't quote the text in full. The approval doesn't record an accessibility or projector check.
+
+Definition sliders and gap scatter (#134, #135; built by the coding agent; the owner's approval is above):
 - **Sliders:** the massive-night percentile (80 to 99, on the attacks tab) and the minimum launches for a rate (2 to 30, on the defense tab). The URL keeps them as `massive` and `minimum`, only when they differ from the published 95 and 10. Reset filters leaves them, guided mode never reads them, and no built figure changes apart from the new column. At another value each affected chart says so in its subtitle. The defense tiles and before/after panels follow the minimum too.
 - **Rates below the minimum:** the pipeline publishes them in `intercept_rate_below_minimum`, leaving `intercept_rate` and its gaps as they were. Missile months under the reporting restriction and mixed rows have neither.
-- **Gap scatter:** all years on one chart, each with its symbol, color and bar ([yearStyles.ts](../site/src/theme/yearStyles.ts)), a square-root days axis and no fitted line. It has no headline, so its heading is its name. Its discussion prompt is a draft.
-- **Robustness section:** Data & Methods tries percentiles 90, 95, 97 and 99 and minimums 5, 10, 20 and 30 on seven readings of the charts ([robustness.ts](../site/src/methods/robustness.ts)). Which readings and which values count as reasonable were the agent's picks.
+- **Gap scatter:** all years on one chart, each with its symbol, color and bar ([yearStyles.ts](../site/src/theme/yearStyles.ts)), a square-root days axis and no fitted line. It has no headline, so its heading is its name. The owner approved its discussion prompt.
+- **Robustness section:** Data & Methods tries percentiles 90, 95, 97 and 99 and minimums 5, 10, 20 and 30 on seven readings of the charts ([robustness.ts](../site/src/methods/robustness.ts)). Which readings and which values count as reasonable were the agent's picks, which the owner approved.
 
 **Settled (Nov 25, 2026)**
 - Purpose: teaching material for Build for Ukraine 3.0.

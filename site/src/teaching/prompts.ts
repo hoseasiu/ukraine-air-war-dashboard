@@ -43,7 +43,10 @@ export const STOP_PROMPTS = {
   closing: [WARNING_SYSTEM, HIDDEN_DATA, MISLEADING_RATE],
 } satisfies Record<string, string[]>;
 
-/** Under the scatter of gaps before massive nights (#134). A draft: the owner hasn't approved it. */
+/**
+ * Under the scatter of gaps before massive nights (#134). The owner approved it
+ * on Dec 13, 2026; a change needs their review again.
+ */
 export const GAP_SIZE_PROMPTS = [
   "If larger massive nights seemed to follow longer gaps, one reading would be that weapons were being saved up. " +
     "What other explanations could produce the same pattern, and what would you need to tell them apart?",
