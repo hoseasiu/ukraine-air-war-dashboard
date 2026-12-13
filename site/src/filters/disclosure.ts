@@ -10,6 +10,8 @@ export function disclosure(
   onChange: (open: boolean) => void,
 ): void {
   function outside(event: Event): void {
+    // Focus in a modal dialog, such as the shortcut sheet, returns here when it closes.
+    if ((event.target as Element).closest?.("dialog")) return;
     // A tab change can remove the whole section while the panel is open.
     if (!section.isConnected || !section.contains(event.target as Node)) set(false);
   }

@@ -11,6 +11,7 @@ import {
 } from "./filters/state.ts";
 import { createGuidedMode, FIRST_STOP_HASH, parseStopHash } from "./guided/engine.ts";
 import { PAGES, type Page } from "./pages.ts";
+import { installShortcutSheet } from "./shortcuts/shortcutSheet.ts";
 import { installPatterns } from "./theme/marks.ts";
 import { primerCard, primerHash } from "./weapons/weaponData.ts";
 import { SITE_CONFIG } from "./siteConfig.ts";
@@ -176,6 +177,9 @@ element("skip-link").addEventListener("click", (event) => {
   event.preventDefault();
   main.focus();
 });
+
+// Before the router's listener, so the sheet has closed when the new page takes focus.
+installShortcutSheet(document.querySelector("footer")!);
 
 window.addEventListener("hashchange", () => {
   const wasGuided = main.querySelector(".guided") !== null;

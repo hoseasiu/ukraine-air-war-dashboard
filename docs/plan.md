@@ -195,6 +195,8 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 
 ## 11. Decisions
 
+**Keyboard shortcut sheet (owner, Dec 13, 2026, #100).** The owner asked the coding agent to claim and resolve the issue. The agent wrote the sheet's wording and added a footer button that opens it and a checkbox that turns `?` off, for WCAG 2.1.4. After the agent showed them the wording, the button and the checkbox label, the owner approved them. The approval doesn't record a look at the sheet's layout.
+
 **Weather and moonlight (owner, Dec 13, 2026, #131).** The owner asked the coding agent to claim and resolve the issue, which adds a table no project has asked for (§1), and approved, from options the agent put to them, downloading ERA5 weather from Open-Meteo for Kyiv, Kursk and Primorsko-Akhtarsk. The agent chose the rest: the variables, the 18:00 to 09:00 window, the near-freezing rule, the chart on the Attacks tab, its groups and wording, and the Data & Methods text and changelog entry. On Dec 13, 2026 the owner approved the chart, its wording and the choices listed in PR 150, which the agent had summarized to them. The approval doesn't record an accessibility or projector check.
 
 **Visual-analytics changes (owner, Nov 30, 2026, #120).** The owner asked for a same-scale toggle wherever neighboring charts have different scales, and, from options the coding agent put to them, chose year-earlier figures on the summary tiles over sparklines. They haven’t reviewed any of the new wording, including what the range and speed page (#88) shows with the toggle on.
