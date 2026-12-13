@@ -10,7 +10,7 @@
  *
  * No DOM or Vite imports here, so Node can test this file directly.
  */
-import { monthsInRange, type AlertTable } from "../alerts/alertData.ts";
+import { wholeMonthsInRange, type AlertTable } from "../alerts/alertData.ts";
 import { chartFlags, combinedFlags, monthPeriod, type ColumnSpec, type FlagId, type Period } from "../chart/flags.ts";
 import type { RateTable } from "../defense/defenseData.ts";
 import { monthFromNumber, monthNumber } from "../filters/state.ts";
@@ -95,15 +95,15 @@ export function comparisonNote(table: { firstDay: string; lastDay: string }, mon
     : "No year-earlier figures: the data doesn’t cover the whole of these months a year earlier.";
 }
 
-/** An alert table holds whole months only, so its months are what it covers. */
+/** The alert averages use whole months only, so those are what they cover. */
 const alertBounds = (alerts: AlertTable) => ({
-  firstDay: monthPeriod(alerts.months[0]!).from,
-  lastDay: monthPeriod(alerts.months.at(-1)!).to,
+  firstDay: monthPeriod(alerts.wholeMonths[0]!).from,
+  lastDay: monthPeriod(alerts.wholeMonths.at(-1)!).to,
 });
 
 /** comparisonNote() for the alerts tab. */
 export const alertComparisonNote = (alerts: AlertTable, range: Pick<Selection, "from" | "to">): string =>
-  comparisonNote(alertBounds(alerts), monthsInRange(alerts, range.from, range.to));
+  comparisonNote(alertBounds(alerts), wholeMonthsInRange(alerts, range.from, range.to));
 
 /** Tab A: how much was launched, an ordinary night and the largest one. */
 export function attackTiles(monthly: MonthTable, nights: NightTable, selection: Selection): Tile[] {
@@ -301,7 +301,7 @@ export function alertTiles(
   excluded: readonly string[],
   range: Pick<Selection, "from" | "to">,
 ): Tile[] {
-  const months = monthsInRange(alerts, range.from, range.to);
+  const months = wholeMonthsInRange(alerts, range.from, range.to);
   if (!months.length) return [];
   const period = { from: monthPeriod(months[0]!).from, to: monthPeriod(months.at(-1)!).to };
   const rows = alerts.rows.filter((row) => months.includes(row.month));

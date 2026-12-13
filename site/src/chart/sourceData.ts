@@ -13,6 +13,7 @@ import { MEASURES, type ColumnSpec, type Measure } from "./flags.ts";
 export const SOURCE_CHIPS = {
   strikes: { label: "Strike reports", date: "to" },
   official_alerts: { label: "Official alerts", date: "to" },
+  volunteer_alerts: { label: "Volunteer alerts", date: "to" },
   /** The weapon reference tables. Their date is when the pages were checked. */
   weapon_figures: { label: "Published weapon figures", date: "checked" },
   /** For chart-sample.html, which the production build leaves out. It stands in for any source. */
@@ -44,6 +45,7 @@ export function chipText({ kind, asOf }: Pick<ChartSource, "kind" | "asOf">): st
 function neededKind(measure: Measure): SourceKindId | null {
   const { launchBased, alert } = MEASURES[measure];
   if (launchBased) return "strikes";
+  if (measure === "volunteer_alert_hours") return "volunteer_alerts";
   if (alert) return "official_alerts";
   return measure === "nominal_range" || measure === "nominal_time" ? "weapon_figures" : null;
 }

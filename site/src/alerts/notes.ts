@@ -1,8 +1,7 @@
 /** Notes and credit shared by the alert line and panel charts. */
 import { formatMonth } from "../chart/chartFrame.ts";
-import { monthPeriod } from "../chart/flags.ts";
 import type { ChartSource } from "../chart/sourceData.ts";
-import { alertMonthly } from "../data.ts";
+import { alertMonthly, formatDate } from "../data.ts";
 
 export function paragraph(text: string): HTMLParagraphElement {
   const p = document.createElement("p");
@@ -12,7 +11,7 @@ export function paragraph(text: string): HTMLParagraphElement {
 
 export function alertRangeNote(): string {
   return (
-    `Alert figures run from ${formatMonth(alertMonthly.months[0]!)} to ${formatMonth(alertMonthly.months.at(-1)!)}. ` +
+    `Official alert figures run from ${formatMonth(alertMonthly.months[0]!)} to ${formatDate(alertMonthly.lastDay)}. ` +
     "Widen “Months shown” to include some of them."
   );
 }
@@ -21,7 +20,7 @@ export function alertRangeNote(): string {
 export function alertSource(): ChartSource {
   return {
     kind: "official_alerts",
-    asOf: monthPeriod(alertMonthly.months.at(-1)!).to,
+    asOf: alertMonthly.lastDay,
     credit: () => paragraph("Alerts: official file of the Ukrainian air-raid sirens dataset (Vadimkin, MIT license)."),
   };
 }

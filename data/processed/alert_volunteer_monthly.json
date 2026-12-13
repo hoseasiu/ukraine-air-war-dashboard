@@ -1,6 +1,6 @@
 {
   "table": "alert_volunteer_monthly",
-  "source": {"url":"https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset","commit":"b5a9eb9d","license":"MIT","file":"volunteer_data_en.csv"},
+  "source": {"url":"https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset","commit":"b5a9eb9d294c643e7bef2f5198eafbd84f1b33f5","license":"MIT","file":"volunteer_data_en.csv"},
   "time_zone": "Europe/Kyiv",
   "first_day": "2026-09-01",
   "last_day": "2026-11-30",

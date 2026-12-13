@@ -40,7 +40,7 @@
     },
     "alerts_recent": {
       "url": "https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset",
-      "commit": "b5a9eb9d",
+      "commit": "b5a9eb9d294c643e7bef2f5198eafbd84f1b33f5",
       "license": "MIT",
       "files": [
         {

@@ -31,7 +31,7 @@ ALERTS_SHA256 = {
 # A later commit, pinned apart so that the tables and audit built on the one above don't
 # move (#130). Only its volunteer file is used in the build; the audit of the months after
 # July 2026 also reads its official file. Saved under raw/recent/.
-RECENT_ALERTS_COMMIT = "b5a9eb9d"
+RECENT_ALERTS_COMMIT = "b5a9eb9d294c643e7bef2f5198eafbd84f1b33f5"
 RECENT_ALERTS_SHA256 = {
     "official_data_en.csv": "834de6a6721e56d178e7a22c6b0fe752e160b7939694694df666b530646e3922",
     "volunteer_data_en.csv": "0645be63b545e93e9be9308b859b49596c6d02f2432eb988e62719fb3cf528e0",

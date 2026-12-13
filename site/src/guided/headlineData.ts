@@ -42,11 +42,13 @@ export function headlines(strikes: MonthTable, rates: RateTable, alerts: AlertTa
   if (destroyed === null || !withOutcome) throw new Error("Headlines: no reports with both counts");
   const sharePeriod = { from: strikes.firstDay, to: monthPeriod(lastShareMonth).to };
 
-  const areas = new Set(alerts.rows.map((row) => row.oblast)).size;
-  const alertPeriod = { from: monthPeriod(alerts.months[0]!).from, to: monthPeriod(alerts.months.at(-1)!).to };
+  // Whole months only: a part month would pull the average month down.
+  const whole = alerts.rows.filter((row) => !row.alert_month_partial);
+  const areas = new Set(whole.map((row) => row.oblast)).size;
+  const alertPeriod = { from: monthPeriod(alerts.wholeMonths[0]!).from, to: monthPeriod(alerts.wholeMonths.at(-1)!).to };
   // An average month, not a total (the owner's choice on #9). Each area weighs
   // the same, whatever its size.
-  const monthlyHours = alerts.rows.reduce((sum, row) => sum + row.hours, 0) / areas / alerts.months.length;
+  const monthlyHours = whole.reduce((sum, row) => sum + row.hours, 0) / areas / alerts.wholeMonths.length;
 
   return {
     launched: {
@@ -78,7 +80,7 @@ export function headlines(strikes: MonthTable, rates: RateTable, alerts: AlertTa
       period: alertPeriod,
       flags: flagsFor(
         { key: "hours", label: "Alert hours", type: "number", measure: "alert_hours" },
-        alerts.rows.map((row) => ({
+        whole.map((row) => ({
           alert_end_assumed: row.alert_end_assumed,
           alert_regions_excluded: row.alert_regions_excluded,
           alert_granularity_change: row.alert_granularity_change,

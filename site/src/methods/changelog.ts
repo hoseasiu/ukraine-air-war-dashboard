@@ -13,6 +13,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-13",
+    changes: [
+      "Alert figures from the official file now run to Aug 28, 2026. August is a part month: it’s flagged, and averages (the summary figures and the guided tour) still use whole months only, to July 2026. Earlier months are unchanged.",
+      "Alerts tab: added a chart of volunteer (eTryvoga) alert hours by oblast for September to November 2026, from a later version of the same dataset. It counts time with any part of an oblast under alert, so it isn’t joined to the official figures. Donetsk and Dnipropetrovsk oblasts are left out. No strike figure changed.",
+    ],
+  },
+  {
     date: "2026-11-30",
     changes: [
       "Added the launch-areas page and its table: straight-line distances and nominal published estimates of time, as ranges, from each launch area the strike reports name for a weapon class to each oblast. The speeds are the range and speed page’s. Russian region and Belarus outlines come from Natural Earth. No count or rate changed.",

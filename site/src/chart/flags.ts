@@ -17,6 +17,8 @@ export const FLAG_IDS = [
   "alert_end_assumed",
   "alert_regions_excluded",
   "alert_granularity_change",
+  "alert_month_partial",
+  "alert_volunteer_any_part",
 ] as const;
 
 export type FlagId = (typeof FLAG_IDS)[number];
@@ -53,6 +55,14 @@ export const FLAG_TEXT: Record<FlagId, FlagText> = {
     label: "Alert areas changed",
     text: "During 2025, alerting moved from whole oblasts to raions (districts). Months after the switch are only partly comparable with earlier ones.",
   },
+  alert_month_partial: {
+    label: "Aug 2026 alerts: Aug 1–28 only",
+    text: "Official alert figures for August 2026 cover Aug 1 to 28: the file is largely missing from Aug 29. They aren’t comparable with a whole month’s.",
+  },
+  alert_volunteer_any_part: {
+    label: "Volunteer data: any part of oblast",
+    text: "These figures come from volunteers (eTryvoga), not the official file, and count the time when any part of an oblast was under alert, yellow or red. Don’t compare them with the official figures, which average over raions. Donetsk and Dnipropetrovsk oblasts have no usable figures here and are left out. Excluded does not mean zero.",
+  },
 };
 
 /**
@@ -69,6 +79,8 @@ export const MEASURES = {
   intercept_rate: { launchBased: true, ew: true, alert: false },
   alert_hours: { launchBased: false, ew: false, alert: true },
   alert_count: { launchBased: false, ew: false, alert: true },
+  /** Hours from the volunteer file, a different measure from alert_hours (#130). */
+  volunteer_alert_hours: { launchBased: false, ew: false, alert: false },
   /** Published figures about types of weapon, not counts from the data, so no data-quality flag applies. */
   nominal_range: { launchBased: false, ew: false, alert: false },
   /** A distance divided by a published speed (#88). */
@@ -203,6 +215,11 @@ export function chartFlags<Row extends object>({ columns, rows, coverage }: Flag
   if (measures.some((m) => m.alert)) {
     flags.add("alert_regions_excluded");
     if (reaches(ALERT_GRANULARITY_CHANGE_FROM)) flags.add("alert_granularity_change");
+  }
+
+  if (columns.some((column) => column.type === "number" && column.measure === "volunteer_alert_hours")) {
+    flags.add("alert_regions_excluded");
+    flags.add("alert_volunteer_any_part");
   }
 
   return FLAG_IDS.filter((id) => flags.has(id));

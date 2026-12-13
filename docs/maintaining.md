@@ -20,6 +20,7 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 - **Launch-areas page** (#94): the owner approved the page, its wording, its tab name, its Data & Methods text and license notices, and its rules: 10 km outward rounding, “up to” for a zero lower bound, which launch areas each class lists, how out-of-range pairs show, and starting on all launch areas together. Changing any of them needs their review again.
 - **Lead-time budget** (#96): the owner approved its place, wording and 500 km starting distance. Changing any of them needs their review again.
 - **Monthly launch chart in guided mode** (#21): guided stops 2 and 3 use the stacked chart as the owner approved them. Changing that needs their review.
+- **Volunteer alert chart and August flag** (#130): the owner chose the two additions but hasn’t reviewed the chart’s wording, the new badges or the Data & Methods text. They are drafts until then.
 - **Comparison oblasts** (#22): the owner picked the three in `DEFAULT_COMPARISON`. Changing them needs their review.
 - **Data & Methods:** its “don't cite it yet” sentence goes when the preview note does (#27).
 

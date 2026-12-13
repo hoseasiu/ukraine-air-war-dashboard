@@ -20,6 +20,7 @@ import {
 import { classKey } from "../classKey.ts";
 import {
   alertMonthly,
+  alertVolunteer,
   annotations,
   boundaries,
   buildInfo,
@@ -138,7 +139,7 @@ const alertMonths = () => ({ first: formatMonth(alertMonthly.months[0]!), last: 
 
 function snapshotSection(): Content[] {
   const seen = new Set<TermId>();
-  const { first, last } = alertMonths();
+  const { first } = alertMonths();
   return [
     paragraph(
       seen,
@@ -153,7 +154,7 @@ function snapshotSection(): Content[] {
     ),
     bullets([
       [`Strike figures: ${formatDate(nightTable.firstDay)} through ${formatDate(nightTable.lastDay)}. The first and last months can be partial.`],
-      [`Alert figures: ${first} through ${last}, in Kyiv time. They end earlier than the strike figures.`],
+      [`Official alert figures: ${first} through ${formatDate(alertMonthly.lastDay)}, in Kyiv time. They end earlier than the strike figures. Volunteer figures, a different measure, cover ${formatDate(`${alertVolunteer.months[0]!}-01`)} through ${formatDate(alertVolunteer.lastDay)}.`],
     ]),
     paragraph(
       seen,
@@ -218,10 +219,17 @@ function sourcesSection(): Content[] {
     ),
     paragraph(
       seen,
-      "What we changed: only the official English file is used; exact duplicate rows, hromada-level rows and the " +
-        "excluded areas are left out; alerts are averaged over each oblast’s raions and totaled by Kyiv-time day and " +
-        "month. The build also reads and checksums the volunteer file, but no figure uses it. The dataset is " +
-        "collected from Telegram channels, and we haven’t established what terms those channels set.",
+      "What we changed: for the official figures, only the official English file is used; exact duplicate rows, " +
+        "hromada-level rows and the excluded areas are left out; alerts are averaged over each oblast’s raions and " +
+        "totaled by Kyiv-time day and month.",
+    ),
+    paragraph(
+      seen,
+      "The volunteer figures for September to November 2026 are from ",
+      link(`${alerts.url}/tree/${manifest.alerts_recent.commit}`, `commit ${manifest.alerts_recent.commit.slice(0, 7)}`),
+      " of the same dataset, and were collected by eTryvoga volunteers. What we changed: each oblast’s alerts are " +
+        "merged and totaled by Kyiv-time month, and areas without usable rows are left out. The sources of both " +
+        "datasets include Telegram channels and services whose terms we haven’t established.",
     ),
 
     subheading("Map boundaries"),
@@ -427,6 +435,7 @@ function traceSection(): Content[] {
     ),
     filesTable("Strike source files (Kaggle)", manifest.kaggle.files),
     filesTable("Alert source files (sirens dataset)", manifest.alerts.files),
+    filesTable("Volunteer alert source file (later commit)", manifest.alerts_recent.files),
   ];
 }
 
@@ -615,7 +624,7 @@ function gapsSection(): Content[] {
   const seen = new Set<TermId>();
   const { dates, without } = datesWithoutNight(nightTable);
   const { hidden } = reconciliation.buckets;
-  const { first, last } = alertMonths();
+  const { first } = alertMonths();
   return [
     paragraph(seen, "These notes appear on the figures they apply to."),
     writtenOutFlags(),
@@ -636,13 +645,14 @@ function gapsSection(): Content[] {
 
     subheading("Alerts"),
     bullets([
-      [`Alert figures run from ${first} to ${last}. The official file stops in early September 2026, and several days around the start of that month are largely missing, so August 2026 and later have no figure.`],
+      [`Official alert figures run from ${first} to ${formatDate(alertMonthly.lastDay)}. The file is largely missing from Aug 29 to Sept 2, 2026, has nothing from Sept 7 to Nov 1, and has rows from November lasting a week or more that look like missed all-clears. So August is a part month, and later months have no official figure here.`],
+      [`Volunteer figures for ${formatDate(`${alertVolunteer.months[0]!}-01`)} to ${formatDate(alertVolunteer.lastDay)} are a different measure: hours when any part of an oblast was under alert. They matched official figures counted the same way in most areas in November and early December, and couldn’t be checked for October. ${list.format(alertVolunteer.excluded.map((area) => area.name))} are left out.`],
       [`Excluded: ${list.format(excludedAlertAreas())}. The source doesn’t list the permanent alerts for Luhansk and Crimea, and has no rows for Sevastopol. They are shown as excluded, never as zero.`],
       ["Assumed end times: the official file doesn’t mark them. Its parser gives an unfinished alert an end one hour after its start, so we flag periods that include a row lasting exactly one hour. Some of those may be real hour-long alerts. The parser can also replace an unfinished alert’s start with a later one, which can’t be flagged."],
       [`Raion alerting phased in during 2025, with the main step in November 2025. The site flags alert figures from ${formatDate(ALERT_GRANULARITY_CHANGE_FROM)}. Part of any change across 2025 can come from the practice itself, so don’t read it as a change in threat. Alert counts are especially hard to compare.`],
       ["Alerts for single hromadas (communities) are left out, because they cover only part of a raion and the file gives no way to weight them. This understates the burden where they’re common, notably in Dnipropetrovsk oblast."],
       ["Donetsk oblast’s raions include areas under occupation, and we can’t tell how those alerts relate to what residents there hear."],
-      ["The data has no yellow or red alert levels and can’t separate drone alerts from missile alerts."],
+      ["The official figures have no yellow or red alert levels, and neither set can separate drone alerts from missile alerts. Volunteer figures count yellow and red alike."],
       ["Gaps in a single area’s alerts can’t be detected by our checks. A zero means the file lists no alert, not that none was missed."],
     ]),
 
@@ -685,8 +695,9 @@ function citeSection(): Content[] {
     ),
     paragraph(seen, "For alert figures:"),
     citation(
-      `Klymenko, Vadym. Ukrainian air raid sirens dataset, commit ${alerts.commit.slice(0, 7)}. ${alerts.url}. ` +
-        `${alerts.license} license. Adapted by ${SITE_CONFIG.title}.`,
+      `Klymenko, Vadym. Ukrainian air raid sirens dataset, commit ${alerts.commit.slice(0, 7)} (volunteer figures: ` +
+        `commit ${manifest.alerts_recent.commit.slice(0, 7)}). ${alerts.url}. ${alerts.license} license. Adapted by ` +
+        `${SITE_CONFIG.title}.`,
     ),
     paragraph(seen, "With the map, also give its boundary credit:"),
     citation(`${boundaries.attribution} CC BY-IGO.`),

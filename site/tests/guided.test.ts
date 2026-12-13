@@ -5,12 +5,13 @@ import { parseAlertMonthly } from "../src/alerts/alertData.ts";
 import { parseAnnotations } from "../src/annotations/annotationData.ts";
 import { placeMarkers } from "../src/annotations/markerLayout.ts";
 import { parseAreas } from "../src/buildData.ts";
+import { monthPeriod } from "../src/chart/flags.ts";
 import { parseRates } from "../src/defense/defenseData.ts";
 import { headlines } from "../src/guided/headlineData.ts";
 import { stepFrom, type Position } from "../src/guided/steps.ts";
 import { STOPS } from "../src/guided/stops.ts";
 import { parseMonthly } from "../src/strikes/strikeData.ts";
-import { ALERT_LAST_DAY, ALERT_LAST_MONTH, monthSpan } from "./snapshot.ts";
+import { ALERT_LAST_MONTH, monthSpan } from "./snapshot.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -47,10 +48,12 @@ test("the destroyed share ends before missile rates do, and carries the EW badge
 test("the alert headline is an average month, as a mean over areas, with its own dates and badges", () => {
   const { alertHours } = headlines(strikes, rates, alerts);
   assert.equal(alertHours.areas, 24);
-  const months = monthSpan("2022-04", ALERT_LAST_MONTH).length;
-  assert.equal(alerts.months.length, months);
-  assert.ok(Math.abs(alertHours.value - sum(alerts.rows.map((row) => row.hours)) / 24 / months) < 1e-9);
-  assert.deepEqual(alertHours.period, { from: "2022-04-01", to: ALERT_LAST_DAY });
+  assert.equal(alerts.months.length, monthSpan("2022-04", ALERT_LAST_MONTH).length);
+  // Whole months only.
+  const months = alerts.wholeMonths.length;
+  const whole = alerts.rows.filter((row) => !row.alert_month_partial);
+  assert.ok(Math.abs(alertHours.value - sum(whole.map((row) => row.hours)) / 24 / months) < 1e-9);
+  assert.deepEqual(alertHours.period, { from: "2022-04-01", to: monthPeriod(alerts.wholeMonths.at(-1)!).to });
   assert.deepEqual(alertHours.flags, ["alert_end_assumed", "alert_regions_excluded", "alert_granularity_change"]);
 });
 

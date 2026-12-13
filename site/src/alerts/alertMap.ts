@@ -8,7 +8,7 @@ import { geoConicEqualArea, geoPath } from "d3-geo";
 import { formatMonth, liveChartFrame, type ChartSpec, type Drawing } from "../chart/chartFrame.ts";
 import { monthPeriod } from "../chart/flags.ts";
 import { linkedMonths } from "../chart/monthLink.ts";
-import { alertAreas, alertMonthly, boundaries, excludedAlertAreas } from "../data.ts";
+import { alertAreas, alertMonthly, boundaries, excludedAlertAreas, formatDate } from "../data.ts";
 import { mapHeadline } from "../summary/headlineText.ts";
 import { ALERT_BINS, alertBin } from "../theme/alertScale.ts";
 import type { FixedView } from "../strikes/shared.ts";
@@ -44,7 +44,7 @@ export interface AlertMapSettings {
   to: string;
   /** ISO 3166-2 codes to outline. */
   highlight: readonly string[];
-  /** The month to open on. Without one, the latest offered. */
+  /** The month to open on. Without one, the latest whole month offered. */
   month?: string;
   onMonthChange?(month: string): void;
   /** A guided stop's view: a height that fits the screen. */
@@ -368,7 +368,7 @@ export function alertMap(settings: AlertMapSettings): HTMLElement {
     const first = alertMonthly.months[0]!;
     const last = alertMonthly.months[alertMonthly.months.length - 1]!;
     const emptyText =
-      `Alert figures run from ${formatMonth(first)} to ${formatMonth(last)}. Widen “Months shown” to include some of them.`;
+      `Official alert figures run from ${formatMonth(first)} to ${formatDate(alertMonthly.lastDay)}. Widen “Months shown” to include some of them.`;
     return liveChartFrame(spec(last, [], settings.highlight, {
       sources: [alertSource()],
       shownCredit: boundaryCredit(),
@@ -376,7 +376,9 @@ export function alertMap(settings: AlertMapSettings): HTMLElement {
     })).element;
   }
   const offered = months as [string, ...string[]];
-  let index = offered.indexOf(nearestMonth(offered, settings.month));
+  // Without a choice, open on a whole month, so the first map isn't a part one.
+  const wanted = settings.month ?? [...offered].reverse().find((month) => alertMonthly.wholeMonths.includes(month));
+  let index = offered.indexOf(nearestMonth(offered, wanted));
   let timer: number | undefined;
 
   const controls = create("div", "month-controls");

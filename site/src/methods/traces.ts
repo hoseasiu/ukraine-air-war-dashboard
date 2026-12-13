@@ -38,7 +38,7 @@ export const TRACES: readonly Trace[] = [
   {
     figure: "Headline: alert hours",
     shownOn: "Stop 1",
-    method: "Mean of every area’s monthly alert hours, over every month of the alert table. An average month, not a total.",
+    method: "Mean of every area’s monthly alert hours, over every whole month of the alert table. An average month, not a total.",
     tables: ["alert_hours_monthly.json"],
     code: ["site/src/guided/headlineData.ts"],
   },
@@ -123,6 +123,14 @@ export const TRACES: readonly Trace[] = [
     method: "Those areas’ rows of the monthly alert table.",
     tables: ["alert_hours_monthly.json"],
     code: ["pipeline/alerts.py", "site/src/alerts/comparisonData.ts"],
+  },
+  {
+    figure: "Volunteer alert hours by area, September to November 2026",
+    shownOn: "Tab E",
+    method:
+      "Each area’s volunteer alerts merged and added up by Kyiv-time month: hours when any part of it was under alert.",
+    tables: ["alert_volunteer_monthly.json"],
+    code: ["pipeline/alerts_volunteer.py", "site/src/alerts/volunteerData.ts"],
   },
   {
     figure: "Monthly launches beside alert hours",
