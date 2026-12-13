@@ -41,6 +41,14 @@ import { headlines } from "../guided/headlineData.ts";
 import { barValue, MASSIVE_DEFINITION, RESTRICTED_BAR_NOTE } from "../strikes/shared.ts";
 import { barIsRestricted } from "../strikes/strikeData.ts";
 import { CHANGELOG } from "./changelog.ts";
+import {
+  massiveFindings,
+  MINIMUMS_TRIED,
+  PERCENTILES_TRIED,
+  rateFindings,
+  type Finding,
+} from "./robustness.ts";
+import { ordinal } from "../strikes/massive.ts";
 import { datesWithoutNight, type BucketId, type SourceFile } from "./methodsData.ts";
 import { TRACES } from "./traces.ts";
 import { primerHash, SOURCE_KINDS } from "../weapons/weaponData.ts";
@@ -505,7 +513,8 @@ function definitionsSection(): Content[] {
       `${MASSIVE_DEFINITION} The percentile is interpolated linearly between nights. The bar differs by year, so a ` +
         "massive night in one year can be smaller than an ordinary night in another, and massive nights per year " +
         "aren’t charted as a trend. The bar for a year that isn’t over in the data can still move. A bar always " +
-        `uses all counted classes. Labels round it down, which picks out the same nights. ${RESTRICTED_BAR_NOTE}`,
+        `uses all counted classes. Labels round it down, which picks out the same nights. ${RESTRICTED_BAR_NOTE} ` +
+        "The attacks tab has a slider for the percentile; it changes only what that page shows.",
     ),
     ...massiveYears(),
 
@@ -518,7 +527,7 @@ function definitionsSection(): Content[] {
         "launches is coarse, so tables and tooltips show both counts. Mixed rows have no class rate. Missile " +
         `classes have no rate from ${missileEnd}: the dataset says a published destroyed count is sometimes copied ` +
         "into “launched”, and the affected rows can’t be reliably identified. An all-class share also stops before " +
-        `${missileEnd}.`,
+        `${missileEnd}. The defense tab has a slider for the minimum; it changes only what that page shows.`,
     ),
     flagList(["destroyed_includes_ew"]),
 
@@ -563,6 +572,69 @@ function definitionsSection(): Content[] {
       `Daytime alert hours are the part of those hours from ${alertMonthly.daytimeWindow.from} to ` +
         `${alertMonthly.daytimeWindow.to} Kyiv time, on every day of the week, for alerts of any cause. The window ` +
         "stands roughly for working and school hours. It isn’t the rule for a daytime report.",
+    ),
+  ];
+}
+
+/** One finding a row, with its result at each value tried. */
+function findingsTable(caption: string, values: string[], findings: Finding[]): HTMLElement {
+  return table(
+    caption,
+    ["Reading of the charts", ...values, "Across these values"],
+    findings.map(({ statement, results }) => {
+      const holding = results.filter((result) => result.holds).length;
+      return [
+        text(statement),
+        ...results.map((result) => text(`${result.holds ? "Holds" : "Doesn’t hold"}: ${result.detail}`)),
+        text(
+          holding === results.length
+            ? "Holds at every value tried"
+            : holding
+              ? `Holds at ${holding} of ${results.length}`
+              : "Holds at none",
+        ),
+      ];
+    }),
+  );
+}
+
+function robustnessSection(): Content[] {
+  const seen = new Set<TermId>();
+  return [
+    paragraph(
+      seen,
+      "A definition is a choice, and some readings of the charts depend on it. These tables try a few readings at " +
+        "other values of two choices. The published definitions stay the 95th percentile and " +
+        `${rateTable.minLaunched} launches. The attacks and defense tabs have sliders to try other values. A ` +
+        "reading that holds here is not shown to be true or explained: it only doesn’t turn on this choice. The " +
+        "list isn’t complete.",
+    ),
+    subheading("Massive-night percentile"),
+    findingsTable(
+      "Readings at other massive-night percentiles",
+      PERCENTILES_TRIED.map((value) => `${ordinal(value)} percentile`),
+      massiveFindings(nightTable),
+    ),
+    badges(
+      [{ key: "n", label: "Nights", type: "number", measure: "launch_derived" }],
+      [{ n: 1, ballistic_restricted: true }],
+      strikePeriod(),
+    ),
+    subheading("Minimum launches for an intercept rate"),
+    findingsTable(
+      "Readings at other minimum launch counts",
+      MINIMUMS_TRIED.map((value) => `At least ${value} launches`),
+      rateFindings(rateTable),
+    ),
+    badges(
+      [{ key: "intercept_rate", label: "Reported intercept rate", type: "number", measure: "intercept_rate" }],
+      [{ intercept_rate: 0, destroyed_includes_ew: true, ballistic_restricted: false }],
+      strikePeriod(),
+    ),
+    paragraph(
+      seen,
+      "Missile classes have no rate where their reporting is restricted, whatever the minimum, and mixed rows " +
+        "never have one.",
     ),
   ];
 }
@@ -773,6 +845,7 @@ const SECTIONS: readonly { title: string; content(): Content[] }[] = [
   { title: "Sources and licenses", content: sourcesSection },
   { title: "Tracing the numbers", content: traceSection },
   { title: "Definitions", content: definitionsSection },
+  { title: "Do the findings depend on the definitions?", content: robustnessSection },
   { title: "Weapon classes", content: taxonomySection },
   { title: "Known gaps", content: gapsSection },
   { title: "How to cite", content: citeSection },

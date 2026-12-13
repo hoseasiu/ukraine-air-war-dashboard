@@ -16,8 +16,8 @@ import type { ClassId } from "../theme/classStyles.ts";
 import { classFillScale, plotDefaults, titledScale } from "../theme/plot.ts";
 import { breakdownHeadline } from "../summary/headlineText.ts";
 import { nightContext } from "./nightContext.ts";
-import { barText, barValue, classLabels, count, create, MASSIVE_DEFINITION, RESTRICTED_BAR_NOTE, footnote, strikeSource } from "./shared.ts";
-import { barIsRestricted, breakdownRows, type BreakdownRow } from "./strikeData.ts";
+import { barText, barValue, classLabels, count, create, massiveDefinition, settingNote, RESTRICTED_BAR_NOTE, footnote, strikeSource } from "./shared.ts";
+import { barIsRestricted, breakdownRows, type BreakdownRow, type NightTable } from "./strikeData.ts";
 
 export interface NightBreakdownSettings {
   /** The night to open on, YYYY-MM-DD: the date its reports end on. */
@@ -28,17 +28,19 @@ export interface NightBreakdownSettings {
   onDateChange?(date: string): void;
   /** Shorter bar rows, so a guided stop's launch areas are on screen too. */
   compact?: boolean;
+  /** The nights table, with the reader's massive percentile. Left out, the published one. */
+  table?: NightTable;
 }
 
 const ROW_HEIGHT = 52;
 const COMPACT_ROW_HEIGHT = 36;
 
 /** What the whole night's reports say, whatever classes are shown. */
-function nightSentence(date: string): string {
-  const rows = nightTable.rows.filter((row) => row.date === date);
+function nightSentence(date: string, table: NightTable): string {
+  const rows = table.rows.filter((row) => row.date === date);
   if (!rows.length) throw new Error(`No night on ${date}`);
   const { night_total: total, massive_above: bar } = breakdownRows(
-    nightTable,
+    table,
     date,
     rows.map((row) => row.class),
   )[0]!;
@@ -47,15 +49,15 @@ function nightSentence(date: string): string {
   const verdict = rows[0]!.is_massive
     ? `so it counts as massive: more than ${year}’s bar of ${barText(bar)}.`
     : `so it doesn’t count as massive: not more than ${year}’s bar of ${barText(bar)}.`;
-  return `${count.format(total)} weapons with published counts were launched, in all counted classes, ${verdict}`;
+  return `${count.format(total)} weapons with published counts were launched, in all counted classes, ${verdict}${settingNote(table)}`;
 }
 
 function spec(
-  { date, classes, compact }: Pick<NightBreakdownSettings, "date" | "classes" | "compact">,
+  { date, classes, compact, table = nightTable }: Pick<NightBreakdownSettings, "date" | "classes" | "compact" | "table">,
   controls?: HTMLElement,
 ): ChartSpec<BreakdownRow> {
-  const rows = breakdownRows(nightTable, date, classes);
-  const sentence = nightSentence(date);
+  const rows = breakdownRows(table, date, classes);
+  const sentence = nightSentence(date, table);
   const year = Number(date.slice(0, 4));
   return {
     controls,
@@ -65,7 +67,7 @@ function spec(
     subtitle: sentence,
     howToRead:
       `Each bar is the published launches in one weapon class for the night ending ${formatDate(date)}. ` +
-      MASSIVE_DEFINITION,
+      massiveDefinition(table),
     description:
       `Bar chart of launches by weapon class for the night ending ${formatDate(date)}. ${sentence} ` +
       (rows.length
@@ -95,7 +97,7 @@ function spec(
       { key: "massive", label: "Massive night", type: "text" },
     ],
     rows,
-    coverage: { from: date, to: barIsRestricted(nightTable, year) ? nightTable.lastDay : date },
+    coverage: { from: date, to: barIsRestricted(table, year) ? table.lastDay : date },
     pointer: "shape",
     sources: [strikeSource()],
     footnote: footnote(
@@ -158,6 +160,7 @@ function spec(
 
 /** The launch areas, always on screen: they are text, so they don't belong in the drawing. */
 function placeList(date: string, classes: readonly ClassId[]): HTMLElement[] {
+  // The launch areas don't depend on the massive percentile.
   const rows = breakdownRows(nightTable, date, classes);
   if (!rows.length) return [];
   const heading = create("h4", "", "Launch areas named in this night’s reports");
@@ -206,7 +209,7 @@ export function nightBreakdown(settings: NightBreakdownSettings): HTMLElement {
   const chart = liveChartFrame(spec(settings, controls));
   const places = create("div", "night-places-block");
   places.append(...placeList(settings.date, settings.classes));
-  const context = nightContext(settings.date, !settings.compact);
+  const context = nightContext(settings.date, !settings.compact, settings.table);
   // A guided stop shows what its caption describes first, so the year strip goes last there.
   wrapper.append(chart.element, ...(settings.compact ? [places, context.element] : [context.element, places]));
 
