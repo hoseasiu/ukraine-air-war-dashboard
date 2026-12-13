@@ -12,6 +12,7 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 
 - **Summary tiles and headlines** (#69): the owner approved the tiles, their notes and the headline wording. Changing any of them needs their review again.
 - **Year-earlier tile figures** (#120): the owner chose them over sparklines but hasn’t yet approved their wording or the line under the tiles, which are drafts until then. The same-scale and ranked-list wording on the range and speed page and elsewhere (#120) is also unreviewed.
+- **Gap scatter and definition sliders** (#134, #135): the owner approved the sliders and their notes and ranges, the scatter and its wording, prompt and year colors, and the Data & Methods section, including which readings it tests and at what values. Changing any of them needs their review again.
 - **Guided stops:** the owner approved the titles and captions of stops 1–6 (#21) and 7–12, with stop 7's definition and stop 11's points (#22). Changing any of them needs their review again, and new ones are drafts until they approve them.
 - **Weapon primer:** the owner hasn't approved the drawings yet (#89). The owner approved the primer’s earlier wording and Data & Methods text (#86, #87), not the drawings’ text (#89). Changing either needs their review again.
 - **Source chips** (#101): the owner approved the chips, their wording and the “Sources and links” fold. Changing any of them needs their review again. The map’s boundary credit stays on screen.

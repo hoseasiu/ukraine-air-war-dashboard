@@ -7,15 +7,15 @@ import { plotTargets } from "../chart/plotTargets.ts";
 import { formatDate, nightTable } from "../data.ts";
 import { plotDefaults } from "../theme/plot.ts";
 import { nightContextHeadline } from "../summary/headlineText.ts";
-import { barText, barValue, count, MASSIVE_DEFINITION, RESTRICTED_BAR_NOTE, footnote, strikeSource } from "./shared.ts";
-import { yearNightRows, type YearNightRow } from "./strikeData.ts";
+import { barText, barValue, count, massiveDefinition, settingNote, RESTRICTED_BAR_NOTE, footnote, strikeSource } from "./shared.ts";
+import { yearNightRows, type NightTable, type YearNightRow } from "./strikeData.ts";
 
 const HEIGHT = 164;
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`);
 
-function spec(date: string, headline: boolean): ChartSpec<YearNightRow> {
-  const rows = yearNightRows(nightTable, date);
+function spec(date: string, headline: boolean, table: NightTable): ChartSpec<YearNightRow> {
+  const rows = yearNightRows(table, date);
   const year = date.slice(0, 4);
   const chosen = rows.find((row) => row.date === date);
   if (!chosen) throw new Error(`No published launch count for the night ending ${date}`);
@@ -23,12 +23,12 @@ function spec(date: string, headline: boolean): ChartSpec<YearNightRow> {
   return {
     title: `That night among ${year}’s nights`,
     headline: headline ? nightContextHeadline(rows, date) : undefined,
-    subtitle: `The thick bar is the chosen night. The dashed line is ${year}’s massive bar: more than ${bar}.`,
+    subtitle: `The thick bar is the chosen night. The dashed line is ${year}’s massive bar: more than ${bar}.${settingNote(table)}`,
     howToRead:
       `Each thin bar is a night in ${year}, placed by its date; its height is the weapons launched. The thick black ` +
       `bar under the triangle is the night ending ${formatDate(date)}. The dashed line is ${year}’s massive bar: ` +
       `massive nights had more than ${bar}. This strip counts all counted classes, whatever classes are shown. ` +
-      MASSIVE_DEFINITION,
+      massiveDefinition(table),
     description:
       `Chart of weapons launched on each of ${rows.length} nights in ${year}. The night ending ${formatDate(date)} ` +
       `had ${count.format(chosen.total)}; the year’s massive bar is ${bar}.`,
@@ -105,7 +105,11 @@ function spec(date: string, headline: boolean): ChartSpec<YearNightRow> {
   };
 }
 
-export function nightContext(date: string, headline: boolean): { element: HTMLElement; update(date: string): void } {
-  const chart = liveChartFrame(spec(date, headline));
-  return { element: chart.element, update: (next) => chart.update(spec(next, headline)) };
+export function nightContext(
+  date: string,
+  headline: boolean,
+  table: NightTable = nightTable,
+): { element: HTMLElement; update(date: string): void } {
+  const chart = liveChartFrame(spec(date, headline, table));
+  return { element: chart.element, update: (next) => chart.update(spec(next, headline, table)) };
 }

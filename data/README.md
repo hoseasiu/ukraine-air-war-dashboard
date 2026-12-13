@@ -100,6 +100,7 @@ One object per month and class in `rows`, by the month each report ends in, **da
 | `n_reports` | Report rows (one per report and model) behind this row, and `n_untimed_reports` those of them with no time of day in `time_start` or `time_end`, which can't be classed as daytime. |
 | `daytime_launched` | Sum of the published counts in [daytime reports](../docs/data-audit.md#which-rows-count): start 05:00–12:59 and end from 15:00 the same day. `null` when there's none or none is known. `n_daytime_reports` counts those rows, and `n_daytime_unknown_launched` those with no published count. |
 | `intercept_rate_gap` | `null` when there's a rate. Otherwise, the first that applies: `no_class_rate` (mixed), `missile_reporting_restricted` (missile classes from August 2026) or `below_minimum` (under 10 launches with an outcome). |
+| `intercept_rate_below_minimum` | The rate of a `below_minimum` month that has launches with an outcome, otherwise `null`. It isn't a published rate: only the site's minimum-launches slider reads it. Don't use it to fill gaps. |
 
 The header's `intercept_rate` gives the minimum, the missile classes and the first month they have no rate.
 
