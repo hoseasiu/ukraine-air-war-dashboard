@@ -5,6 +5,7 @@ import { settingControl } from "../filters/settingControl.ts";
 import type { Filters } from "../filters/state.ts";
 import type { SetFilters } from "../pages.ts";
 import { withTerms } from "../glossary/popover.ts";
+import { daytimeChart, daytimeWindowText } from "./daytimeChart.ts";
 import { gapSizeChart } from "./gapSizeChart.ts";
 import { atPercentile, ordinal } from "./massive.ts";
 import { classMixChart, monthlyLaunchChart } from "./monthlyCharts.ts";
@@ -28,6 +29,17 @@ function paragraph(text: string): HTMLParagraphElement {
   const p = create("p");
   p.append(...withTerms(text));
   return p;
+}
+
+/** Why daytime reports are shown apart (#129). The owner approved this wording. */
+function daytimeNote(): HTMLParagraphElement {
+  const note = paragraph(
+    "Some Air Force reports cover daytime hours, when many people are at work or school, and an air-raid alert " +
+      "then can interrupt both. The chart below shows the launches in those reports and the alert hours from " +
+      `${daytimeWindowText()} on every day of the week. The alert hours count every alert, whatever its cause.`,
+  );
+  note.className = "tab-note";
+  return note;
 }
 
 function breakdown(filters: Filters, table: NightTable): HTMLElement {
@@ -90,6 +102,8 @@ export function attacksTab(filters: Filters, setFilters: SetFilters): HTMLElemen
         mixSameScale = same;
       },
     }),
+    daytimeNote(),
+    daytimeChart(filters),
   );
 
   // The slider stays put while the charts under it are redrawn, so it keeps focus.
