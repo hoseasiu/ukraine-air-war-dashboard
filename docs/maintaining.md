@@ -22,7 +22,7 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 - **Lead-time budget** (#96): the owner approved its place, wording and 500 km starting distance. Changing any of them needs their review again.
 - **Monthly launch chart in guided mode** (#21): guided stops 2 and 3 use the stacked chart as the owner approved them. Changing that needs their review.
 - **Daytime reports chart** (#129): the owner approved the note, the chart’s wording, its Data & Methods text and the 08:00 to 18:00 alert window. Changing any of them needs their review again.
-- **Volunteer alert chart and August flag** (#130): the owner chose the two additions but hasn’t reviewed the chart’s wording, the new badges or the Data & Methods text. They are drafts until then.
+- **Volunteer alert chart and August flag** (#130): the owner approved the two new badges, the volunteer chart’s wording, the Data & Methods text and changelog entry, the Alerts tab notes, and the daytime chart’s new end marker. Changing any of them needs their review again.
 - **Comparison oblasts** (#22): the owner picked the three in `DEFAULT_COMPARISON`. Changing them needs their review.
 - **Data & Methods:** its “don't cite it yet” sentence goes when the preview note does (#27).
 
