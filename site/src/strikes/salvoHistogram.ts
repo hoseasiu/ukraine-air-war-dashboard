@@ -6,8 +6,8 @@ import { chartFrame, type Target } from "../chart/chartFrame.ts";
 import { formatDate, nightTable } from "../data.ts";
 import { svgElement } from "../theme/marks.ts";
 import { salvoHeadline } from "../summary/headlineText.ts";
-import { barText, barValue, chartSvg, count, MASSIVE_DEFINITION, RESTRICTED_BAR_NOTE, NOTHING_SHOWN, create, footnote, strikeSource, svgText, type FixedView } from "./shared.ts";
-import { isSubset, SIZE_BIN_WIDTH, sizeBins, sizeCap, type Selection, type SizeBinRow } from "./strikeData.ts";
+import { barText, barValue, chartSvg, count, massiveDefinition, settingNote, RESTRICTED_BAR_NOTE, NOTHING_SHOWN, create, footnote, strikeSource, svgText, type FixedView } from "./shared.ts";
+import { isSubset, SIZE_BIN_WIDTH, sizeBins, sizeCap, type NightTable, type Selection, type SizeBinRow } from "./strikeData.ts";
 
 const ROW_HEIGHT = 56;
 /** Room for the two lines of text a guided stop's row has. */
@@ -58,12 +58,16 @@ function sizeKey(massive: boolean): HTMLElement {
 }
 
 /** `fixed` is a guided stop's view: rows share the height it gives, so every year fits on a projector. */
-export function salvoHistogram(selection: Selection, options: { fixed?: FixedView } = {}): HTMLElement {
-  const rows = sizeBins(nightTable, selection);
+export function salvoHistogram(
+  selection: Selection,
+  options: { fixed?: FixedView; table?: NightTable } = {},
+): HTMLElement {
+  const table = options.table ?? nightTable;
+  const rows = sizeBins(table, selection);
   const subset = isSubset(selection.classes);
   const years = [...new Set(rows.map((row) => row.year))];
   const first = (year: number) => rows.find((row) => row.year === year)!;
-  const cap = sizeCap(nightTable);
+  const cap = sizeCap(table);
 
   const classNote = subset
     ? " Some classes are off, so sizes count only the classes shown. The massive bar is defined on all counted " +
@@ -73,10 +77,10 @@ export function salvoHistogram(selection: Selection, options: { fixed?: FixedVie
   return chartFrame<SizeBinRow>({
     title: "How big is a night? Salvo sizes by year",
     headline: options.fixed ? undefined : salvoHeadline(rows),
-    subtitle: "Each year’s nights, counted by the number of weapons launched.",
+    subtitle: `Each year’s nights, counted by the number of weapons launched.${settingNote(table)}`,
     howToRead:
       `Each row’s bars count one year’s nights by weapons launched, in steps of ${SIZE_BIN_WIDTH}; nights of ${cap} ` +
-      `or more share the last bar. All rows share both scales. ${MASSIVE_DEFINITION} So the bar differs by ` +
+      `or more share the last bar. All rows share both scales. ${massiveDefinition(table)} So the bar differs by ` +
       `year.${classNote}`,
     description: rows.length
       ? "Histograms of weapons launched per attack night, one row for each year. " +
