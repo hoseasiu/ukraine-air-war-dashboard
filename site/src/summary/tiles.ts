@@ -11,11 +11,14 @@ import "./tiles.css";
 function card(tile: Tile): HTMLLIElement {
   const item = create("li", "tile");
   item.dataset.tile = tile.id;
-  const label = create("p", "tile-label");
+  const label = create("span", "tile-label");
   label.append(...withTerms(tile.label));
   const note = create("p", "tile-note");
   note.append(...withTerms(tile.note));
-  item.append(create("p", "tile-value", tile.value), label);
+  // One paragraph, so a screen reader moving by element reads the number with what it counts.
+  const figure = create("p", "tile-figure");
+  figure.append(create("span", "tile-value", tile.value), " ", label);
+  item.append(figure);
   if (tile.period) item.append(create("p", "tile-dates", `${day(tile.period.from)} to ${day(tile.period.to)}`));
   if (tile.earlier) {
     const { value, period, caveat } = tile.earlier;

@@ -58,7 +58,7 @@ After the fixes, these checks found no WCAG 2.2 AA failure.
 ## Not checked
 
 - A screen reader.
-- Firefox, Safari, touch devices, forced colors and printing.
+- Firefox, Safari, touch devices, forced colors (the tabs were checked later, see [#122](#preview-note-tile-figures-and-tabs-122)) and printing.
 - A real projector and Zoom, by this review (see [Physical checks](#physical-checks)).
 
 ## Lead-time budget (#96)
@@ -71,3 +71,16 @@ Checked Nov 29, 2026, after the review above, on the warning lead-time budget on
 - **Fixed:** with text spacing at 320 px, the drawing's longer labels were cut off (1.4.12). Each is now two lines. A very short nominal time also read as "0 min"; it now reads "under 0.1 min".
 - **Not checked:** a screen reader, including how often the result sentence, a live region, is read while typing; Firefox, Safari, touch devices, forced colors, printing and a projector.
 - **Seen on the same page, fixed later (#109):** with text spacing at 320 px, some text was also cut off in the range chart and the nominal time chart. With it, some range chart names and "slowest" labels were cut off at 1280 px too. Long names now wrap earlier, and the time chart leaves more room for its edge labels. Rechecked Nov 29, 2026, on the dev server in the same browser, at 320, 600, 768, 900, 980 and 1280 px wide, with and without WCAG text spacing: comparing each SVG text box with its chart's, with 2.5 px of tolerance for the empty space in text boxes, no text in either chart was cut off or overlapping, and the page didn't scroll sideways.
+
+## Preview note, tile figures and tabs (#122)
+
+Checked Dec 13, 2026, after the reviews above, in a headless Chrome driven by script, on the dev server. Forced colors was Chrome's emulation, not Windows High Contrast itself. **No screen reader was used.**
+
+| Item | Result |
+|---|---|
+| Preview note | It came before the site's title. It now follows it and has the note role. |
+| Tile figures | The number and what it counts were separate paragraphs. They're now one in the accessibility tree. Not heard with a screen reader. |
+| Current tab, forced colors, light and dark | Failed: every tab got a top bar, so the current one hardly stood out. Fixed: only the current tab has a frame. |
+| Tabs by keyboard at 375 and 320 px | Failed: a partly hidden tab didn't scroll into view on focus. Fixed: Tab and Shift+Tab show each tab in full. |
+
+Still to check: all three items with NVDA or VoiceOver, and the tabs in Windows High Contrast.

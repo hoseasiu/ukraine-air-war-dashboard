@@ -87,18 +87,25 @@ function markCurrent(current: HTMLAnchorElement): void {
 }
 
 /**
- * On narrow screens the tabs scroll sideways (styles.css). Keeps the current one in view,
- * without scrolling the page.
+ * On narrow screens the tabs scroll sideways (styles.css). Brings one fully into view,
+ * clear of the faded right edge, without scrolling the page. The browser does this on
+ * focus only for a tab that is wholly out of sight.
  */
-function showCurrentTab(): void {
-  const current = navTabs.querySelector<HTMLElement>("[aria-current]");
-  if (!current) return;
+function showTab(link: Element): void {
   const strip = navTabs.getBoundingClientRect();
-  const tab = current.getBoundingClientRect();
-  if (tab.left < strip.left || tab.right > strip.right) {
+  const tab = link.getBoundingClientRect();
+  const fade = parseFloat(getComputedStyle(navTabs).getPropertyValue("--space-4"));
+  if (tab.left < strip.left || tab.right > strip.right - fade) {
     navTabs.scrollLeft += tab.left - strip.left - (strip.width - tab.width) / 2;
   }
 }
+
+function showCurrentTab(): void {
+  const current = navTabs.querySelector("[aria-current]");
+  if (current) showTab(current);
+}
+
+navTabs.addEventListener("focusin", (event) => showTab(event.target as Element));
 
 // The font changes the tabs' widths when it arrives.
 void document.fonts.ready.then(showCurrentTab);

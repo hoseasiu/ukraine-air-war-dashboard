@@ -11,11 +11,12 @@
   <body>
     <a id="skip-link" class="skip-link" href="#main">Skip to content</a>
     <header>
-      <p class="preview-note">Early preview: this dashboard is unfinished and hasn't had its accessibility review. Don't cite it yet.</p>
       <div class="masthead">
         <h1>The Air War, in Data</h1>
         <p class="snapshot">Data snapshot: <time id="snapshot-date"></time></p>
       </div>
+      <!-- After the title, so a screen reader reads that first. -->
+      <p class="preview-note" role="note">Early preview: this dashboard is unfinished and hasn't had its accessibility review. Don't cite it yet.</p>
       <nav aria-label="Sections">
         <ul id="nav-list" class="nav-tabs"></ul>
         <ul id="nav-actions" class="nav-actions"></ul>
