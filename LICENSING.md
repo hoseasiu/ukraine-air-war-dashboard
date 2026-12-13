@@ -1,6 +1,6 @@
 # Licensing
 
-This repo mixes our own work with material from three data sources and one font, so one license doesn't cover everything. **Third-party material keeps its own terms wherever it appears.** This is a reading of the license terms, not legal advice.
+This repo mixes our own work with material from several data sources and one font, so one license doesn't cover everything. **Third-party material keeps its own terms wherever it appears.** This is a reading of the license terms, not legal advice.
 
 ## Our work
 
@@ -22,6 +22,8 @@ This repo mixes our own work with material from three data sources and one font,
 | `data/reference/model_classes.csv` | **CC BY-NC-SA 4.0**, from the same dataset: its `model` strings and quotes from its reference file, with our class assignments, components and notes added. |
 | `data/processed/alert_hours_monthly.json`, `alert_daily.json` | **MIT, Copyright (c) 2022 Vadym Klymenko.** Made from the [Ukrainian air-raid sirens dataset](https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset). The full notice and our changes are in [data/processed/LICENSE.md](data/processed/LICENSE.md). |
 | `data/reference/weapon_members.csv` | **CC BY-NC-SA 4.0**, to be safe: it copies `model` strings from the same dataset, with our names, roles, notes and citations added ([details](data/reference/weapons.md#license)). |
+| `data/processed/night_conditions.json` | **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).** [Weather data by Open-Meteo.com](https://open-meteo.com/), giving ERA5 from the [Copernicus Climate Change Service](https://doi.org/10.24381/cds.adbb2d47): generated using Copernicus Climate Change Service information 2026; neither the European Commission nor ECMWF is responsible for any use of it. We reduced hourly values to one a night and added computed moon illumination. Its date range comes from the strike data, and no other part of it. |
+| `data/reference/weather_points.csv` | Our table. Coordinates come from [Wikidata](https://www.wikidata.org/) (CC0). |
 | `data/reference/ukraine_admin1.geojson` | **[CC BY-IGO](https://creativecommons.org/licenses/by/3.0/igo/legalcode).** State Scientific Production Enterprise "Kartographia", via OCHA (COD-AB Ukraine v05, HDX). Simplified, with other properties dropped and rings rewound ([details](data/reference/gazetteer.md#processing)). No endorsement by either is implied. |
 | `data/reference/launch_areas.csv` | Our table: the `token` column copies `launch_place` text from the strike dataset, so treat the table as **CC BY-NC-SA 4.0** to be safe. Its coordinates come from [Wikidata](https://www.wikidata.org/) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) and its region codes from ISO 3166-2. Our kinds and notes are CC BY 4.0. |
 | `data/reference/launch_regions.geojson` | **Public domain.** Made with [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) (Admin-1, 10m, v5.1.1), simplified, with only the Russian regions the data name and Belarus. `data/processed/launch_flight_times.json` is made with it, with the boundary file above and with the strike data, so treat that table as **CC BY-NC-SA 4.0**, with the CC BY-IGO boundary credit. |

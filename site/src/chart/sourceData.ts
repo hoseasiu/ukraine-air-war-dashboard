@@ -13,6 +13,8 @@ import { MEASURES, type ColumnSpec, type Measure } from "./flags.ts";
 export const SOURCE_CHIPS = {
   strikes: { label: "Strike reports", date: "to" },
   official_alerts: { label: "Official alerts", date: "to" },
+  /** Reanalysis weather beside night sizes (#131). No column measure needs it. */
+  weather: { label: "ERA5 weather", date: "to" },
   /** The weapon reference tables. Their date is when the pages were checked. */
   weapon_figures: { label: "Published weapon figures", date: "checked" },
   /** For chart-sample.html, which the production build leaves out. It stands in for any source. */

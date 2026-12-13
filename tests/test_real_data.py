@@ -7,11 +7,12 @@ these don't rely on the pipeline's reading, grouping or adding up.
 import csv
 import json
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 
 from pipeline.build import build
+from pipeline.conditions import load_weather_points, weather_file
 from pipeline.sources import (
     ALERTS_SHA256,
     KAGGLE_DAILY,
@@ -22,8 +23,20 @@ from pipeline.sources import (
 )
 from pipeline.strikes import NATIONAL_ACCOUNTS, account_of
 
+
+def weather_files():
+    """The weather files a build of the committed tables reads."""
+    table = json.loads((PROCESSED_DIR / "night_conditions.json").read_text(encoding="utf-8"))
+    first = date.fromisoformat(table["first_day"]) - timedelta(days=1)
+    return [
+        weather_file(point, first.isoformat(), table["last_day"])
+        for point in load_weather_points(REFERENCE_DIR)
+    ]
+
+
 # Every raw file must be there, so that no test run starts a download.
-MISSING = [n for n in (*KAGGLE_FILES, *ALERTS_SHA256) if not (RAW_DIR / n).is_file()]
+NEEDED = (*KAGGLE_FILES, *ALERTS_SHA256, *weather_files())
+MISSING = [n for n in NEEDED if not (RAW_DIR / n).is_file()]
 pytestmark = pytest.mark.skipif(
     bool(MISSING), reason=f"needs real files in data/raw/ (see data/README.md): {MISSING}"
 )

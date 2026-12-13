@@ -20,6 +20,8 @@ function siteNotices(): string {
     `${boundaries.attribution}\n${boundaries.license}\nNo endorsement by Kartographia or OCHA is implied.`,
     "== Launch areas ==",
     "The distances on the launch-areas page use the map boundaries above for Ukraine. Outlines of Russian regions and Belarus are made with Natural Earth (public domain, https://www.naturalearthdata.com/about/terms-of-use/). Points come from Wikidata (https://www.wikidata.org/), under CC0.",
+    "== Weather ==",
+    "Weather data by Open-Meteo.com (https://open-meteo.com/), under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). It gives ERA5 reanalysis values from the Copernicus Climate Change Service (https://doi.org/10.24381/cds.adbb2d47); we reduced the hourly values to one per night. Generated using Copernicus Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any use of it.",
     "== Font ==",
     read("./src/theme/fonts/OFL.txt").trim(),
     "== Weapon drawings ==",
