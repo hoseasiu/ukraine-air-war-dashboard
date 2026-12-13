@@ -81,7 +81,8 @@ Checked Dec 13, 2026, after the reviews above, in a headless Chrome driven by sc
 | Preview note | Failed: NVDA read it before the site's title. Fixed: it follows the title and has the note role. |
 | Tile figures | Failed: NVDA read a tile's number and what it counts as separate lines. Fixed: it reads them as one line. Putting both in one paragraph wasn't enough. |
 | Current tab, forced colors, light and dark | Failed: every tab got a top bar, so the current one hardly stood out. Fixed: only the current tab has a frame. |
+| Current tab, Windows High Contrast | Windows' black contrast theme turned on, with nothing emulated, in Chrome at 1280 and 375 px: only the current tab has a frame. |
 | Current tab, NVDA | Read as “current page” when Tab reaches it. |
 | Tabs by keyboard at 375 and 320 px | Failed: a partly hidden tab didn't scroll into view on focus. Fixed: Tab and Shift+Tab show each tab in full. |
 
-Still to check: the tabs in Windows High Contrast itself, and VoiceOver.
+Not checked: VoiceOver, and Windows' other contrast themes.
