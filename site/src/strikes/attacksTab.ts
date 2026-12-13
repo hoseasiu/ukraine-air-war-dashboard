@@ -27,7 +27,7 @@ function paragraph(text: string): HTMLParagraphElement {
   return p;
 }
 
-/** Why daytime reports are shown apart (#129). The owner hasn't approved this wording. */
+/** Why daytime reports are shown apart (#129). The owner approved this wording. */
 function daytimeNote(): HTMLParagraphElement {
   const note = paragraph(
     "Some Air Force reports cover daytime hours, when many people are at work or school, and an air-raid alert " +

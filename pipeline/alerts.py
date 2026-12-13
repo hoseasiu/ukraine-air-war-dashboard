@@ -36,7 +36,7 @@ FIRST_DAY = date(2022, 4, 1)
 LAST_DAY = date(2026, 7, 31)
 
 # The daytime window, in Kyiv clock hours, every day of the week: roughly working
-# and school hours. The coding agent's choice on #129; the owner hasn't approved it.
+# and school hours. The owner approved it on #129.
 DAYTIME_FROM_HOUR, DAYTIME_TO_HOUR = 8, 18
 
 # The raion switch phased in during 2025. Keep in step with

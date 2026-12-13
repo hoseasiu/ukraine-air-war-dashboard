@@ -270,7 +270,7 @@ export function alertLaunchHeadline(rows: readonly AlertLaunchRow[]): string | u
   return text[0]!.toUpperCase() + text.slice(1);
 }
 
-/** The owner hasn't approved this one's wording (#129). */
+/** The owner approved this one's wording on Dec 13, 2026 (#129). */
 export function daytimeHeadline(rows: readonly DaytimeRow[]): string | undefined {
   if (!rows.length) return undefined;
   const peak = highest(rows, (row) => row.launched);
