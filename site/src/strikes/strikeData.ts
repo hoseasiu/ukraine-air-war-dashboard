@@ -28,6 +28,13 @@ export interface NightRow extends ClassCounts {
 
 export interface MonthRow extends ClassCounts {
   month: string;
+  /** Report entries (one per report and model), those with no time of day, and those that are daytime reports. */
+  n_reports: number;
+  n_untimed_reports: number;
+  n_daytime_reports: number;
+  n_daytime_unknown_launched: number;
+  /** Sum of the daytime reports' published counts. null means none is known, never zero. */
+  daytime_launched: number | null;
 }
 
 export interface MassiveYear {
@@ -75,6 +82,8 @@ function pick<Row, Key extends keyof Row>(row: Row, keys: readonly Key[]): Pick<
 
 const COUNT_KEYS = ["class", "launched", "n_unknown_launched", "ballistic_restricted"] as const;
 
+const DAYTIME_COUNT_KEYS = ["n_reports", "n_untimed_reports", "n_daytime_reports", "n_daytime_unknown_launched"] as const;
+
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
 
 function checkCounts(row: ClassCounts, where: string, check: Check): void {
@@ -101,8 +110,14 @@ export function parseMonthly(json: unknown): MonthTable {
     check(!seen.has(where), `${where}: repeated`);
     seen.add(where);
     checkCounts(row, where, check);
+    for (const key of DAYTIME_COUNT_KEYS) check(isCount(row[key]), `${where}: ${key} must be a count`);
+    check(row.daytime_launched === null || isCount(row.daytime_launched), `${where}: daytime_launched must be a count or null`);
   }
-  return { firstDay, lastDay, rows: (rows as MonthRow[]).map((row) => pick(row, ["month", ...COUNT_KEYS])) };
+  return {
+    firstDay,
+    lastDay,
+    rows: (rows as MonthRow[]).map((row) => pick(row, ["month", ...COUNT_KEYS, ...DAYTIME_COUNT_KEYS, "daytime_launched"])),
+  };
 }
 
 /** The sum of the known counts, or null if none is known. */

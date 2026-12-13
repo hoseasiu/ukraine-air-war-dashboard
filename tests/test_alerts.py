@@ -86,6 +86,30 @@ def month(monthly, iso, text):
     return found
 
 
+# ---- the daytime window ----
+
+def test_daytime_hours_are_only_those_from_8_to_18_and_averaged_over_raions():
+    monthly, _ = tables([
+        row("2024-03-05 06:00", "2024-03-05 09:00"),
+        row("2024-03-06 17:00", "2024-03-06 23:00", raion="North"),
+        row("2024-03-07 23:00", "2024-03-08 10:00"),
+        row("2024-03-09 01:00", "2024-03-09 05:00"),
+    ])
+    found = month(monthly, OBLAST, "2024-03")
+    # One hour on the 5th, half an hour on the 6th and two on the 8th.
+    assert found["daytime_hours"] == 3.5
+    assert found["hours"] == 21.0
+    assert monthly["daytime_window"] == {"from": "08:00", "to": "18:00"}
+
+
+@pytest.mark.parametrize("when", ["2024-03-31", "2024-10-27"])
+def test_the_daytime_window_is_ten_clock_hours_on_dst_days(when):
+    first = date.fromisoformat(when).replace(day=1)
+    last = (first + timedelta(days=31)).replace(day=1) - timedelta(days=1)
+    monthly, _ = tables([row(f"{when} 00:30", f"{when} 23:30")], first, last)
+    assert month(monthly, OBLAST, when[:7])["daytime_hours"] == 10.0
+
+
 # ---- the roll-up rule ----
 
 def test_merge_joins_overlapping_and_touching_and_drops_empty():
@@ -305,6 +329,7 @@ def test_committed_monthly_table_is_complete_and_matches_daily():
         days = by_month[r["month"]]
         assert 0 <= r["hours"] <= sum(day_hours(d) for _, d in days)
         assert r["n_alerts"] >= 0
+        assert 0 <= r["daytime_hours"] <= min(r["hours"], 10 * len(days))
         # Each daily figure is rounded to 0.01, so the sum can drift by half that per day.
         total = sum(daily["hours"][r["oblast"]][i] for i, _ in days)
         assert r["hours"] == pytest.approx(total, abs=0.005 * len(days) + 0.005)

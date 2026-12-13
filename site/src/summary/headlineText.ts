@@ -18,6 +18,7 @@
 import type { MapRow } from "../alerts/alertData.ts";
 import type { AlertLaunchRow } from "../alerts/alertLaunchData.ts";
 import type { ComparisonRow } from "../alerts/comparisonData.ts";
+import type { DaytimeRow } from "../strikes/daytimeData.ts";
 import { RATE_SHOWN, type RateChartRow, type SaturationRow, type SizeBinRow } from "../defense/defenseData.ts";
 import {
   launchPanels,
@@ -267,4 +268,13 @@ export function alertLaunchHeadline(rows: readonly AlertLaunchRow[]): string | u
   if (!parts.length) return undefined;
   const text = parts.join("; ");
   return text[0]!.toUpperCase() + text.slice(1);
+}
+
+/** The owner hasn't approved this one's wording (#129). */
+export function daytimeHeadline(rows: readonly DaytimeRow[]): string | undefined {
+  if (!rows.length) return undefined;
+  const peak = highest(rows, (row) => row.launched);
+  return peak
+    ? `Most launches in daytime reports in one month: ${whole.format(peak.launched!)}, in ${month(peak.month)}`
+    : "No launches counted in daytime reports in the months shown";
 }

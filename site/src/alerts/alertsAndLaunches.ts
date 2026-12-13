@@ -22,6 +22,7 @@ import { plotDefaults, titledScale } from "../theme/plot.ts";
 import { alertLaunchRows, type AlertLaunchRow } from "./alertLaunchData.ts";
 import { footnote, monthAxisTicks, strikeSource } from "../strikes/shared.ts";
 import { alertRangeNote, alertSource } from "./notes.ts";
+import { monthMarker } from "./monthMarker.ts";
 import "./alertsAndLaunches.css";
 
 export interface AlertLaunchSettings {
@@ -47,29 +48,6 @@ function chosenText(classes: readonly ClassId[]): string {
   if (classes.length === 1) return classNames(classes);
   if (!classes.length) return "no weapon classes chosen";
   return `${classes.length} of ${CLASS_IDS.length} weapon classes`;
-}
-
-/** A dashed line before a month, labeled to its left, where the room usually is. */
-function marker(months: readonly string[], month: string, text: string, plotWidth: number): Plot.Markish[] {
-  const index = months.indexOf(month);
-  if (index < 0) return [];
-  // Near the left edge there's no room on that side.
-  const labelRight = (index / months.length) * plotWidth < text.length * 8;
-  const step = plotWidth / months.length;
-  // The line sits on the month's left edge, not through its bar.
-  const dx = -step / 2;
-  return [
-    Plot.ruleX([month], { dx, stroke: "var(--ink)", strokeWidth: 1.5, strokeDasharray: "5 4" }),
-    Plot.text([month], {
-      x: (d: string) => d,
-      text: () => text,
-      frameAnchor: "top",
-      textAnchor: labelRight ? "start" : "end",
-      dx: dx + (labelRight ? 6 : -6),
-      dy: -18,
-      fontSize: 14,
-    }),
-  ];
 }
 
 /** The alert-hours panel is taller than the launch panel, for its second line of labels. */
@@ -141,7 +119,7 @@ function draw(rows: readonly AlertLaunchRow[], width: number, classes: readonly 
       ...noHours.marks,
       // The message in an empty panel already says it.
       ...(afterAlerts && !noHours.marks.length
-        ? marker(months, afterAlerts, `No alert figures after ${formatMonth(lastAlert)}`, plotWidth)
+        ? monthMarker(months, afterAlerts, `No alert figures after ${formatMonth(lastAlert)}`, plotWidth)
         : []),
     ],
   });

@@ -120,7 +120,7 @@ The original draft of the stops follows. The titles and captions on the site are
 - **Layout:** three chart tabs (Attacks · Defense · Alerts) plus reference pages, including **Data & Methods**. The letters A, B and E name the question groups in §2 and stay in code and docs, but not on the tabs.
 - **Global controls:** date range (brush or slider), weapon-class toggles and an oblast picker for the E tab. Filter state lives in the URL so views can be shared.
 - **Charts:**
-  - **A:** stacked monthly bars by class; salvo-size histogram with the massive threshold marked; calendar heatmap; day-of-week bars; small multiples of class mix over time.
+  - **A:** stacked monthly bars by class; launches in daytime reports by month above daytime alert hours (#129); salvo-size histogram with the massive threshold marked; calendar heatmap; day-of-week bars; small multiples of class mix over time.
   - **B:** intercept rate over time by class, with the low-count gaps; saturation scatter with class coloring and hover details for each night; before/after panels for selected annotations.
   - **E:** choropleth of alert hours with a month slider; line chart comparing up to three oblasts; alert hours against launches over time.
 - **Every chart has:**
@@ -372,6 +372,7 @@ Wording approval (owner, Nov 30, 2026, #102): the owner approved the Data & Meth
 - Timing (#104): does Jan 13, 2027 still matter as the date the first release should be ready?
 - Reach (#104): is this only for the Build for Ukraine 3.0 class, or for later cohorts and hackathons too?
 - Forking (#104, #105): should teams use GitHub forks or a template repository? The coding agent assumes forks and has changed no repository settings.
+- Daytime reports chart (#129): the coding agent chose 08:00 to 18:00 Kyiv time, every day of the week, as the window for "daytime" alert hours, to stand for working and school hours; the issue names none, and it isn't the window that classes a report as daytime. To decide: the hours; whether to leave out weekends; and the new wording (the chart, the note above it, its headline, and the Data & Methods text), which the owner hasn't approved. Many reports before 2025 give no time of day, so the chart can't show how common daytime attacks were then.
 - Stop 9's animation (#22): is pressing the Play button enough, or should a clicker be able to start it?
 - Time zone of strike-report times (#95): the daily file doesn't state one for `time_start` and `time_end`. The [alert-matching audit](data-audit.md#strikes-against-alerts) assumes Kyiv time. Matching alerts to nights in a chart would need this checked against source posts.
 
