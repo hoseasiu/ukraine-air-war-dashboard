@@ -59,6 +59,7 @@ export interface Manifest {
   alerts: { url: string; license: string; commit: string; files: SourceFile[] };
   /** The later commit, whose volunteer file has the months after August 2026 (#130). */
   alerts_recent: { url: string; license: string; commit: string; files: SourceFile[] };
+  weather: { url: string; license: string; files: SourceFile[] };
 }
 
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
@@ -68,7 +69,7 @@ const isHttps = (value: unknown) => typeof value === "string" && value.startsWit
 /** manifest.json: the raw files the committed tables were built from. */
 export function parseManifest(json: unknown): Manifest {
   const sources = (json as { sources?: Manifest } | null)?.sources;
-  for (const name of ["kaggle", "alerts", "alerts_recent"] as const) {
+  for (const name of ["kaggle", "alerts", "alerts_recent", "weather"] as const) {
     const source = sources?.[name];
     const fail = (what: string) => {
       throw new Error(`manifest.json: sources.${name} ${what}`);

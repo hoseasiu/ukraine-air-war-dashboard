@@ -195,6 +195,8 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 
 ## 11. Decisions
 
+**Weather and moonlight (owner, Dec 13, 2026, #131).** The owner asked the coding agent to claim and resolve the issue, which adds a table no project has asked for (§1), and approved, from options the agent put to them, downloading ERA5 weather from Open-Meteo for Kyiv, Kursk and Primorsko-Akhtarsk. The agent chose the rest: the variables, the 18:00 to 09:00 window, the near-freezing rule, the chart on the Attacks tab, its groups and wording, and the Data & Methods text and changelog entry. On Dec 13, 2026 the owner approved the chart, its wording and the choices listed in PR 150, which the agent had summarized to them. The approval doesn't record an accessibility or projector check.
+
 **Visual-analytics changes (owner, Nov 30, 2026, #120).** The owner asked for a same-scale toggle wherever neighboring charts have different scales, and, from options the coding agent put to them, chose year-earlier figures on the summary tiles over sparklines. They haven’t reviewed any of the new wording, including what the range and speed page (#88) shows with the toggle on.
 
 **Purpose restated (owner, Nov 29, 2026, #104).** The owner said that tying the repo to lectures and lecture dates was a misinterpretation: the website isn't meant to be used directly as a lecture tool, but to bootstrap data for a range of related projects in the Build for Ukraine class. The owner chose these from options the coding agent put to them, then approved the agent's plan:

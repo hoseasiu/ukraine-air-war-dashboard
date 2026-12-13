@@ -50,6 +50,30 @@
           "sha256": "0645be63b545e93e9be9308b859b49596c6d02f2432eb988e62719fb3cf528e0"
         }
       ]
+    },
+    "weather": {
+      "url": "https://open-meteo.com/",
+      "license": "CC BY 4.0",
+      "files": [
+        {
+          "name": "weather_era5_kyiv_2022-09-27_2026-11-21.json",
+          "rows": 36408,
+          "bytes": 973577,
+          "sha256": "faf1d7eedb44c78cc5f31c7c3d613811b8e747c4a8b8f4eb7d5204beeacc00c5"
+        },
+        {
+          "name": "weather_era5_kursk_2022-09-27_2026-11-21.json",
+          "rows": 36408,
+          "bytes": 978504,
+          "sha256": "b8977cafc2020faf57ccd72d73234d371fc45162a42c88725c2a9025fc709097"
+        },
+        {
+          "name": "weather_era5_primorsko_akhtarsk_2022-09-27_2026-11-21.json",
+          "rows": 36408,
+          "bytes": 969409,
+          "sha256": "05a48f241c121c694b903a1cbbd1dda7f2b6e41fa11ea4ff67bb3a0710b80ef5"
+        }
+      ]
     }
   }
 }

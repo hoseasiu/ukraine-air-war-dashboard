@@ -6,6 +6,7 @@ import buildInfoJson from "../../data/processed/build_info.json";
 import flightTimesJson from "../../data/processed/launch_flight_times.json";
 import manifestJson from "../../data/processed/manifest.json";
 import monthlyByClassJson from "../../data/processed/monthly_by_class.json";
+import conditionsJson from "../../data/processed/night_conditions.json";
 import nightsJson from "../../data/processed/nights.json";
 import reconciliationJson from "../../data/processed/strike_reconciliation.json";
 import modelClassesCsv from "../../data/reference/model_classes.csv?raw";
@@ -24,6 +25,7 @@ import { parseOutcomes, parseRates } from "./defense/defenseData.ts";
 import { classBands, parseProfiles, parsePublishedFigures } from "./flight/flightData.ts";
 import { checkBands, parseFlightTimes } from "./launch/launchData.ts";
 import { parseManifest, parseReconciliation, parseTaxonomy } from "./methods/methodsData.ts";
+import { parseConditions } from "./strikes/conditionsData.ts";
 import { parseMonthly, parseNights } from "./strikes/strikeData.ts";
 import { buildDrawings } from "./weapons/drawings.ts";
 import { parseWeapons } from "./weapons/weaponData.ts";
@@ -36,6 +38,8 @@ export const alertVolunteer = parseVolunteerMonthly(alertVolunteerJson, alertAre
 export const boundaries = parseBoundaries(boundariesText, alertAreas);
 export const nightTable = parseNights(nightsJson);
 export const monthlyTable = parseMonthly(monthlyByClassJson);
+// Moonlight and weather for each night (#131).
+export const nightConditions = parseConditions(conditionsJson);
 export const annotations = parseAnnotations(annotationsCsv);
 // Tab B's copies, which keep destroyed counts and rates.
 export const outcomeTable = parseOutcomes(nightsJson);

@@ -59,6 +59,14 @@ export const TRACES: readonly Trace[] = [
     code: ["pipeline/strikes.py", "pipeline/alerts.py", "site/src/strikes/daytimeData.ts"],
   },
   {
+    figure: "Night sizes by moonlight and weather",
+    shownOn: "Tab A",
+    method:
+      "Each year’s nights are grouped by the night’s moonlight, or by its wind, cloud cover or near-freezing humid hours at one point. Each group shows the median and middle half of its night sizes in the classes shown.",
+    tables: ["nights.json", "night_conditions.json"],
+    code: ["pipeline/conditions.py", "site/src/strikes/conditionsData.ts"],
+  },
+  {
     figure: "Salvo sizes by year, with each year’s median, largest night and massive bar",
     shownOn: "Tab A; stop 4",
     method: "A night’s size is its published launches in the classes shown. Nights are counted in bins of sizes.",
