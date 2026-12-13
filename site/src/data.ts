@@ -1,6 +1,7 @@
 /** Data compiled into the bundle. Nothing is fetched at page load. */
 import annotationsCsv from "../../data/reference/annotations.csv?raw";
 import alertMonthlyJson from "../../data/processed/alert_hours_monthly.json";
+import alertVolunteerJson from "../../data/processed/alert_volunteer_monthly.json";
 import buildInfoJson from "../../data/processed/build_info.json";
 import flightTimesJson from "../../data/processed/launch_flight_times.json";
 import manifestJson from "../../data/processed/manifest.json";
@@ -17,6 +18,7 @@ import weaponMembersCsv from "../../data/reference/weapon_members.csv?raw";
 import weaponProfilesCsv from "../../data/reference/weapon_profiles.csv?raw";
 import weaponSourcesCsv from "../../data/reference/weapon_sources.csv?raw";
 import { parseAlertMonthly, parseBoundaries } from "./alerts/alertData.ts";
+import { parseVolunteerMonthly } from "./alerts/volunteerData.ts";
 import { parseAnnotations } from "./annotations/annotationData.ts";
 import { parseAreas, parseBuildInfo, parseWeaponClasses } from "./buildData.ts";
 import { parseOutcomes, parseRates } from "./defense/defenseData.ts";
@@ -32,6 +34,7 @@ export const buildInfo = parseBuildInfo(buildInfoJson);
 export const weaponClasses = parseWeaponClasses(weaponClassesCsv);
 export const alertAreas = parseAreas(oblastsCsv);
 export const alertMonthly = parseAlertMonthly(alertMonthlyJson, alertAreas);
+export const alertVolunteer = parseVolunteerMonthly(alertVolunteerJson, alertAreas);
 export const boundaries = parseBoundaries(boundariesText, alertAreas);
 export const nightTable = parseNights(nightsJson);
 export const monthlyTable = parseMonthly(monthlyByClassJson);

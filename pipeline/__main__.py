@@ -9,7 +9,7 @@ import sys
 
 from pipeline.build import build
 from pipeline.errors import PipelineError
-from pipeline.sources import PROCESSED_DIR, RAW_DIR, fetch_alerts
+from pipeline.sources import PROCESSED_DIR, RAW_DIR, fetch_all
 
 
 def main(argv=None):
@@ -21,7 +21,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "fetch":
-            fetch_alerts(RAW_DIR)
+            fetch_all(RAW_DIR)
         else:
             build(RAW_DIR, PROCESSED_DIR)
     except PipelineError as error:

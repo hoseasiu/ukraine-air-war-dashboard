@@ -20,11 +20,16 @@ def intercept_share(rows):
 
 
 def mean_area_hours(alerts):
-    """(mean over areas of each area's total hours, number of areas, number of months)."""
-    totals = {}
+    """(mean over areas of each area's total hours, number of areas, number of months).
+
+    Whole months only: a part month would pull the average month down.
+    """
+    totals, months = {}, set()
     for row in alerts["rows"]:
+        if row.get("alert_month_partial"):
+            continue
         totals[row["oblast"]] = totals.get(row["oblast"], 0) + row["hours"]
-    months = {row["month"] for row in alerts["rows"]}
+        months.add(row["month"])
     return sum(totals.values()) / len(totals), len(totals), len(months)
 
 
@@ -63,9 +68,11 @@ def _stop_1(monthly, alerts):
         "    restricted (owner's decision, docs/plan.md section 11).",
     ]
     mean, areas, months = mean_area_hours(alerts)
+    last_whole = max(r["month"] for r in alerts["rows"] if not r.get("alert_month_partial"))
     excluded = ", ".join(a["name"] for a in alerts["excluded_areas"]) or "none"
     lines += [
-        f"  Alert hours, mean per area, {alerts['first_day']} to {alerts['last_day']}:",
+        f"  Alert hours, mean per area, {alerts['first_day']} to "
+        f"{month_end(last_whole).isoformat()} (whole months):",
         f"    {mean / months:,.1f} hours in an average month. Areas: {areas}.",
         f"    Excluded, not zero: {excluded}.",
         "    Each area is the average of its raions. Some ends may be assumed, and months",
@@ -134,6 +141,8 @@ def _daytime(monthly, alerts):
             continue
         found = hours.get(month)
         alert = f"{sum(found) / len(found):,.1f} h" if found else "no alert figures"
+        if any(r.get("alert_month_partial") for r in alerts["rows"] if r["month"] == month):
+            alert += " (part month)"
         lines.append(f"    {month}  {_sum(rows, 'daytime_launched'):>7,}  {alert:>16}")
     return lines
 

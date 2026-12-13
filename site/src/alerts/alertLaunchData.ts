@@ -23,6 +23,7 @@ export interface AlertLaunchRow {
   alert_end_assumed: boolean;
   alert_regions_excluded: boolean;
   alert_granularity_change: boolean;
+  alert_month_partial: boolean;
 }
 
 /** "Sept 28" */
@@ -80,6 +81,7 @@ export function alertLaunchRows(
       alert_end_assumed: national.alert_end_assumed,
       alert_regions_excluded: national.alert_regions_excluded,
       alert_granularity_change: national.alert_granularity_change,
+      alert_month_partial: national.alert_month_partial,
     });
   }
   return rows;

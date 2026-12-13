@@ -3,7 +3,8 @@ import { alertsAndLaunches } from "./alerts/alertsAndLaunches.ts";
 import { assignStyles, comparisonAreas, DEFAULT_COMPARISON } from "./alerts/comparisonData.ts";
 import { oblastComparison } from "./alerts/oblastComparison.ts";
 import { attacksTab } from "./strikes/attacksTab.ts";
-import { alertAreas, alertMonthly, excludedAlertAreas } from "./data.ts";
+import { alertAreas, alertMonthly, excludedAlertAreas, formatDate } from "./data.ts";
+import { volunteerChart } from "./alerts/volunteerChart.ts";
 import { alertSource } from "./alerts/notes.ts";
 import { alertComparisonNote, alertTiles } from "./summary/tileData.ts";
 import { summaryTiles } from "./summary/tiles.ts";
@@ -59,10 +60,6 @@ const defaultComparisonNames = new Intl.ListFormat("en-US").format(
   DEFAULT_COMPARISON.map((id) => alertAreas.find((area) => area.id === id)!.name),
 );
 
-/** "July 2026", from the built table, so the note keeps up with the data. */
-const lastAlertMonth = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(
-  new Date(`${alertMonthly.months.at(-1)}-01`),
-);
 
 /** The first page is shown when the hash is empty or unknown. */
 export const PAGES: [Page, ...Page[]] = [
@@ -97,7 +94,8 @@ export const PAGES: [Page, ...Page[]] = [
         "Weapon classes apply only to launch figures, not to alert hours.",
         "Chosen oblasts are outlined on the map and drawn in the comparison. With none chosen, " +
           `the comparison shows ${defaultComparisonNames}.`,
-        `Alert figures end at ${lastAlertMonth}, whatever months are selected.`,
+        `Official alert figures end ${formatDate(alertMonthly.lastDay)}, whatever months are selected. ` +
+          "Volunteer figures for September to November 2026 have their own chart.",
       ],
     },
     render(container, filters) {
@@ -120,6 +118,7 @@ export const PAGES: [Page, ...Page[]] = [
         }),
         oblastComparison({ from: filters.from, to: filters.to, oblasts: compared, styles: comparisonStyles }),
         alertsAndLaunches({ from: filters.from, to: filters.to, classes: filters.classes }),
+        volunteerChart({ from: filters.from, to: filters.to }),
         discussion(TAB_PROMPTS.alerts),
       );
     },

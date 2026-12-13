@@ -38,6 +38,19 @@
         }
       ]
     },
+    "alerts_recent": {
+      "url": "https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset",
+      "commit": "b5a9eb9d294c643e7bef2f5198eafbd84f1b33f5",
+      "license": "MIT",
+      "files": [
+        {
+          "name": "recent/volunteer_data_en.csv",
+          "rows": 123597,
+          "bytes": 9674485,
+          "sha256": "0645be63b545e93e9be9308b859b49596c6d02f2432eb988e62719fb3cf528e0"
+        }
+      ]
+    },
     "weather": {
       "url": "https://open-meteo.com/",
       "license": "CC BY 4.0",

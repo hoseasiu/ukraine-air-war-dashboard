@@ -5,6 +5,7 @@ import { parseAlertMonthly } from "../src/alerts/alertData.ts";
 import { alertLaunchRows } from "../src/alerts/alertLaunchData.ts";
 import { comparisonRows, DEFAULT_COMPARISON } from "../src/alerts/comparisonData.ts";
 import { parseAreas } from "../src/buildData.ts";
+import { monthPeriod } from "../src/chart/flags.ts";
 import { parseOutcomes, parseRates, rateRows, saturationRows, sizeBinRows } from "../src/defense/defenseData.ts";
 import {
   allNights,
@@ -27,7 +28,7 @@ import {
   earlierMonths,
 } from "../src/summary/tileData.ts";
 import { CLASS_IDS, type ClassId } from "../src/theme/classStyles.ts";
-import { ALERT_LAST_DAY, ALERT_LAST_MONTH, LAST_MONTH, shiftMonth } from "./snapshot.ts";
+import { ALERT_LAST_MONTH, LAST_MONTH, shiftMonth } from "./snapshot.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -105,8 +106,9 @@ test("a share tile with nothing it may count shows no figure, not 0%", () => {
 test("tab E's tiles are an average month for all areas and each compared one", () => {
   const tiles = alertTiles(alerts, areas, DEFAULT_COMPARISON, ["Crimea"], everything);
   assert.equal(tiles.length, 1 + DEFAULT_COMPARISON.length);
-  assert.equal(tiles[0]!.value, Math.round(sum(alerts.rows.map((row) => row.hours)) / alerts.rows.length).toString());
-  assert.deepEqual(tiles[0]!.period, { from: "2022-04-01", to: ALERT_LAST_DAY });
+  const whole = alerts.rows.filter((row) => !row.alert_month_partial);
+  assert.equal(tiles[0]!.value, Math.round(sum(whole.map((row) => row.hours)) / whole.length).toString());
+  assert.deepEqual(tiles[0]!.period, { from: "2022-04-01", to: monthPeriod(alerts.wholeMonths.at(-1)!).to });
   for (const tile of tiles) {
     assert.ok(tile.flags.includes("alert_regions_excluded") && tile.flags.includes("alert_granularity_change"));
   }

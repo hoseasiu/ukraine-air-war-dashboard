@@ -504,7 +504,7 @@ After the switch the volunteer file stays at oblast level, and **we can't tell**
 
 **Effect of splicing instead:** switching to the volunteer file after July 2026 would create a step caused only by the change of file. In Dec 2025–Jul 2026, where both exist, moving from official to volunteer takes the national mean from 133 to 76 hours, Kharkiv from 339 to 157, Lviv from 8 to 54 and Volyn from 12 to 113. The differences go both ways, so one correction factor wouldn't work.
 
-**Owner's decision (Nov 25, 2026):** alert figures end at July 2026, with no volunteer-only view for later months. Check upstream again at the snapshot refresh (#28). The cost is that strike data runs to Nov 21, 2026, and the planned snapshot to Dec 31, which limits E1's month slider, E2, E3 and guided stops 9 and 10. So August 2026 is left out rather than shown as incomplete. Later that day, on #8, the owner also accepted building the alert tables from the official file only, starting April 2022 ([plan §11](plan.md#11-decisions)).
+**Owner's decision (Nov 25, 2026), changed on Dec 13, 2026 ([below](#alerts-after-july-2026)):** alert figures end at July 2026, with no volunteer-only view for later months. Check upstream again at the snapshot refresh (#28). The cost is that strike data runs to Nov 21, 2026, and the planned snapshot to Dec 31, which limits E1's month slider, E2, E3 and guided stops 9 and 10. So August 2026 is left out rather than shown as incomplete. Later that day, on #8, the owner also accepted building the alert tables from the official file only, starting April 2022 ([plan §11](plan.md#11-decisions)).
 
 A third-party archive of alerts.in.ua history may be another route: a [pull request in another project](https://github.com/yehor-o/time_series_air_alerts/pull/1) reportedly says it fills the gap. We saw this only in a web search summary and **haven't checked** the claim, the archive, its license or its coverage.
 
@@ -623,6 +623,47 @@ The trailing window needs 100 earlier nights, so it can't classify one before Ju
   Raising the minimum to 20 or 30 would mostly empty the aeroballistic series. A rate on 10 launches is still coarse: one weapon moves it 10 points, so tables and tooltips should show both counts.
 - **Why missile rates stop at July 2026:** the dataset page says that when only `destroyed` is published, it's copied into `launched` as a minimum. Such a row would read as 100% intercepted, and **we can't tell** which unflagged rows are copies. The file doesn't show it clearly either way: in cruise rows from Aug 11, 15 of 29 have all launches destroyed, against 26 of 97 in the year before and 153 of 360 earlier, on few rows. The hidden rows we saw weren't raised that way ([audit](#ballistic-data-after-august-2026)). Only cruise loses months that would have met the minimum.
 - Around March 2025, eligible ballistic launches were 20 to 26 a month from January to April, and aeroballistic ones 0 in each month from January to May.
+
+### Alerts after July 2026
+
+Audited Dec 13, 2026 (#130), at upstream commit [`b5a9eb9d`](https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset/commit/b5a9eb9d294c643e7bef2f5198eafbd84f1b33f5). Rerun the figures with:
+
+```powershell
+uv run pipeline/audit/alerts_recent.py
+```
+
+Since the audit above, upstream removed the duplicate rows and added official data from the ukrainealarm API from Nov 1, with yellow and red levels. Its rows that start before August 2026 are the same as at the pinned commit, apart from the removed copies (checked once by hand for both files).
+
+**Official file**
+
+- Missing from Aug 29 04:55 to Sept 2 13:48 UTC, and from Sept 7 05:28 to Nov 1 17:20 UTC. There is nothing for October. Upstream says it will backfill both gaps.
+- August 1–28 comes from the same feed as earlier months.
+- November has rows of up to 267 hours at raion level, many in western oblasts, among 20 over 48 hours starting from Nov 1. These look like missed all-clears. **Can't tell** which.
+
+**Volunteer file.** Since Sept 5 it comes from the eTryvoga API: an oblast is under alert while any of its districts is. In September to November:
+
+- Its only rows over 48 hours are two in Dnipropetrovsk oblast, one of 2,016 hours (Sept 11 to Dec 4).
+- It has no Donetsk oblast alerts after Sept 8.
+
+**Agreement.** Mean hours per area over the 24 areas, with the official figures worked out two ways: the site's raion average, and any part of the oblast (the volunteer file's measure):
+
+| Window | Official, raion average | Official, any part | Volunteer | Areas within 10% of any part |
+|---|---|---|---|---|
+| Jul 2026 | 150.6 | 223.7 | 79.3 | 3 of 24 |
+| Aug 1–28 | 139.6 | 211.3 | 69.8 | 0 of 24 |
+| Nov 2–30 | 207.6 | 349.6 | 261.6 | 17 of 24 |
+| Nov 2–30, without official rows over 48 h | 185.3 | 292.7 | 261.6 | 19 of 24 |
+| Dec 5–12 | 46.8 | 72.2 | 65.9 | 22 of 24 |
+
+So the volunteer file fails for August, and since the API switch it matches the official "any part" figure closely in most areas. It never matches the raion average. **October can't be checked**, since there is no official data for it.
+
+**Choice (owner, Dec 13, 2026):**
+
+1. Official figures run to **Aug 28, 2026**, from the already pinned file. August is marked as a part month and left out of averages.
+2. A **separate volunteer table** covers September to November 2026, from the later commit: hours with any part of an area under alert, for 22 areas (without Donetsk and Dnipropetrovsk, besides Luhansk, Crimea and Sevastopol). Every row is flagged. It's never joined to the official figures.
+3. The official figures for September on wait for upstream's backfill (#28).
+
+Sept 1–4 in the volunteer table were read from a Telegram channel by the older method; they're kept, so September is a whole month.
 
 ### Strikes against alerts
 

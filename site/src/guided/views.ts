@@ -30,8 +30,8 @@ const allMonths = (classes: readonly ClassId[] = CLASS_IDS): Selection => ({
  */
 const chartHeight = (reserved = 0) => Math.min(560, Math.max(260, window.innerHeight - 580 - reserved));
 
-/** Every month of the alert data. */
-const allAlertMonths = () => ({ from: alertMonthly.months[0]!, to: alertMonthly.months.at(-1)! });
+/** Every whole month of the alert data. The stops were approved without a part month. */
+const allAlertMonths = () => ({ from: alertMonthly.wholeMonths[0]!, to: alertMonthly.wholeMonths.at(-1)! });
 
 function pointList(points: readonly Point[]): HTMLElement {
   const list = create("ul", "stop-points");

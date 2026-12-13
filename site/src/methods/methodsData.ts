@@ -57,6 +57,8 @@ export interface SourceFile {
 export interface Manifest {
   kaggle: { url: string; license: string; files: SourceFile[] };
   alerts: { url: string; license: string; commit: string; files: SourceFile[] };
+  /** The later commit, whose volunteer file has the months after August 2026 (#130). */
+  alerts_recent: { url: string; license: string; commit: string; files: SourceFile[] };
   weather: { url: string; license: string; files: SourceFile[] };
 }
 
@@ -67,7 +69,7 @@ const isHttps = (value: unknown) => typeof value === "string" && value.startsWit
 /** manifest.json: the raw files the committed tables were built from. */
 export function parseManifest(json: unknown): Manifest {
   const sources = (json as { sources?: Manifest } | null)?.sources;
-  for (const name of ["kaggle", "alerts", "weather"] as const) {
+  for (const name of ["kaggle", "alerts", "alerts_recent", "weather"] as const) {
     const source = sources?.[name];
     const fail = (what: string) => {
       throw new Error(`manifest.json: sources.${name} ${what}`);
@@ -80,7 +82,9 @@ export function parseManifest(json: unknown): Manifest {
       }
     }
   }
-  if (!/^[0-9a-f]{40}$/.test(sources!.alerts.commit)) throw new Error("manifest.json: needs the pinned alerts commit");
+  for (const { commit } of [sources!.alerts, sources!.alerts_recent]) {
+    if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("manifest.json: needs the pinned alerts commit");
+  }
   return sources!;
 }
 

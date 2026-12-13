@@ -5,6 +5,7 @@
  * No DOM or Vite imports here, so Node can test this file directly.
  */
 import type { Area } from "../buildData.ts";
+import { monthPeriod } from "../chart/flags.ts";
 
 export interface AlertMonth {
   /** ISO 3166-2 code. */
@@ -20,6 +21,8 @@ export interface AlertMonth {
   alert_end_assumed: boolean;
   alert_regions_excluded: boolean;
   alert_granularity_change: boolean;
+  /** The figures cover only the start of the month, up to the table's last day. */
+  alert_month_partial: boolean;
 }
 
 export interface AlertTable {
@@ -27,6 +30,10 @@ export interface AlertTable {
   months: string[];
   /** The daytime window, in Kyiv clock hours ("08:00"), every day of the week. */
   daytimeWindow: { from: string; to: string };
+  /** The months covered from their first day to their last. Averages use only these. */
+  wholeMonths: string[];
+  /** YYYY-MM-DD. */
+  lastDay: string;
   rows: AlertMonth[];
 }
 
@@ -65,7 +72,8 @@ function day(value: unknown, name: string): string {
 /** Requires exactly one row for every area in alert totals and every month, and none for the others. */
 export function parseAlertMonthly(json: unknown, areas: readonly Area[]): AlertTable {
   const table = (json ?? {}) as { first_day?: unknown; last_day?: unknown; rows?: unknown };
-  const months = monthsBetween(day(table.first_day, "first_day").slice(0, 7), day(table.last_day, "last_day").slice(0, 7));
+  const lastDay = day(table.last_day, "last_day");
+  const months = monthsBetween(day(table.first_day, "first_day").slice(0, 7), lastDay.slice(0, 7));
   if (!months.length || !Array.isArray(table.rows)) fail("needs rows and a first_day no later than last_day");
   const window = (json as { daytime_window?: { from?: unknown; to?: unknown } }).daytime_window;
   const clock = /^([01]\d|2[0-3]):00$/;
@@ -73,6 +81,7 @@ export function parseAlertMonthly(json: unknown, areas: readonly Area[]): AlertT
   if (typeof from !== "string" || typeof to !== "string" || !clock.test(from) || !clock.test(to) || from >= to) {
     fail("needs a daytime_window with from before to");
   }
+  const partial = monthPeriod(lastDay.slice(0, 7)).to === lastDay ? undefined : lastDay.slice(0, 7);
 
   const included = new Set(areas.filter((area) => area.inAlertTotals).map((area) => area.id));
   const seen = new Set<string>();
@@ -88,20 +97,27 @@ export function parseAlertMonthly(json: unknown, areas: readonly Area[]): AlertT
         fail(`${where}: ${column} must be a number of at least 0, got ${JSON.stringify(value)}`);
       }
     }
-    for (const column of ["alert_end_assumed", "alert_regions_excluded", "alert_granularity_change"] as const) {
+    const flags = ["alert_end_assumed", "alert_regions_excluded", "alert_granularity_change", "alert_month_partial"] as const;
+    for (const column of flags) {
       if (typeof row[column] !== "boolean") fail(`${where}: ${column} must be true or false`);
+    }
+    if (row.alert_month_partial !== (row.month === partial)) {
+      fail(`${where}: alert_month_partial doesn’t match last_day ${lastDay}`);
     }
     return row;
   });
   const expected = included.size * months.length;
   if (rows.length !== expected) fail(`expected ${expected} rows (every area and month), got ${rows.length}`);
 
-  return { months, daytimeWindow: { from, to }, rows };
+  return { months, wholeMonths: months.filter((month) => month !== partial), lastDay, daytimeWindow: { from, to }, rows };
 }
 
 /** One month across the country. */
 export interface NationalMonth
-  extends Pick<AlertMonth, "month" | "alert_end_assumed" | "alert_regions_excluded" | "alert_granularity_change"> {
+  extends Pick<
+    AlertMonth,
+    "month" | "alert_end_assumed" | "alert_regions_excluded" | "alert_granularity_change" | "alert_month_partial"
+  > {
   /** Mean over the areas in alert totals, each counted once. null outside the table's months, never 0. */
   hours: number | null;
   /** The same for the hours in the daytime window. */
@@ -117,12 +133,18 @@ export function nationalMonth(table: AlertTable, month: string): NationalMonth {
     alert_end_assumed: areas.some((row) => row.alert_end_assumed),
     alert_regions_excluded: areas.some((row) => row.alert_regions_excluded),
     alert_granularity_change: areas.some((row) => row.alert_granularity_change),
+    alert_month_partial: areas.some((row) => row.alert_month_partial),
   };
 }
 
 /** The table's months within the chosen range (both ends included). Can be empty. */
 export function monthsInRange(table: AlertTable, from: string, to: string): string[] {
   return table.months.filter((month) => month >= from && month <= to);
+}
+
+/** monthsInRange() without a part month, for averages. */
+export function wholeMonthsInRange(table: AlertTable, from: string, to: string): string[] {
+  return table.wholeMonths.filter((month) => month >= from && month <= to);
 }
 
 /** The month itself if it's offered; otherwise the nearest one. With no earlier choice, the latest. */
@@ -149,6 +171,7 @@ export function mapRows(table: AlertTable, areas: readonly Area[], month: string
           alert_end_assumed: false,
           alert_regions_excluded: true,
           alert_granularity_change: false,
+          alert_month_partial: false,
         };
       }
       const row = figures.get(id);

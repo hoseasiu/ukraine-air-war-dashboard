@@ -13,7 +13,7 @@ import { linkedMonths } from "../chart/monthLink.ts";
 import { monthBand } from "../chart/periodBandMarks.ts";
 import { RAION_BAND, RESTRICTED_BAND } from "../chart/periodBands.ts";
 import { plotTargets } from "../chart/plotTargets.ts";
-import { alertMonthly, monthlyTable, weaponClasses } from "../data.ts";
+import { alertMonthly, formatDate, monthlyTable, weaponClasses } from "../data.ts";
 import { alertLaunchHeadline } from "../summary/headlineText.ts";
 import { COMBINED_LAUNCH_FILL } from "../theme/areaStyles.ts";
 import { CLASS_IDS, type ClassId } from "../theme/classStyles.ts";
@@ -80,7 +80,8 @@ function draw(rows: readonly AlertLaunchRow[], width: number, classes: readonly 
   const fill = classes.length === 1 ? classFill(classes[0]!) : COMBINED_LAUNCH_FILL;
 
   const noLaunches = emptyPanel(rows.map((row) => row.launched), "No published launch counts for this selection");
-  const noHours = emptyPanel(rows.map((row) => row.hours), `No alert figures after ${formatMonth(lastAlert)}`);
+  const ended = `No official alert figures after ${formatDate(alertMonthly.lastDay)}`;
+  const noHours = emptyPanel(rows.map((row) => row.hours), ended);
 
   const launches = Plot.plot({
     ...shared,
@@ -119,7 +120,7 @@ function draw(rows: readonly AlertLaunchRow[], width: number, classes: readonly 
       ...noHours.marks,
       // The message in an empty panel already says it.
       ...(afterAlerts && !noHours.marks.length
-        ? monthMarker(months, afterAlerts, `No alert figures after ${formatMonth(lastAlert)}`, plotWidth)
+        ? monthMarker(months, afterAlerts, ended, plotWidth)
         : []),
     ],
   });
@@ -175,6 +176,9 @@ function methods(settings: AlertLaunchSettings, hasHours: boolean): HTMLElement 
       "A month with no published count has no bar, which doesn’t mean zero.",
     "Alert hours are the mean of the oblasts and Kyiv city in alert totals, each counted once. The oblast " +
       "filter doesn’t change them, because the launch figures aren’t broken down by oblast.",
+    `The two series are shown together only through ${formatDate(alertMonthly.lastDay)}. That month’s launches ` +
+      "cover all of it and its alert hours don’t. Volunteer figures for later months are measured differently, " +
+      "so they have their own chart and aren’t added here.",
   );
 }
 
@@ -186,7 +190,9 @@ export function alertsAndLaunches(settings: AlertLaunchSettings): HTMLElement {
   return chartFrame<AlertLaunchRow>({
     title: `Launches and alert hours by month (launches: ${chosen})`,
     headline: alertLaunchHeadline(rows),
-    subtitle: "Reported launches above mean alert hours. Side by side doesn’t show that one caused the other.",
+    subtitle:
+      `Reported launches above mean official alert hours, which end ${formatDate(alertMonthly.lastDay)}. ` +
+      "Side by side doesn’t show that one caused the other.",
     howToRead:
       "The top panel shows launches reported across the country, and the bottom panel the hours under air-raid " +
       "alert in the same month for the average area. The panels have separate scales, so compare when each " +

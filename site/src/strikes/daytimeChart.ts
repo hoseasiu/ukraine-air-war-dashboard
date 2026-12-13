@@ -50,7 +50,7 @@ function draw(rows: readonly DaytimeRow[], width: number, classes: readonly Clas
   const afterAlerts = months.find((month) => month > lastAlert);
   const noHours = rows.every((row) => row.daytime_hours === null);
   const noLaunches = rows.every((row) => row.launched === null);
-  const endText = `No alert figures after ${formatMonth(lastAlert)}`;
+  const endText = `No official alert figures after ${formatDate(alertMonthly.lastDay)}`;
 
   const launches = Plot.plot({
     ...plotDefaults,

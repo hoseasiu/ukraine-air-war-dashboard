@@ -13,7 +13,7 @@ With the two Kaggle files in `raw/` (below), run this from the repo root. It wor
 uv run python -m pipeline
 ```
 
-It downloads the alert and [weather](#weather-era5-through-open-meteo) files if they're missing, checks the inputs and writes `processed/manifest.json` (snapshot date, plus each raw file's row count, size and SHA-256), `processed/build_info.json`, the two [alert tables](#alert-tables), the [strike tables](#strike-tables) and the [night conditions](#night-conditions). The same inputs give the same bytes, so after a rebuild `git diff data/processed` shows what changed.
+It downloads the alert and [weather](#weather-era5-through-open-meteo) files if they're missing, checks the inputs and writes `processed/manifest.json` (snapshot date, plus each raw file's row count, size and SHA-256), `processed/build_info.json`, the [alert tables](#alert-tables) and the [strike tables](#strike-tables) and the [night conditions](#night-conditions). The same inputs give the same bytes, so after a rebuild `git diff data/processed` shows what changed.
 
 The build ends by printing a **summary report**: the headline numbers (with those for guided stop 1), launches by class, each year's massive-night bar, how the raw rows were used and the size of the site's data. It's for checking. Nothing reads it, so don't type its numbers into the site. Its all-class share reported destroyed stops at July 31, 2026 ([owner's decision](../docs/plan.md#11-decisions)).
 
@@ -29,13 +29,13 @@ See [processed/LICENSE.md](processed/LICENSE.md) for the license of those files.
 
 ## Alert tables
 
-Built by [pipeline/alerts.py](../pipeline/alerts.py) from `official_data_en.csv` alone, with the [roll-up rule](../docs/data-audit.md#roll-up-rule). They cover **April 1, 2022 through July 31, 2026**, in **Kyiv time** (`Europe/Kyiv`; the source is UTC). So a day has 23 or 25 hours when the clocks change.
+Built by [pipeline/alerts.py](../pipeline/alerts.py) from `official_data_en.csv` alone, with the [roll-up rule](../docs/data-audit.md#roll-up-rule). They cover **April 1, 2022 through Aug 28, 2026**, in **Kyiv time** (`Europe/Kyiv`; the source is UTC). So a day has 23 or 25 hours when the clocks change.
 
 Both files start with the source commit, `time_zone`, `first_day`, `last_day`, the 24 `areas` and the `excluded_areas` with reasons. **Excluded areas have no figures. Show them as excluded, never as zero.** Within the window, a 0 means the file lists no alert counted by the rule. It can't show that no alert was missed.
 
 ### `alert_hours_monthly.json`
 
-One object per area and month in `rows` (24 × 52).
+One object per area and month in `rows` (24 × 53).
 
 | Column | Meaning |
 |---|---|
@@ -47,6 +47,7 @@ One object per area and month in `rows` (24 × 52).
 | `alert_end_assumed` | A row used here **may** have an assumed end (below). |
 | `alert_regions_excluded` | Always true: the table leaves out Luhansk, Crimea and Sevastopol. |
 | `alert_granularity_change` | True from January 2025, when the switch to raion alerts began phasing in (main step November 2025). |
+| `alert_month_partial` | True for August 2026, which counts Aug 1 to 28 only because the file is largely missing from Aug 29. **Leave it out of averages.** |
 
 The three flag names are the site's [chart-frame row flags](../site/src/chart/flags.ts).
 
@@ -59,6 +60,18 @@ The three flag names are the site's [chart-frame row flags](../site/src/chart/fl
 For the calendar view, stored as series to keep it small. `hours` maps each area to one number per day, in order from `first_day` to `last_day` (hours, average per raion). `flags` holds `alert_regions_excluded`, `alert_granularity_change_from` (a date) and `alert_end_assumed_days` (for each area, the flagged dates). A chart that builds rows from this file should set the three row flags from these.
 
 Hours are rounded to 0.01, so a month's daily values can differ slightly from its monthly total.
+
+### `alert_volunteer_monthly.json`
+
+Built by [pipeline/alerts_volunteer.py](../pipeline/alerts_volunteer.py) from the volunteer file at the later commit, for **September through November 2026**, in Kyiv time ([why](../docs/data-audit.md#alerts-after-july-2026)). **It's a different measure from the tables above. Never join, add or compare them.** The header has the source commit, `areas` and `excluded_areas` with reasons; Donetsk and Dnipropetrovsk are excluded too.
+
+| Column | Meaning |
+|---|---|
+| `oblast`, `month` | As above. One row per area and month. |
+| `hours` | Hours when **any part** of the area was under alert, yellow or red. |
+| `source` | Always `volunteer`. |
+| `alert_end_assumed` | A row used has `naive=True`, so its end is assumed. |
+| `alert_regions_excluded`, `alert_volunteer_any_part` | Always true. They're the site's flag names. |
 
 ## Strike tables
 
@@ -161,7 +174,14 @@ Audited at commit `1a349789e45d63a19c8faf46d0e5877cbb36ac8b` (Nov 25, 2026; #2).
 | `official_data_en.csv` | 299,275 | `b396f87696243069eec0219880e87dcd642b20beb0a7bae0d0e1f61e1ed20ec4` |
 | `volunteer_data_en.csv` | 124,468 | `c67fb71a19c69e690d4921fd5edc8338892bcf4a5a6b6a23836e600bf2a5f454` |
 
-**Setup:** no login needed. The build downloads both files from that commit if they're missing, or fetch them alone:
+A later commit, `b5a9eb9d294c643e7bef2f5198eafbd84f1b33f5` (Dec 13, 2026), is pinned too, apart so the tables and audit above don't move (#130). Its two English files are saved in `raw/recent/`. The build uses only the volunteer file; [the audit](../docs/data-audit.md#alerts-after-july-2026) also reads the official one.
+
+| File in `raw/recent/` | SHA-256 |
+|---|---|
+| `official_data_en.csv` | `834de6a6721e56d178e7a22c6b0fe752e160b7939694694df666b530646e3922` |
+| `volunteer_data_en.csv` | `0645be63b545e93e9be9308b859b49596c6d02f2432eb988e62719fb3cf528e0` |
+
+**Setup:** no login needed. The build downloads all four files from those commits if they're missing, or fetch them alone:
 
 ```powershell
 uv run python -m pipeline fetch

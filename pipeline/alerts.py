@@ -30,10 +30,13 @@ TIME_ZONE = "Europe/Kyiv"
 KYIV = ZoneInfo(TIME_ZONE)
 UTC_EPOCH = pd.Timestamp(0, tz="UTC")
 
-# Both ends included, and both decided by the owner: figures end at July 2026 (#2) and
-# start in April 2022, the official file's first whole month (#8).
+# Both ends included, and both decided by the owner: figures start in April 2022, the
+# official file's first whole month (#8), and end on Aug 28, 2026 (#130). The file is
+# largely missing from Aug 29, so August is a part month and is marked as one.
 FIRST_DAY = date(2022, 4, 1)
-LAST_DAY = date(2026, 7, 31)
+LAST_DAY = date(2026, 8, 28)
+# The end of the last whole month. The strikes-against-alerts audit stops here (#95).
+LAST_WHOLE_MONTH_DAY = date(2026, 7, 31)
 
 # The daytime window, in Kyiv clock hours, every day of the week: roughly working
 # and school hours. The owner approved it on #129.
@@ -277,10 +280,12 @@ def _header(table, gazetteer, source, first_day, last_day):
 def build_tables(official, gazetteer, source, first_day=FIRST_DAY, last_day=LAST_DAY):
     """Return (alert_hours_monthly, alert_daily) as JSON-ready dicts.
 
-    Excluded areas have no figures at all. They're listed, never shown as zero.
+    Excluded areas have no figures at all. They're listed, never shown as zero. The
+    window starts on a month's first day. If it ends before a month does, that month's
+    rows have `alert_month_partial` set and count only the days inside the window.
     """
-    if (first_day.day, (last_day + timedelta(days=1)).day) != (1, 1):
-        raise ValueError("The window must be whole months.")
+    if first_day.day != 1:
+        raise ValueError("The window must start on the first of a month.")
     frame = prepare(official, gazetteer)
     check_raions(frame, gazetteer)
     check_coverage(frame, first_day, last_day)
@@ -290,6 +295,7 @@ def build_tables(official, gazetteer, source, first_day=FIRST_DAY, last_day=LAST
     month_days = {}
     for index, day in enumerate(dates):
         month_days.setdefault(day.isoformat()[:7], []).append(index)
+    partial = None if (last_day + timedelta(days=1)).day == 1 else last_day.isoformat()[:7]
 
     rows, hours, assumed_days = [], {}, {}
     for iso, (units, seconds, starts, assumed, daytime) in rolled.items():
@@ -306,6 +312,7 @@ def build_tables(official, gazetteer, source, first_day=FIRST_DAY, last_day=LAST
                 "alert_end_assumed": any(assumed[i] for i in indexes),
                 "alert_regions_excluded": True,
                 "alert_granularity_change": dates[indexes[0]] >= GRANULARITY_CHANGE_FROM,
+                "alert_month_partial": month == partial,
             })
 
     monthly = {

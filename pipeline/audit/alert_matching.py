@@ -26,7 +26,7 @@ from pipeline.alerts import (  # noqa: E402
     ASSUMED_LENGTH_SECONDS,
     FIRST_DAY,
     KYIV,
-    LAST_DAY,
+    LAST_WHOLE_MONTH_DAY,
     OFFICIAL,
     TIME_ZONE,
     merge,
@@ -50,6 +50,8 @@ from pipeline.strikes import (  # noqa: E402
 from pipeline.weapon_classes import load_weapon_classes  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
+# The comparison stops at the last whole month of alert figures.
+LAST_DAY = LAST_WHOLE_MONTH_DAY
 FLIGHT_TIMES = ROOT / "data" / "processed" / "launch_flight_times.json"
 # Areas whose alert lengths are printed: the three the site compares by default,
 # which are the owner's choice (#22), as ISO codes.

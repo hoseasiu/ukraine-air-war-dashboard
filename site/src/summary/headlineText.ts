@@ -233,7 +233,9 @@ export function mapHeadline(rows: readonly MapRow[]): string | undefined {
  * With several areas, the one that was highest in the most months (a tied month
  * counts for none). With one, its range.
  */
-export function comparisonHeadline(rows: readonly ComparisonRow[]): string | undefined {
+export function comparisonHeadline(all: readonly ComparisonRow[]): string | undefined {
+  // A part month would look like a low.
+  const rows = all.filter((row) => !row.alert_month_partial);
   const names = [...new Set(rows.map((row) => row.name))];
   const [only] = names;
   if (only === undefined) return undefined;
@@ -261,7 +263,7 @@ export function comparisonHeadline(rows: readonly ComparisonRow[]): string | und
 
 export function alertLaunchHeadline(rows: readonly AlertLaunchRow[]): string | undefined {
   const launches = highest(rows, (row) => row.launched);
-  const hours = highest(rows, (row) => row.hours);
+  const hours = highest(rows, (row) => (row.alert_month_partial ? null : row.hours));
   const parts = [
     launches && `most reported launches in ${month(launches.month)} (${whole.format(launches.launched!)})`,
     hours && `most mean alert hours in ${month(hours.month)} (${whole.format(hours.hours!)})`,

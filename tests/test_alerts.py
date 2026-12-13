@@ -188,6 +188,19 @@ def test_a_whole_dst_day_has_its_real_length(spring_or_autumn, length):
 
 # ---- flags and exclusions ----
 
+def test_a_window_ending_inside_a_month_marks_that_month():
+    monthly, daily = tables(
+        [row("2024-04-03 10:00", "2024-04-03 12:00", raion="North"),
+         row("2024-04-20 10:00", "2024-04-20 12:00", raion="North")],
+        date(2024, 3, 1), date(2024, 4, 10),
+    )
+    assert month(monthly, OBLAST, "2024-03")["alert_month_partial"] is False
+    april = month(monthly, OBLAST, "2024-04")
+    # Only the first of the two alerts is inside the window.
+    assert (april["alert_month_partial"], april["hours"]) == (True, 1.0)
+    assert len(daily["hours"][OBLAST]) == 41
+
+
 def test_excluded_area_has_no_figures_and_is_listed():
     monthly, daily = tables([row("2024-03-05 10:00", "2024-03-05 12:00", oblast="Excluded")])
     assert OUT not in daily["hours"]
@@ -296,6 +309,10 @@ def day_hours(when):
     return (midnight(when + timedelta(days=1)) - midnight(when)) / 3600
 
 
+def month_is_partial(month):
+    return month == LAST_DAY.isoformat()[:7] and (LAST_DAY + timedelta(days=1)).day != 1
+
+
 def all_days():
     return [FIRST_DAY + timedelta(days=n) for n in range((LAST_DAY - FIRST_DAY).days + 1)]
 
@@ -338,5 +355,6 @@ def test_committed_monthly_table_is_complete_and_matches_daily():
         )
         assert r["alert_regions_excluded"] is True
         assert r["alert_granularity_change"] == (r["month"] >= "2025-01")
+        assert r["alert_month_partial"] == month_is_partial(r["month"])
     for days_flagged in assumed.values():
         assert all(a < b for a, b in pairwise(days_flagged))

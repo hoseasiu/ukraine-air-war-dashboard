@@ -9,6 +9,9 @@ import pytest
 
 from pipeline import __main__ as cli
 from pipeline.alerts import FIRST_DAY, LAST_DAY
+from pipeline.alerts_volunteer import FIRST_DAY as VOLUNTEER_FIRST
+from pipeline.alerts_volunteer import LAST_DAY as VOLUNTEER_LAST
+from pipeline.alerts_volunteer import RECENT_VOLUNTEER
 from pipeline.budget import BUDGET_BYTES
 from pipeline.build import build
 from pipeline.columns import COLUMNS, read_raw
@@ -53,6 +56,20 @@ def raw(tmp_path):
         }
         for day in (FIRST_DAY - timedelta(days=17), "2024-05-05", LAST_DAY + timedelta(days=2))
     ])
+    # The later commit's files: a made-up alert before, during and after its window.
+    recent = folder / "recent"
+    recent.mkdir()
+    write_csv(recent / "volunteer_data_en.csv", list(COLUMNS[RECENT_VOLUNTEER]), [
+        {
+            "region": "Testova", "naive": "False",
+            "started_at": f"{day} 10:00:00+00:00", "finished_at": f"{day} 11:30:00+00:00",
+        }
+        for day in (
+            VOLUNTEER_FIRST - timedelta(days=5), "2026-09-05", "2026-10-05", "2026-11-05",
+            VOLUNTEER_LAST + timedelta(days=2),
+        )
+    ])
+    write_csv(recent / "official_data_en.csv", ["oblast"])
     return folder
 
 
@@ -101,13 +118,18 @@ def checksums(folder):
     return {name: digest(folder / name) for name in ALERTS}
 
 
+def recent_checksums(folder):
+    return {name: digest(folder / "recent" / name) for name in ALERTS if
+            (folder / "recent" / name).is_file()}
+
+
 def no_network(url, destination):
     raise AssertionError(f"unexpected download of {url}")
 
 
 def test_build_writes_manifest_and_snapshot_date(raw, reference, tmp_path):
     out = tmp_path / "processed"
-    build(raw, out, checksums(raw), reference, fake_weather)
+    build(raw, out, checksums(raw), reference, recent_checksums(raw), fake_weather)
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["snapshot_date"] == "2030-03-04"
     assert json.loads((out / "build_info.json").read_text()) == {"snapshot_date": "2030-03-04"}
@@ -122,14 +144,14 @@ def test_build_writes_manifest_and_snapshot_date(raw, reference, tmp_path):
 
 def test_build_is_reproducible(raw, reference, tmp_path):
     out = tmp_path / "processed"
-    build(raw, out, checksums(raw), reference, fake_weather)
+    build(raw, out, checksums(raw), reference, recent_checksums(raw), fake_weather)
     first = {p.name: p.read_bytes() for p in out.iterdir()}
     assert {
         "alert_hours_monthly.json", "alert_daily.json", "nights.json",
         "monthly_by_class.json", "strike_reconciliation.json",
-        "launch_flight_times.json", "night_conditions.json",
+        "launch_flight_times.json", "alert_volunteer_monthly.json", "night_conditions.json",
     } <= set(first)
-    build(raw, out, checksums(raw), reference, fake_weather)
+    build(raw, out, checksums(raw), reference, recent_checksums(raw), fake_weather)
     assert {p.name: p.read_bytes() for p in out.iterdir()} == first
     assert all(b"\r" not in content for content in first.values())
 
@@ -137,14 +159,20 @@ def test_build_is_reproducible(raw, reference, tmp_path):
 def test_bad_alerts_leave_no_outputs(raw, reference, tmp_path):
     write_csv(raw / ALERTS[0], list(COLUMNS[ALERTS[0]]), [{}])
     with pytest.raises(PipelineError):
-        build(raw, tmp_path / "processed", checksums(raw), reference, fake_weather)
+        build(
+            raw, tmp_path / "processed", checksums(raw), reference,
+            recent_checksums(raw), fake_weather,
+        )
     assert not (tmp_path / "processed").exists()
 
 
 def test_unmapped_model_fails_the_build_and_leaves_no_outputs(raw, reference, tmp_path):
     write_csv(reference / "model_classes.csv", ["model", "class"])
     with pytest.raises(PipelineError, match="no class in model_classes.csv"):
-        build(raw, tmp_path / "processed", checksums(raw), reference, fake_weather)
+        build(
+            raw, tmp_path / "processed", checksums(raw), reference,
+            recent_checksums(raw), fake_weather,
+        )
     assert not (tmp_path / "processed").exists()
 
 
@@ -158,7 +186,10 @@ def test_unmapped_launch_place_fails_the_build_and_leaves_no_outputs(raw, refere
         "precision": "unplaced", "origin_use": "none", "note": "made up",
     }])
     with pytest.raises(PipelineError, match=r"no row for launch_place token\(s\) \['Nowhere'\]"):
-        build(raw, tmp_path / "processed", checksums(raw), reference, fake_weather)
+        build(
+            raw, tmp_path / "processed", checksums(raw), reference,
+            recent_checksums(raw), fake_weather,
+        )
     assert not (tmp_path / "processed").exists()
 
 
@@ -166,7 +197,7 @@ def test_unmapped_launch_place_fails_the_build_and_leaves_no_outputs(raw, refere
 def test_missing_kaggle_file_is_a_clear_error(raw, tmp_path, name):
     (raw / name).unlink()
     with pytest.raises(PipelineError, match=f"Missing Kaggle.*{name}"):
-        build(raw, tmp_path / "processed", checksums(raw))
+        build(raw, tmp_path / "processed", checksums(raw), recent_checksums=recent_checksums(raw))
     assert not (tmp_path / "processed").exists()
 
 
@@ -184,7 +215,7 @@ def test_cli_reports_missing_kaggle_files_without_a_traceback(tmp_path, monkeypa
 def test_bad_time_end_fails(raw, tmp_path, value):
     write_csv(raw / KAGGLE_DAILY, list(COLUMNS[KAGGLE_DAILY]), [{"time_end": value}])
     with pytest.raises(PipelineError, match="time_end"):
-        build(raw, tmp_path / "processed", checksums(raw))
+        build(raw, tmp_path / "processed", checksums(raw), recent_checksums=recent_checksums(raw))
 
 
 @pytest.mark.parametrize("change", ["missing", "extra"])
@@ -245,7 +276,10 @@ def test_failed_download_leaves_nothing_behind(tmp_path, fails):
 
 
 def test_build_ends_with_the_summary_report(raw, reference, tmp_path, capsys):
-    build(raw, tmp_path / "processed", checksums(raw), reference, fake_weather)
+    build(
+        raw, tmp_path / "processed", checksums(raw), reference,
+        recent_checksums(raw), fake_weather,
+    )
     printed = capsys.readouterr().out
     assert printed.index("Wrote strike_reconciliation.json") < printed.index("Summary report")
     assert "Guided stop 1" in printed
@@ -255,5 +289,8 @@ def test_build_ends_with_the_summary_report(raw, reference, tmp_path, capsys):
 def test_data_over_budget_fails_the_build_and_leaves_no_outputs(raw, reference, tmp_path):
     (reference / "annotations.csv").write_bytes(b"x" * BUDGET_BYTES)
     with pytest.raises(PipelineError, match="budget"):
-        build(raw, tmp_path / "processed", checksums(raw), reference, fake_weather)
+        build(
+            raw, tmp_path / "processed", checksums(raw), reference,
+            recent_checksums(raw), fake_weather,
+        )
     assert not (tmp_path / "processed").exists()
