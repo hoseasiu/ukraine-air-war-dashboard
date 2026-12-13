@@ -218,11 +218,20 @@ nav .nav-primary a[aria-current="page"] {
   }
 }
 
-/* Forced colors drop fills, so give the current tab a heavier frame. */
+/*
+ * Forced colors drop fills and paint even transparent borders. So the other tabs'
+ * borders take the background color, and only the current tab has a frame.
+ */
 @media (forced-colors: active) {
+  .nav-tabs a,
+  body:has(.guided) .nav-tabs a {
+    border-color: Canvas;
+  }
+
   .nav-tabs a[aria-current="page"] {
+    border-color: CanvasText;
     border-width: 2px 2px 0;
-    border-top-width: 4px;
+    border-top-width: 6px;
   }
 }
 

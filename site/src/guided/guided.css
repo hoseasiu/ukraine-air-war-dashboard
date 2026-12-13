@@ -157,7 +157,9 @@ body:has(.guided) nav .nav-primary a {
   }
 
   body:has(.guided) .preview-note {
+    order: 1;
     width: 100%;
+    margin-bottom: 0.25rem;
   }
 
   body:has(.guided) .masthead {
