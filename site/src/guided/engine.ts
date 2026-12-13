@@ -31,7 +31,8 @@ export function parseStopHash(hash: string): number | null {
 /** True if the focused element needs this key for itself. */
 function keyBelongsToTarget(target: EventTarget | null, key: string): boolean {
   if (!(target instanceof Element)) return false;
-  if (target.closest("input, select, textarea, [contenteditable]:not([contenteditable='false']), [role='slider']")) {
+  // The keys in a modal dialog, such as the shortcut sheet, mustn't step the stop behind it.
+  if (target.closest("dialog, input, select, textarea, [contenteditable]:not([contenteditable='false']), [role='slider']")) {
     return true;
   }
   // Left and right scroll a wide table, but only if it has somewhere to scroll.
