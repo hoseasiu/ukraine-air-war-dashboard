@@ -24,6 +24,7 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 - **Daytime reports chart** (#129): the owner approved the note, the chart’s wording, its Data & Methods text and the 08:00 to 18:00 alert window. Changing any of them needs their review again.
 - **Volunteer alert chart and August flag** (#130): the owner approved the two new badges, the volunteer chart’s wording, the Data & Methods text and changelog entry, the Alerts tab notes, and the daytime chart’s new end marker. Changing any of them needs their review again.
 - **Weather and moonlight chart** (#131): the owner approved the chart, its groups and wording, its Data & Methods text, the 18:00 to 09:00 window and the near-freezing rule. Changing any of them needs their review again.
+- **Keyboard shortcut sheet** (#100): the owner approved its wording, the footer button and the checkbox. Changing any of them needs their review again. A new key handler may add a line, which is a draft until they approve it.
 - **Comparison oblasts** (#22): the owner picked the three in `DEFAULT_COMPARISON`. Changing them needs their review.
 - **Data & Methods:** its “don't cite it yet” sentence goes when the preview note does (#27).
 

@@ -11,6 +11,7 @@ import {
 } from "./filters/state.ts";
 import { createGuidedMode, FIRST_STOP_HASH, parseStopHash } from "./guided/engine.ts";
 import { PAGES, type Page } from "./pages.ts";
+import { installShortcutSheet } from "./shortcuts/shortcutSheet.ts";
 import { installPatterns } from "./theme/marks.ts";
 import { primerCard, primerHash } from "./weapons/weaponData.ts";
 import { SITE_CONFIG } from "./siteConfig.ts";
@@ -87,18 +88,25 @@ function markCurrent(current: HTMLAnchorElement): void {
 }
 
 /**
- * On narrow screens the tabs scroll sideways (styles.css). Keeps the current one in view,
- * without scrolling the page.
+ * On narrow screens the tabs scroll sideways (styles.css). Brings one fully into view,
+ * clear of the faded right edge, without scrolling the page. The browser does this on
+ * focus only for a tab that is wholly out of sight.
  */
-function showCurrentTab(): void {
-  const current = navTabs.querySelector<HTMLElement>("[aria-current]");
-  if (!current) return;
+function showTab(link: Element): void {
   const strip = navTabs.getBoundingClientRect();
-  const tab = current.getBoundingClientRect();
-  if (tab.left < strip.left || tab.right > strip.right) {
+  const tab = link.getBoundingClientRect();
+  const fade = parseFloat(getComputedStyle(navTabs).getPropertyValue("--space-4"));
+  if (tab.left < strip.left || tab.right > strip.right - fade) {
     navTabs.scrollLeft += tab.left - strip.left - (strip.width - tab.width) / 2;
   }
 }
+
+function showCurrentTab(): void {
+  const current = navTabs.querySelector("[aria-current]");
+  if (current) showTab(current);
+}
+
+navTabs.addEventListener("focusin", (event) => showTab(event.target as Element));
 
 // The font changes the tabs' widths when it arrives.
 void document.fonts.ready.then(showCurrentTab);
@@ -169,6 +177,9 @@ element("skip-link").addEventListener("click", (event) => {
   event.preventDefault();
   main.focus();
 });
+
+// Before the router's listener, so the sheet has closed when the new page takes focus.
+installShortcutSheet(document.querySelector("footer")!);
 
 window.addEventListener("hashchange", () => {
   const wasGuided = main.querySelector(".guided") !== null;
