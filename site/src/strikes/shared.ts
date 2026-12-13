@@ -3,6 +3,8 @@ import { formatMonth } from "../chart/chartFrame.ts";
 import type { ChartSource } from "../chart/sourceData.ts";
 import { formatDate, nightTable, weaponClasses } from "../data.ts";
 import type { ClassId } from "../theme/classStyles.ts";
+import { ordinal } from "./massive.ts";
+import type { NightTable } from "./strikeData.ts";
 import { svgElement } from "../theme/marks.ts";
 import "./strikes.css";
 
@@ -64,13 +66,33 @@ export function strikeSource(): ChartSource {
 export const MASSIVE_DEFINITION =
   "A massive night had more weapons launched than 95% of the attack nights in the same calendar year.";
 
+const percentileOf = (table: NightTable) => Math.round(table.quantile * 100);
+const isPublished = (table: NightTable) => table.quantile === nightTable.quantile;
+
+/** The definition as `table` applies it, which differs where the reader has moved the percentile. */
+export function massiveDefinition(table: NightTable): string {
+  if (isPublished(table)) return MASSIVE_DEFINITION;
+  return (
+    `With your setting, a massive night had more weapons launched than ${percentileOf(table)}% of the attack ` +
+    `nights in the same calendar year. The published definition uses ${percentileOf(nightTable)}%.`
+  );
+}
+
+/** For a chart's subtitle, so a screenshot of a changed setting says so. "" at the published one. */
+export function settingNote(table: NightTable): string {
+  return isPublished(table)
+    ? ""
+    : ` Your setting: massive is the ${ordinal(percentileOf(table))} percentile, not the published ` +
+        `${ordinal(percentileOf(nightTable))}.`;
+}
+
 /** The massive bars for these dates' years, to show wherever "massive" appears (data audit). */
-export function yearBars(dates: readonly string[]): string {
+export function yearBars(dates: readonly string[], table: NightTable = nightTable): string {
   const shown = new Set(dates.map((date) => Number(date.slice(0, 4))));
-  const bars = nightTable.years
+  const bars = table.years
     .filter((year) => shown.has(year.year))
     .map((year) => `${year.year}: ${barText(year.massive_above)}`);
-  return bars.length ? `Massive means more weapons than that year’s bar (${bars.join("; ")}).` : "";
+  return bars.length ? `Massive means more weapons than that year’s bar (${bars.join("; ")}).${settingNote(table)}` : "";
 }
 
 /** Why figures for nights before the restriction can still carry its badge. */

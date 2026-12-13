@@ -51,6 +51,14 @@ export const TRACES: readonly Trace[] = [
     code: ["site/src/strikes/strikeData.ts", "pipeline/strikes.py"],
   },
   {
+    figure: "Daytime reports and daytime alert hours by month",
+    shownOn: "Tab A",
+    method:
+      "Published launches, and report entries, in daytime reports of the classes shown, with the entries that give no time of day. Below them, each month’s alert hours inside the daytime window, as a mean over areas.",
+    tables: ["monthly_by_class.json", "alert_hours_monthly.json"],
+    code: ["pipeline/strikes.py", "pipeline/alerts.py", "site/src/strikes/daytimeData.ts"],
+  },
+  {
     figure: "Salvo sizes by year, with each year’s median, largest night and massive bar",
     shownOn: "Tab A; stop 4",
     method: "A night’s size is its published launches in the classes shown. Nights are counted in bins of sizes.",
@@ -64,6 +72,22 @@ export const TRACES: readonly Trace[] = [
       "Night sizes by date; the median size and number of massive nights for each weekday; days from one massive night to the next.",
     tables: ["nights.json"],
     code: ["site/src/strikes/strikeData.ts", "site/src/strikes/rhythm.ts"],
+  },
+  {
+    figure: "Days since the previous massive night against night size",
+    shownOn: "Tab A",
+    method:
+      "Each massive night after the first: the days from the massive night before it, and its published launches in all counted classes.",
+    tables: ["nights.json"],
+    code: ["site/src/strikes/strikeData.ts", "site/src/strikes/gapSizeChart.ts"],
+  },
+  {
+    figure: "Massive bars and intercept rates at other definition settings, and the readings tried at them",
+    shownOn: "Tabs A and B; Data & Methods",
+    method:
+      "The same arithmetic as the published figures, done again in the browser: the chosen percentile of each year’s night sizes, or the pipeline’s monthly rates with another minimum number of launches.",
+    tables: ["nights.json", "monthly_by_class.json"],
+    code: ["site/src/strikes/massive.ts", "site/src/defense/defenseData.ts", "site/src/methods/robustness.ts"],
   },
   {
     figure: "One night by class, its launch areas and its place in the year",

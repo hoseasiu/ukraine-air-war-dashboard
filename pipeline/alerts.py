@@ -9,6 +9,9 @@ The roll-up rule is the one the owner accepted on #2 (docs/data-audit.md#roll-up
 5. The area's figure is the mean over its raions. An area with no raions is one unit.
 6. Split at midnight, Kyiv time, to assign days and months.
 
+The monthly table also gives the part of those hours that falls in the daytime
+window below (#129).
+
 Only the official file is used. Intervals are whole seconds since the Unix epoch,
 and raion totals are added as integers and divided once at the end, so rounding
 can't push a day past its own length.
@@ -34,6 +37,10 @@ FIRST_DAY = date(2022, 4, 1)
 LAST_DAY = date(2026, 8, 28)
 # The end of the last whole month. The strikes-against-alerts audit stops here (#95).
 LAST_WHOLE_MONTH_DAY = date(2026, 7, 31)
+
+# The daytime window, in Kyiv clock hours, every day of the week: roughly working
+# and school hours. The owner approved it on #129.
+DAYTIME_FROM_HOUR, DAYTIME_TO_HOUR = 8, 18
 
 # The raion switch phased in during 2025. Keep in step with
 # ALERT_GRANULARITY_CHANGE_FROM in site/src/chart/flags.ts (a test checks it).
@@ -171,6 +178,27 @@ def seconds_by_day(intervals, edges):
             index += 1
 
 
+def daytime_window(day):
+    """(start, end) of a day's daytime window, in epoch seconds."""
+    return tuple(
+        int(datetime(day.year, day.month, day.day, hour, tzinfo=KYIV).timestamp())
+        for hour in (DAYTIME_FROM_HOUR, DAYTIME_TO_HOUR)
+    )
+
+
+def seconds_in_windows(intervals, windows):
+    """Seconds of the intervals inside each window. Windows are sorted and don't overlap."""
+    ends = [end for _, end in windows]
+    totals = [0] * len(windows)
+    for start, end in intervals:
+        index = bisect_right(ends, start)
+        while index < len(windows) and windows[index][0] < end:
+            window_start, window_end = windows[index]
+            totals[index] += max(0, min(end, window_end) - max(start, window_start))
+            index += 1
+    return totals
+
+
 # ---- the roll-up ----
 
 def _pairs(rows):
@@ -191,15 +219,18 @@ def units_of(rows, raions):
     ] or [whole]
 
 
-def _one_area(rows, raions, edges):
+def _one_area(rows, raions, edges, windows):
     """Per day: seconds and alert starts summed over raions, and the assumed-end mark."""
     days = len(edges) - 1
     seconds, starts, assumed = [0] * days, [0] * days, [False] * days
+    daytime = [0] * days
     units = units_of(rows, raions)
     for unit in units:
         union = merge(_pairs(unit))
         for index, value in seconds_by_day(union, edges):
             seconds[index] += value
+        for index, value in enumerate(seconds_in_windows(union, windows)):
+            daytime[index] += value
         # An alert belongs to the day it started, even if it runs past midnight.
         for start, _ in union:
             if edges[0] <= start < edges[-1]:
@@ -207,13 +238,14 @@ def _one_area(rows, raions, edges):
         hour_long = unit[unit["end"] - unit["start"] == ASSUMED_LENGTH_SECONDS]
         for index, _ in seconds_by_day(_pairs(hour_long), edges):
             assumed[index] = True
-    return len(units), seconds, starts, assumed
+    return len(units), seconds, starts, assumed, daytime
 
 
 def roll_up(frame, gazetteer, first_day=FIRST_DAY, last_day=LAST_DAY):
-    """{ISO code: (units, seconds, starts, assumed)} for every area in alert totals."""
+    """{ISO code: (units, seconds, starts, assumed, daytime)} for every area in alert totals."""
     days = (last_day - first_day).days + 1
     edges = [midnight(first_day + timedelta(days=n)) for n in range(days + 1)]
+    windows = [daytime_window(first_day + timedelta(days=n)) for n in range(days)]
     by_area = dict(tuple(frame.groupby("iso")))
     result = {}
     for iso, area in sorted(gazetteer.areas.items()):
@@ -223,7 +255,7 @@ def roll_up(frame, gazetteer, first_day=FIRST_DAY, last_day=LAST_DAY):
             raise PipelineError(
                 f"{OFFICIAL} has no rows for {area.name}, which is in alert totals."
             )
-        result[iso] = _one_area(by_area[iso], gazetteer.raions.get(iso, ()), edges)
+        result[iso] = _one_area(by_area[iso], gazetteer.raions.get(iso, ()), edges, windows)
     return result
 
 
@@ -266,7 +298,7 @@ def build_tables(official, gazetteer, source, first_day=FIRST_DAY, last_day=LAST
     partial = None if (last_day + timedelta(days=1)).day == 1 else last_day.isoformat()[:7]
 
     rows, hours, assumed_days = [], {}, {}
-    for iso, (units, seconds, starts, assumed) in rolled.items():
+    for iso, (units, seconds, starts, assumed, daytime) in rolled.items():
         per_hour = units * 3600
         hours[iso] = [round(value / per_hour, 2) for value in seconds]
         assumed_days[iso] = [d.isoformat() for d, flag in zip(dates, assumed, strict=True) if flag]
@@ -275,6 +307,7 @@ def build_tables(official, gazetteer, source, first_day=FIRST_DAY, last_day=LAST
                 "oblast": iso,
                 "month": month,
                 "hours": round(sum(seconds[i] for i in indexes) / per_hour, 2),
+                "daytime_hours": round(sum(daytime[i] for i in indexes) / per_hour, 2),
                 "n_alerts": round(sum(starts[i] for i in indexes) / units, 2),
                 "alert_end_assumed": any(assumed[i] for i in indexes),
                 "alert_regions_excluded": True,
@@ -282,8 +315,13 @@ def build_tables(official, gazetteer, source, first_day=FIRST_DAY, last_day=LAST
                 "alert_month_partial": month == partial,
             })
 
-    monthly = {**_header("alert_hours_monthly", gazetteer, source, first_day, last_day),
-               "rows": rows}
+    monthly = {
+        **_header("alert_hours_monthly", gazetteer, source, first_day, last_day),
+        "daytime_window": {
+            "from": f"{DAYTIME_FROM_HOUR:02d}:00", "to": f"{DAYTIME_TO_HOUR:02d}:00",
+        },
+        "rows": rows,
+    }
     daily = {
         **_header("alert_daily", gazetteer, source, first_day, last_day),
         "flags": {

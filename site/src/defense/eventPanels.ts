@@ -27,6 +27,7 @@ import {
   type WindowDays,
   type WindowRow,
 } from "./eventWindowData.ts";
+import { minimumNote, type RateTable } from "./defenseData.ts";
 
 const AXIS = 24;
 const ROW = 62;
@@ -45,6 +46,8 @@ export interface EventPanelSettings {
   event?: string;
   days?: WindowDays;
   classes: readonly ClassId[];
+  /** The rates' rules, with the reader's minimum launches. Left out, the published ones. */
+  table?: RateTable;
   /** Offers menus for the event and window length, and hears each change. Leave out for a fixed view. */
   onChange?: (event: string, days: WindowDays) => void;
 }
@@ -126,15 +129,17 @@ function windowKey(windows: readonly EventWindow[]): HTMLElement {
   return key;
 }
 
-function spec(chosen: Annotation, days: WindowDays, classes: readonly ClassId[]) {
+function spec(chosen: Annotation, days: WindowDays, classes: readonly ClassId[], table: RateTable) {
   const windows = eventWindows(outcomeTable, chosen.date, days);
-  const rows = windowRows(outcomeTable, rateTable, windows, classes);
+  const rows = windowRows(outcomeTable, table, windows, classes);
   const present = [...new Set(rows.map((row) => row.class))];
   return {
     title: `Reported intercept rate before and after: ${chosen.label}`,
-    subtitle: "Each class’s rate in equal windows before and after the event’s date. It doesn’t show a cause.",
+    subtitle:
+      "Each class’s rate in equal windows before and after the event’s date. It doesn’t show a cause." +
+      minimumNote(table, rateTable.minLaunched),
     sources: [strikeSource()],
-    howToRead: panelHowToRead(rateTable.minLaunched),
+    howToRead: panelHowToRead(table.minLaunched),
     description: rows.length
       ? "A dumbbell chart: one row for each weapon class, with the rate before the event’s date and the rate after " +
         "it on one scale from 0% to 100%. " +
@@ -249,7 +254,7 @@ export function eventPanels(settings: EventPanelSettings): HTMLElement {
   details.setAttribute("aria-live", "polite");
   const drawDetails = () => details.replaceChildren(...eventDetails(chosen, eventWindows(outcomeTable, chosen.date, days)));
   const full = (): ChartSpec<WindowRow> => ({
-    ...spec(chosen, days, settings.classes),
+    ...spec(chosen, days, settings.classes, settings.table ?? rateTable),
     controls,
     footnote: footnote(...PANEL_NOTES),
   });

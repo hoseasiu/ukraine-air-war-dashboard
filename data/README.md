@@ -42,6 +42,7 @@ One object per area and month in `rows` (24 × 53).
 | `oblast` | ISO 3166-2 code. Join to [`oblasts.csv`](reference/oblasts.csv) for names. |
 | `month` | `YYYY-MM`. |
 | `hours` | Alert hours, **average per raion** (Kyiv city is one unit). Not "some part of the oblast was under alert". |
+| `daytime_hours` | The part of `hours` from 08:00 to 18:00, Kyiv time, on every day of the week (the header's `daytime_window`), averaged the same way. All alerts count, whatever their cause. |
 | `n_alerts` | Alert periods that **started** in the month, **average per raion**, so it can be a fraction. For each raion, oblast-wide and raion rows that overlap or touch are one period. Zero-length rows aren't counted, and a period that started before April 2022 isn't counted. |
 | `alert_end_assumed` | A row used here **may** have an assumed end (below). |
 | `alert_regions_excluded` | Always true: the table leaves out Luhansk, Crimea and Sevastopol. |
@@ -109,7 +110,10 @@ One object per month and class in `rows`, by the month each report ends in, **da
 |---|---|
 | `month` | `YYYY-MM`. |
 | `intercept_rate` | `destroyed ÷ launched_with_outcome`, a fraction to four decimals. `null` is a gap, never 0. **Use this column; don't divide the counts yourself**, or the suppressed months come back. Show both counts with it, and the EW caveat. |
+| `n_reports` | Report rows (one per report and model) behind this row, and `n_untimed_reports` those of them with no time of day in `time_start` or `time_end`, which can't be classed as daytime. |
+| `daytime_launched` | Sum of the published counts in [daytime reports](../docs/data-audit.md#which-rows-count): start 05:00–12:59 and end from 15:00 the same day. `null` when there's none or none is known. `n_daytime_reports` counts those rows, and `n_daytime_unknown_launched` those with no published count. |
 | `intercept_rate_gap` | `null` when there's a rate. Otherwise, the first that applies: `no_class_rate` (mixed), `missile_reporting_restricted` (missile classes from August 2026) or `below_minimum` (under 10 launches with an outcome). |
+| `intercept_rate_below_minimum` | The rate of a `below_minimum` month that has launches with an outcome, otherwise `null`. It isn't a published rate: only the site's minimum-launches slider reads it. Don't use it to fill gaps. |
 
 The header's `intercept_rate` gives the minimum, the missile classes and the first month they have no rate.
 

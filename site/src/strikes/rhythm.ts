@@ -10,7 +10,7 @@ import { svgElement } from "../theme/marks.ts";
 import { NIGHT_BINS, nightBin } from "../theme/nightScale.ts";
 import { plotDefaults, titledScale } from "../theme/plot.ts";
 import { calendarHeadline, gapHeadline, weekdayHeadline } from "../summary/headlineText.ts";
-import { barValue, chartSvg, count, create, MASSIVE_DEFINITION, RESTRICTED_BAR_NOTE, NOTHING_SHOWN, footnote, strikeSource, svgText, yearBars, type FixedView } from "./shared.ts";
+import { barValue, chartSvg, count, create, massiveDefinition, RESTRICTED_BAR_NOTE, NOTHING_SHOWN, footnote, strikeSource, svgText, yearBars, type FixedView } from "./shared.ts";
 import {
   allNights,
   barIsRestricted,
@@ -23,6 +23,7 @@ import {
   WEEKDAYS,
   type GapRow,
   type Night,
+  type NightTable,
   type Selection,
   type WeekdayRow,
 } from "./strikeData.ts";
@@ -72,30 +73,34 @@ function monthEdge(x: number, top: number, cell: number, weekday: number): SVGPa
 }
 
 /** `fixed` is a guided stop's view: years in two columns, so they fit on a projector. */
-export function nightCalendar(selection: Selection, options: { fixed?: boolean } = {}): HTMLElement {
-  const nights = nightsInRange(allNights(nightTable, selection.classes), selection);
+export function nightCalendar(
+  selection: Selection,
+  options: { fixed?: boolean; table?: NightTable } = {},
+): HTMLElement {
+  const table = options.table ?? nightTable;
+  const nights = nightsInRange(allNights(table, selection.classes), selection);
   const rows: CalendarRow[] = nights
     .filter((night) => night.reported)
     .map((night) => ({
       ...night,
       massive: night.is_massive === null ? "Massive: unknown" : night.is_massive ? "Massive night" : "Not massive",
-      massive_above: nightTable.years.find((year) => year.year === Number(night.date.slice(0, 4)))!.massive_above,
+      massive_above: table.years.find((year) => year.year === Number(night.date.slice(0, 4)))!.massive_above,
       classes_not_split: isSubset(selection.classes),
       ballistic_restricted:
-        night.ballistic_restricted || barIsRestricted(nightTable, Number(night.date.slice(0, 4))),
+        night.ballistic_restricted || barIsRestricted(table, Number(night.date.slice(0, 4))),
     }));
-  const months = rows.length ? monthsShown(nightTable, selection.from, selection.to) : [];
+  const months = rows.length ? monthsShown(table, selection.from, selection.to) : [];
   const years = [...new Set(months.map((month) => Number(month.slice(0, 4))))];
   const subset = isSubset(selection.classes);
 
   return chartFrame<CalendarRow>({
     title: "Calendar of attack nights",
-    headline: options.fixed ? undefined : calendarHeadline(rows, nightTable, months),
-    subtitle: `A square for each date: darker means more weapons launched that night. ${yearBars(rows.map((row) => row.date))}`,
+    headline: options.fixed ? undefined : calendarHeadline(rows, table, months),
+    subtitle: `A square for each date: darker means more weapons launched that night. ${yearBars(rows.map((row) => row.date), table)}`,
     howToRead:
       "Each square is a date, in weeks running left to right from Monday at the top, with a line between months. " +
       "Darker squares had more weapons launched in the night ending that day. An outlined empty square has no night in the data for the " +
-      `classes shown, which may mean it was quiet or unreported. ${MASSIVE_DEFINITION}` +
+      `classes shown, which may mean it was quiet or unreported. ${massiveDefinition(table)}` +
       (subset
         ? " Shades count only the classes shown; the massive mark still comes from all counted classes."
         : ""),
@@ -232,22 +237,27 @@ export function nightCalendar(selection: Selection, options: { fixed?: boolean }
 
 const WEEKDAY_PANEL = 250;
 
-export function weekdayChart(selection: Selection, options: { fixed?: FixedView } = {}): HTMLElement {
-  const rows = weekdayRows(nightTable, selection);
+export function weekdayChart(
+  selection: Selection,
+  options: { fixed?: FixedView; table?: NightTable } = {},
+): HTMLElement {
+  const table = options.table ?? nightTable;
+  const rows = weekdayRows(table, selection);
   const subset = isSubset(selection.classes);
   const sizeLabel = subset ? "Median launched per night, classes shown" : "Median launched per night";
   return chartFrame<WeekdayRow>({
     title: "Day of the week",
     headline: options.fixed ? undefined : weekdayHeadline(rows),
     subtitle: `Nights grouped by the weekday they end on. ${yearBars(
-      nightsInRange(allNights(nightTable, selection.classes), selection)
+      nightsInRange(allNights(table, selection.classes), selection)
         .filter((night) => night.size !== null)
         .map((night) => night.date),
+      table,
     )}`,
     howToRead:
       "Nights are grouped by the weekday of the date they end on. The first panel is the median night size, the " +
       "second how many nights were massive. These describe the months shown; they don’t show why days differ, or " +
-      `that a difference would repeat. ${MASSIVE_DEFINITION}` +
+      `that a difference would repeat. ${massiveDefinition(table)}` +
       (subset ? " The massive count still comes from all counted classes." : ""),
     description: rows.length
       ? "Two bar charts by weekday of the date each night ends on. " +
@@ -322,16 +332,19 @@ export function weekdayChart(selection: Selection, options: { fixed?: FixedView 
   });
 }
 
-export function massiveGapChart(selection: Pick<Selection, "from" | "to">): HTMLElement {
-  const rows = massiveGaps(nightTable, selection);
+export function massiveGapChart(
+  selection: Pick<Selection, "from" | "to">,
+  table: NightTable = nightTable,
+): HTMLElement {
+  const rows = massiveGaps(table, selection);
   const gaps = rows.flatMap((row) => (row.gap_days === null ? [] : [row.gap_days]));
   return chartFrame<GapRow>({
     title: "Days between massive nights",
     headline: gapHeadline(rows),
-    subtitle: `Days from each massive night back to the one before. ${yearBars(rows.map((row) => row.date))}`,
+    subtitle: `Days from each massive night back to the one before. ${yearBars(rows.map((row) => row.date), table)}`,
     howToRead:
       "Each point is a massive night, placed by its date. Its height is the number of days since the massive night " +
-      `before it. ${MASSIVE_DEFINITION} Because the bar differs by year, a change in ` +
+      `before it. ${massiveDefinition(table)} Because the bar differs by year, a change in ` +
       "gaps doesn’t compare attacks of the same size. The weapon-class filter doesn’t apply here.",
     description: rows.length
       ? `Chart of the days between massive nights: ${rows.length} massive nights in the months shown` +
@@ -361,7 +374,7 @@ export function massiveGapChart(selection: Pick<Selection, "from" | "to">): HTML
     ),
     draw(data, width) {
       const drawn = data.filter((row) => row.gap_days !== null);
-      const months = monthsShown(nightTable, selection.from, selection.to);
+      const months = monthsShown(table, selection.from, selection.to);
       const start = new Date(`${months[0]}-01T00:00:00Z`);
       const end = new Date(`${months[months.length - 1]}-01T00:00:00Z`);
       end.setUTCMonth(end.getUTCMonth() + 1);

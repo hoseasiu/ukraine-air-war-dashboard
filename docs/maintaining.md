@@ -12,6 +12,7 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 
 - **Summary tiles and headlines** (#69): the owner approved the tiles, their notes and the headline wording. Changing any of them needs their review again.
 - **Year-earlier tile figures** (#120): the owner chose them over sparklines but hasn’t yet approved their wording or the line under the tiles, which are drafts until then. The same-scale and ranked-list wording on the range and speed page and elsewhere (#120) is also unreviewed.
+- **Gap scatter and definition sliders** (#134, #135): the owner approved the sliders and their notes and ranges, the scatter and its wording, prompt and year colors, and the Data & Methods section, including which readings it tests and at what values. Changing any of them needs their review again.
 - **Guided stops:** the owner approved the titles and captions of stops 1–6 (#21) and 7–12, with stop 7's definition and stop 11's points (#22). Changing any of them needs their review again, and new ones are drafts until they approve them.
 - **Weapon primer:** the owner hasn't approved the drawings yet (#89). The owner approved the primer’s earlier wording and Data & Methods text (#86, #87), not the drawings’ text (#89). Changing either needs their review again.
 - **Source chips** (#101): the owner approved the chips, their wording and the “Sources and links” fold. Changing any of them needs their review again. The map’s boundary credit stays on screen.
@@ -20,6 +21,7 @@ Only the owner can change these. The decision log in [plan.md](plan.md#11-decisi
 - **Launch-areas page** (#94): the owner approved the page, its wording, its tab name, its Data & Methods text and license notices, and its rules: 10 km outward rounding, “up to” for a zero lower bound, which launch areas each class lists, how out-of-range pairs show, and starting on all launch areas together. Changing any of them needs their review again.
 - **Lead-time budget** (#96): the owner approved its place, wording and 500 km starting distance. Changing any of them needs their review again.
 - **Monthly launch chart in guided mode** (#21): guided stops 2 and 3 use the stacked chart as the owner approved them. Changing that needs their review.
+- **Daytime reports chart** (#129): the owner approved the note, the chart’s wording, its Data & Methods text and the 08:00 to 18:00 alert window. Changing any of them needs their review again.
 - **Volunteer alert chart and August flag** (#130): the owner chose the two additions but hasn’t reviewed the chart’s wording, the new badges or the Data & Methods text. They are drafts until then.
 - **Comparison oblasts** (#22): the owner picked the three in `DEFAULT_COMPARISON`. Changing them needs their review.
 - **Data & Methods:** its “don't cite it yet” sentence goes when the preview note does (#27).

@@ -34,6 +34,8 @@ export interface RateMonthRow extends MonthRow, Outcome {
   /** A fraction. null is a gap, never zero. */
   intercept_rate: number | null;
   intercept_rate_gap: RateGap | null;
+  /** The rate of a month with too few launches for `intercept_rate`. Only atMinimum() reads it. */
+  intercept_rate_below_minimum: number | null;
 }
 
 export type OutcomeNightRow = NightRow & Outcome;
@@ -127,7 +129,15 @@ export function parseRates(json: unknown): RateTable {
         `${where}: intercept_rate disagrees with its counts`,
       );
     }
-    return { ...row, ...outcome, intercept_rate: rate, intercept_rate_gap: gap };
+    const low = source.intercept_rate_below_minimum;
+    const hasLow = gap === "below_minimum" && (outcome.launched_with_outcome ?? 0) > 0;
+    check(
+      hasLow
+        ? low !== null && Math.abs(low - outcome.destroyed! / outcome.launched_with_outcome!) <= 0.000051
+        : low === null,
+      `${where}: intercept_rate_below_minimum must be the rate of a month below the minimum, and null otherwise`,
+    );
+    return { ...row, ...outcome, intercept_rate: rate, intercept_rate_gap: gap, intercept_rate_below_minimum: low };
   });
   return {
     firstDay: base.firstDay,
@@ -137,6 +147,28 @@ export function parseRates(json: unknown): RateTable {
     missileRatesEndBefore: end as string,
     rows,
   };
+}
+
+/**
+ * The table as it would read with another minimum number of launches for a rate.
+ * It only moves months across the line, using the pipeline's two rate columns,
+ * so missile months with restricted reporting and mixed rows stay without one.
+ * At the published minimum the table is returned as it is.
+ */
+export function atMinimum(table: RateTable, minLaunched: number): RateTable {
+  if (minLaunched === table.minLaunched) return table;
+  const rows = table.rows.map((row): RateMonthRow => {
+    if (row.intercept_rate_gap !== null && row.intercept_rate_gap !== "below_minimum") return row;
+    const rate = row.intercept_rate ?? row.intercept_rate_below_minimum;
+    const enough = rate !== null && (row.launched_with_outcome ?? 0) >= minLaunched;
+    return {
+      ...row,
+      intercept_rate: enough ? rate : null,
+      intercept_rate_gap: enough ? null : "below_minimum",
+      intercept_rate_below_minimum: enough ? null : rate,
+    };
+  });
+  return { ...table, minLaunched, rows };
 }
 
 /** nights.json with its destroyed counts. */
@@ -165,6 +197,12 @@ export interface RateChartRow {
 }
 
 export const RATE_SHOWN = "Rate shown";
+
+/** For a chart's subtitle, so a screenshot of a changed minimum says so. "" at the published one. */
+export const minimumNote = (table: Pick<RateTable, "minLaunched">, published: number): string =>
+  table.minLaunched === published
+    ? ""
+    : ` Your setting: a rate needs ${table.minLaunched} launches with an outcome, not the published ${published}.`;
 
 /** The status of a month with a report but too few launches for a rate. */
 export const tooFewStatus = (minLaunched: number): string =>

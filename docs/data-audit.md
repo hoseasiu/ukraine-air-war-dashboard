@@ -60,7 +60,7 @@ Wherever it's shown, say that **the bar differs by year** and give that year's b
 
 - Add up both counts, then divide. Use every counted national report, daytime ones included.
 - Leave out rows that are `hidden`, have a blank count, or report more destroyed than launched.
-- **Fewer than 10 eligible launches** in a class-month: show a gap, not zero.
+- **Fewer than 10 eligible launches** in a class-month: show a gap, not zero. *Since #135:* the monthly table also carries such a month's rate in `intercept_rate_below_minimum`, only for the reader's minimum-launches setting. The published rule is unchanged.
 - **No missile-class rate from August 2026 on** (cruise, ballistic, aeroballistic and hypersonic, anti-ship and other). The whole of August is a gap. [Why](#intercept-rate-evidence).
 - No class rate for mixed rows. Excluded classes are in no rate.
 - Every chart that uses it carries the EW caveat.

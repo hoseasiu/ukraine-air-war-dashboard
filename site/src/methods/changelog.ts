@@ -15,6 +15,11 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-13",
     changes: [
+      "Attacks tab: added a scatter of days since the previous massive night against night size, by year.",
+      "Attacks and defense tabs: sliders let you try another massive-night percentile and another minimum number of launches for an intercept rate. The published definitions, the built figures already on the site and the guided tour are unchanged.",
+      "The monthly table has a new column with the rate of each month below the 10-launch minimum, used only by the minimum slider. The intercept_rate column is unchanged.",
+      "Data & Methods: added tables of whether some readings of the charts hold at other definition values.",
+      "Attacks tab: added a chart of launches in daytime reports by month, above alert hours from 08:00 to 18:00. The monthly strike table gained daytime counts and a count of reports with no time of day, and the monthly alert table gained the daytime hours. No earlier figure changed.",
       "Alert figures from the official file now run to Aug 28, 2026. August is a part month: it’s flagged, and averages (the summary figures and the guided tour) still use whole months only, to July 2026. Earlier months are unchanged.",
       "Alerts tab: added a chart of volunteer (eTryvoga) alert hours by oblast for September to November 2026, from a later version of the same dataset. It counts time with any part of an oblast under alert, so it isn’t joined to the official figures. Donetsk and Dnipropetrovsk oblasts are left out. No strike figure changed.",
     ],

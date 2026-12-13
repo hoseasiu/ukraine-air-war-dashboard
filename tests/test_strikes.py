@@ -121,7 +121,24 @@ def test_daytime_reports_count_in_months_but_not_nights(start, end, daytime):
         row(end=end, time_start=start, launched="100", destroyed="100"),
     )
     assert pick(nights, "shahed_drone")["launched"] == (20 if daytime else 120)
-    assert pick(monthly, "shahed_drone")["launched"] == 120
+    month = pick(monthly, "shahed_drone")
+    assert month["launched"] == 120
+    assert month["n_reports"] == 2
+    assert month["n_daytime_reports"] == (1 if daytime else 0)
+    # No daytime report is no figure, not a count of zero.
+    assert month["daytime_launched"] == (100 if daytime else None)
+    # The two rows with only a date can't be classed either way.
+    assert month["n_untimed_reports"] == (len(start.strip()) == 10 or len(end.strip()) == 10)
+
+
+def test_a_hidden_daytime_report_is_counted_with_an_unknown_launch_count():
+    _, monthly, _ = tables(
+        row(end="2026-08-12 19:00", time_start="2026-08-12 06:00", model="Missile", launched="4",
+            destroyed="2", status_data="hidden"),
+    )
+    month = pick(monthly, "cruise")
+    assert (month["n_daytime_reports"], month["n_daytime_unknown_launched"]) == (1, 1)
+    assert month["daytime_launched"] is None
 
 
 # ---- unknown counts ----
@@ -208,6 +225,12 @@ def test_rate_needs_ten_eligible_launches(launched, rate, gap):
     cell = pick(monthly, "shahed_drone")
     assert (cell["intercept_rate"], cell["intercept_rate_gap"]) == (rate, gap)
     assert cell["destroyed"] == 5
+
+
+@pytest.mark.parametrize(("launched", "below"), [("9", 0.5556), ("10", None), ("0", None)])
+def test_a_rate_below_the_minimum_is_published_apart(launched, below):
+    _, monthly, _ = tables(row(launched=launched, destroyed=str(min(5, int(launched)))))
+    assert pick(monthly, "shahed_drone")["intercept_rate_below_minimum"] == below
 
 
 def test_rate_adds_counts_before_dividing():
