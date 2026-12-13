@@ -1,8 +1,8 @@
 # Issue dependencies
 
-**Which issues block which, and what's ready to start: [#31](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/31)**, the pinned graph and list.
+**Which issues block which, and what's ready to start: [#152](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/152)**, the pinned graph and list.
 
-GitHub's "blocked by" links are the only record of blockers. A [GitHub Action](.github/workflows/dependency-graph.yml) generates #31 from them, so don't edit it by hand. For who is working on what, check the issues and PRs themselves.
+GitHub's "blocked by" links are the only record of blockers. A [GitHub Action](.github/workflows/dependency-graph.yml) generates #152 from them, so don't edit it by hand. For who is working on what, check the issues and PRs themselves.
 
 ## Changing a dependency
 
@@ -14,7 +14,7 @@ gh api -X POST repos/hoseasiu/ukraine-air-war-dashboard/issues/7/dependencies/bl
 
 The API takes the blocker's internal `id`, not its issue number. To remove a link, send `DELETE` to `.../issues/7/dependencies/blocked_by/<id>`.
 
-Adding or removing a link doesn't start the Action. #31 catches up at the next issue change or within about 6 hours. To update it now:
+Adding or removing a link doesn't start the Action. #152 catches up at the next issue change or within about 6 hours. To update it now:
 
 ```powershell
 gh workflow run dependency-graph.yml

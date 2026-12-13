@@ -38,20 +38,20 @@ The site is public at <https://hoseasiu.github.io/ukraine-air-war-dashboard/> as
 
 Several sessions may run at once from separate worktrees.
 
-1. Pick an issue under "Ready to start" in [#31](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/31), the generated dependency list: open, all blockers closed, and no `agent:in-progress`. It leaves out issues opened by outsiders (rule 12). It can lag behind, so confirm on the issue itself. Check the file-overlap risks in [DEPENDENCIES.md](../DEPENDENCIES.md).
+1. Pick an issue under "Ready to start" in [#152](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/152), the generated dependency list: open, all blockers closed, and no `agent:in-progress`. It leaves out issues opened by outsiders (rule 12). It can lag behind, so confirm on the issue itself. Check the file-overlap risks in [DEPENDENCIES.md](../DEPENDENCIES.md).
 2. Claim it before writing code: add the `agent:in-progress` label, assign yourself, and comment with your branch name.
 3. Branch from `main` as `claude/issue-<N>-<slug>`.
 4. After the first real commit, push and open a draft PR with `Closes #N` in the body.
 5. In the PR, say what you verified and what you didn't. Check each "Done when" item in the issue.
 6. If you stop without finishing, remove the label and assignee, and comment with the reason and where the work is.
 
-If you find new work, open an issue. Record each dependency as a GitHub "blocked by" link ([how](../DEPENDENCIES.md#changing-a-dependency)), not in issue text or a doc. Don't edit #31.
+If you find new work, open an issue. Record each dependency as a GitHub "blocked by" link ([how](../DEPENDENCIES.md#changing-a-dependency)), not in issue text or a doc. Don't edit #152.
 
 ## Dependency graph commands
 
 | Command | What it does |
 |---|---|
-| `python .github/scripts/dependency_graph.py --dry-run` | Prints the body of the generated dependency issue (#31). Without `--dry-run`, updates it. Needs `gh`. |
+| `python .github/scripts/dependency_graph.py --dry-run` | Prints the body of the generated dependency issue (#152). Without `--dry-run`, updates it. Needs `gh`. |
 | `python -m unittest discover -s .github/scripts` | Tests the dependency-graph script. CI runs it. |
 
 ## The owner's machine

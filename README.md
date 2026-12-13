@@ -74,4 +74,4 @@ Work is tracked in [GitHub issues](https://github.com/hoseasiu/ukraine-air-war-d
 - [AGENTS.md](AGENTS.md): rules for coding sessions
 - [docs/maintaining.md](docs/maintaining.md): sign-offs and process for this repo only
 - [DEPENDENCIES.md](DEPENDENCIES.md): how issue dependencies work, and file-overlap risks
-- [Dependency graph](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/31): generated issue showing what's blocked and what's ready
+- [Dependency graph](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/152): generated issue showing what's blocked and what's ready
