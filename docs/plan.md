@@ -195,7 +195,7 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 
 ## 11. Decisions
 
-**Weather and moonlight (owner, Dec 13, 2026, #131).** The owner asked the coding agent to claim and resolve the issue, which adds a table no project has asked for (§1), and approved, from options the agent put to them, downloading ERA5 weather from Open-Meteo for Kyiv, Kursk and Primorsko-Akhtarsk. The rest is the agent's choice and the owner hasn't reviewed it: the variables, the 18:00 to 09:00 window, the near-freezing rule, the chart on the Attacks tab, its groups and all its wording, and the Data & Methods text and license notices.
+**Weather and moonlight (owner, Dec 13, 2026, #131).** The owner asked the coding agent to claim and resolve the issue, which adds a table no project has asked for (§1), and approved, from options the agent put to them, downloading ERA5 weather from Open-Meteo for Kyiv, Kursk and Primorsko-Akhtarsk. The agent chose the rest: the variables, the 18:00 to 09:00 window, the near-freezing rule, the chart on the Attacks tab, its groups and wording, and the Data & Methods text and changelog entry. On Dec 13, 2026 the owner approved the chart, its wording and the choices listed in PR 150, which the agent had summarized to them. The approval doesn't record an accessibility or projector check.
 
 **Visual-analytics changes (owner, Nov 30, 2026, #120).** The owner asked for a same-scale toggle wherever neighboring charts have different scales, and, from options the coding agent put to them, chose year-earlier figures on the summary tiles over sparklines. They haven’t reviewed any of the new wording, including what the range and speed page (#88) shows with the toggle on.
 

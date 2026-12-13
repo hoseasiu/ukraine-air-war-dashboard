@@ -280,7 +280,10 @@ export function daytimeHeadline(rows: readonly DaytimeRow[]): string | undefined
     : "No launches counted in daytime reports in the months shown";
 }
 
-/** The latest year with two groups large enough to quote. It gives their spread and no direction. */
+/**
+ * The latest year with two groups large enough to quote. It gives their spread and no direction.
+ * The owner approved its wording on Dec 13, 2026 (#131).
+ */
 export function conditionsHeadline(rows: readonly ConditionRow[], condition: string): string | undefined {
   for (const year of [...new Set(rows.map((row) => row.year))].reverse()) {
     const medians = rows
