@@ -1,0 +1,4 @@
+id,name,role,lat,lon,location_source
+kyiv,Kyiv,capital,50.45,30.52,https://www.wikidata.org/wiki/Q1899
+kursk,"Kursk, Russia",launch_area,51.74,36.19,https://www.wikidata.org/wiki/Q3159
+primorsko_akhtarsk,"Primorsko-Akhtarsk, Russia",launch_area,46.05,38.18,https://www.wikidata.org/wiki/Q184095

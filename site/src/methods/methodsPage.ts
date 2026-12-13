@@ -184,7 +184,7 @@ function filesTable(caption: string, files: SourceFile[]): HTMLElement {
 
 function sourcesSection(): Content[] {
   const seen = new Set<TermId>();
-  const { kaggle, alerts } = manifest;
+  const { kaggle, alerts, weather } = manifest;
   return [
     paragraph(
       seen,
@@ -230,6 +230,22 @@ function sourcesSection(): Content[] {
         "excluded areas are left out; alerts are averaged over each oblast’s raions and totaled by Kyiv-time day and " +
         "month. The build also reads and checksums the volunteer file, but no figure uses it. The dataset is " +
         "collected from Telegram channels, and we haven’t established what terms those channels set.",
+    ),
+
+    subheading("Weather and moonlight"),
+    paragraph(
+      seen,
+      link(weather.url, "Weather data by Open-Meteo.com"),
+      `, under ${weather.license}. It gives ERA5, a reconstruction of past weather from the `,
+      link("https://doi.org/10.24381/cds.adbb2d47", "Copernicus Climate Change Service"),
+      ". Generated using Copernicus Climate Change Service information 2026. Neither the European Commission nor " +
+        "ECMWF is responsible for any use of it.",
+    ),
+    paragraph(
+      seen,
+      "What we changed: hourly values at a few points are reduced to one a night, from 18:00 the evening before to " +
+        "09:00, Kyiv time. The count of near-freezing humid hours is our own rule, not an icing measurement. " +
+        "Moonlight is calculated by us and has no source file.",
     ),
 
     subheading("Map boundaries"),
@@ -435,6 +451,7 @@ function traceSection(): Content[] {
     ),
     filesTable("Strike source files (Kaggle)", manifest.kaggle.files),
     filesTable("Alert source files (sirens dataset)", manifest.alerts.files),
+    filesTable("Weather source files (Open-Meteo, rows are hours)", manifest.weather.files),
   ];
 }
 

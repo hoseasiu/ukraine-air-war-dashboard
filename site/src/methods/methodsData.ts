@@ -57,6 +57,7 @@ export interface SourceFile {
 export interface Manifest {
   kaggle: { url: string; license: string; files: SourceFile[] };
   alerts: { url: string; license: string; commit: string; files: SourceFile[] };
+  weather: { url: string; license: string; files: SourceFile[] };
 }
 
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
@@ -66,7 +67,7 @@ const isHttps = (value: unknown) => typeof value === "string" && value.startsWit
 /** manifest.json: the raw files the committed tables were built from. */
 export function parseManifest(json: unknown): Manifest {
   const sources = (json as { sources?: Manifest } | null)?.sources;
-  for (const name of ["kaggle", "alerts"] as const) {
+  for (const name of ["kaggle", "alerts", "weather"] as const) {
     const source = sources?.[name];
     const fail = (what: string) => {
       throw new Error(`manifest.json: sources.${name} ${what}`);

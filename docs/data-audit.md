@@ -72,6 +72,27 @@ The owner later chose to compute any **all-class** share through July 31, 2026 a
 - Guided stop 1 shows alert hours as a **mean per area** (23 oblasts and Kyiv city), not a national sum.
 - Alert figures use the [roll-up rule](#roll-up-rule) and end at July 2026.
 
+## Weather and moonlight (#131)
+
+Added Dec 13, 2026, so teams can ask descriptively whether night sizes vary with them. The owner asked for the issue to be resolved, and approved downloading ERA5 from Open-Meteo at three points. Columns and the rules for each value: [data/README.md](../data/README.md#night-conditions).
+
+| Source | What we take | Terms | Checked |
+|---|---|---|---|
+| [Open-Meteo historical weather API](https://open-meteo.com/en/docs/historical-weather-api), model `era5` | Hourly wind speed at 100 m, cloud cover, temperature and relative humidity at 2 m, for Kyiv, Kursk and Primorsko-Akhtarsk | [CC BY 4.0](https://open-meteo.com/en/licence): credit with a link, and say what changed. The free API is for [noncommercial use](https://open-meteo.com/en/terms), with daily and per-minute limits. No account. | Licence, terms and docs pages, Dec 13, 2026 |
+| [ERA5 hourly data on single levels](https://doi.org/10.24381/cds.adbb2d47), Copernicus Climate Change Service (the data behind it) | Nothing directly: reading it from Copernicus needs an account and key | CC BY, as its catalogue page states | Catalogue page, Dec 13, 2026 |
+| Moon illumination | Computed (Meeus, *Astronomical Algorithms*, chapter 48, shorter method) | None | Tested against published phase times |
+
+Open-Meteo also links the Copernicus licence for the reanalysis. We haven't read that document.
+
+**Points.** Kyiv; Kursk city, standing for Kursk oblast, the `launch_place` named most often; and Primorsko-Akhtarsk, the second most often ([weather_points.csv](../data/reference/weather_points.csv)). Belarus, seas and aircraft bases aren't covered.
+
+**What it can't support**
+- **Any cause.** Launch decisions aren't in the data. Night sizes changed several-fold over the years, cloud and freezing weather are seasonal, and no statistical test is run.
+- **Conditions along a route.** Each value is for one point, on a grid of about 25 km, from a model's reconstruction of past weather, not a station observation.
+- **Icing at flight height.** ERA5 near-surface values give no icing measure. "Near-freezing humid hours" is our own rough rule.
+- **Gusts and visibility.** The docs list no ERA5 gusts, and no visibility for any model.
+- **Light on the ground.** The illuminated fraction of the disk ignores moonrise, moonset and cloud.
+
 ## Appendix
 
 - **A.** [Kaggle strike data](#kaggle-massive-missile-attacks-on-ukraine) (#1)

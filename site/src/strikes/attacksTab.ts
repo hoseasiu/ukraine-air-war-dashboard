@@ -5,6 +5,7 @@ import { settingControl } from "../filters/settingControl.ts";
 import type { Filters } from "../filters/state.ts";
 import type { SetFilters } from "../pages.ts";
 import { withTerms } from "../glossary/popover.ts";
+import { conditionsChart } from "./conditionsChart.ts";
 import { daytimeChart, daytimeWindowText } from "./daytimeChart.ts";
 import { gapSizeChart } from "./gapSizeChart.ts";
 import { atPercentile, ordinal } from "./massive.ts";
@@ -129,6 +130,7 @@ export function attacksTab(filters: Filters, setFilters: SetFilters): HTMLElemen
       onChange: draw,
     }),
     charts,
+    conditionsChart(filters),
   );
   draw(readSetting(window.location.search, MASSIVE_SETTING));
   return section;
