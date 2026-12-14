@@ -1,0 +1,16 @@
+panel,period,weapon,member,measure,low,high,unit,as_published,source,note
+propeller_early,2022–2023,Shahed-type drones,shahed_136,altitude,0.1,0.3,km,between 100 and 300 metres,ukrweek-shaheds,"Cruise altitude, as written by Viktor Taran, head of the Kruk drone-operator training centre."
+propeller_early,no date given,Shahed-type drones,shahed_136,altitude,1,1.5,km,about 1–1.5 km,mezha-jet-shaheds,"A member of a Kyiv-region mobile team, quoted by Reuters, on how high Shaheds previously typically flew, before jet-powered variants. No date is given."
+propeller_early,,,,dive_angle,,,,,,No dive angle found for this period in the pages read.
+propeller_2025,mid-2025,Shahed-type drones,shahed_136,altitude,2,3,km,2 to 3 kilometres,ukrweek-shaheds,"Where most attacks now come from, as written by Viktor Taran."
+propeller_2025,mid-2025,Shahed-type drones,shahed_136,altitude,2.5,2.8,km,"2,500–2,800 meters",euromaidan-shahed-dive,Cruise altitude. The page doesn't say who gives it.
+propeller_2025,mid-2025,Shahed-type drones,shahed_136,altitude,2,2.5,km,"2,000–2,500 meters",euromaidan-shahed-dive,"Approach altitude before the dive. The page doesn't say who gives it."
+propeller_2025,mid-2025,Shahed-type drones,shahed_136,altitude,,5,km,as high as 5km,opfor-shahed-2025,An upper figure. The page attributes it to Viktor Taran.
+propeller_2025,mid-2025,Shahed-type drones,shahed_136,altitude,,5,km,up to 5 km,rerussia-0323,An upper figure. The page attributes it to Viktor Taran.
+propeller_2025,mid-2025,Newer Shahed-type models,shahed_136,dive_angle,,60,degrees,angles of up to 60 degrees,ukrweek-shaheds,"An upper figure, for newer models, as written by Viktor Taran."
+propeller_2025,mid-2025,Newer Shahed-type models,shahed_136,dive_angle,,60,degrees,angles up to 60 degrees,opfor-shahed-2025,An upper figure. The page lists it among points it attributes to Viktor Taran.
+propeller_2025,mid-2025,Shahed-type drones,shahed_136,dive_angle,,60,degrees,angles of up to 60 degrees,rerussia-0323,An upper figure. The page doesn't attribute this sentence separately.
+propeller_2025,mid-2025,Shahed-type drones,shahed_136,dive_angle,,,,almost vertically,euromaidan-shahed-dive,"No angle given. The page doesn't say who gives it."
+jet_2026,2026,Jet-powered Shahed-type variants,,altitude,4,7,km,altitudes of 4–7 km,mezha-jet-shaheds,"Reported by Reuters on Sept 22, 2026. The page names the Geran-3's engine; the Geran-3 has no row here, since the strike data has no string for it."
+jet_2026,2026,Geran-4,geran_4,altitude,,8,km,altitudes of up to eight kilometers,twz-jet-shaheds,An upper figure. The page quotes Radio Free Europe/Radio Liberty.
+jet_2026,,,,dive_angle,,,,,,No dive angle found for jet-powered variants in the pages read.

@@ -25,7 +25,7 @@ test("a chart must list the kind of source each of its numbers comes from", () =
     checkSources([alerts], [column(measure)]);
     assert.throws(() => checkSources([strikes], [column(measure)]), /no official_alerts source/);
   }
-  for (const measure of ["nominal_range", "nominal_time"] as const) {
+  for (const measure of ["nominal_range", "nominal_time", "published_profile"] as const) {
     checkSources([figures], [column(measure)]);
     assert.throws(() => checkSources([strikes], [column(measure)]), /no weapon_figures source/);
   }

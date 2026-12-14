@@ -387,6 +387,7 @@ Definition sliders and gap scatter (#134, #135; built by the coding agent; the o
 - Reach (#104): is this only for the Build for Ukraine 3.0 class, or for later cohorts and hackathons too?
 - Forking (#104, #105): should teams use GitHub forks or a template repository? The coding agent assumes forks and has changed no repository settings.
 - Stop 9's animation (#22): is pressing the Play button enough, or should a clicker be able to start it?
+- Shahed-type flight profiles by period (#153): the coding agent added reported altitudes and dive angles by period to the range and speed page, from news and analysis pages read on Dec 14, 2026. To decide: whether altitude figures may be shown, which reverses the "qualitative only" rule for flight profiles (#88); whether news reports, mostly quoting Ukrainian officers and several the same one, are strong enough sources for a drawn figure; and the drawing, its wording, its Data & Methods text and changelog entry.
 - Time zone of strike-report times (#95): the daily file doesn't state one for `time_start` and `time_end`. The [alert-matching audit](data-audit.md#strikes-against-alerts) assumes Kyiv time. Matching alerts to nights in a chart would need this checked against source posts.
 
 ---

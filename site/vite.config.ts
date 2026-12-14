@@ -9,6 +9,7 @@ import { panelEvents } from "./src/defense/eventWindowData.ts";
 import { parseManifest, parseReconciliation, parseTaxonomy } from "./src/methods/methodsData.ts";
 import { parseWeapons } from "./src/weapons/weaponData.ts";
 import { classBands, parseProfiles, parsePublishedFigures } from "./src/flight/flightData.ts";
+import { parseProfilePeriods } from "./src/flight/profilePeriods.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -34,6 +35,8 @@ function checkBuildData(): Plugin {
       // The range and speed page: a cited profile for every class, and bands that line up with the figures.
       parseProfiles(read("../data/reference/weapon_profiles.csv"), weapons);
       classBands(weapons, parsePublishedFigures(read("../data/reference/weapon_figures.csv")));
+      // Each reported Shahed-type altitude and dive angle by period is cited or marked unknown (#153).
+      parseProfilePeriods(read("../data/reference/weapon_profile_periods.csv"), weapons);
       const areas = parseAreas(read("../data/reference/oblasts.csv"));
       parseAlertMonthly(JSON.parse(read("../data/processed/alert_hours_monthly.json")), areas);
       parseBoundaries(read("../data/reference/ukraine_admin1.geojson"), areas);

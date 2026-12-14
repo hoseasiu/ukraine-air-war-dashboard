@@ -325,7 +325,12 @@ function leftOutNote(): [HTMLElement, HTMLHeadingElement] {
 
 function aboutFigures(): HTMLElement {
   const seen = new Set<TermId>();
-  const checked = [...new Set(weapons.sources.map((source) => source.checkedOn))].sort();
+  // Only the pages this page cites: the range and speed page cites more (#153).
+  const cited = weapons.members.flatMap((member) => [
+    ...[member.role, member.platform, member.speedCategory].flatMap((field) => field.sources),
+    ...member.measures.flatMap((measure) => measure.sources),
+  ]);
+  const checked = [...new Set(cited.map((source) => source.checkedOn))].sort();
   const date = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
   const items = [
     "These are published estimates and claims, not measurements. A span covers different versions, or sources that " +

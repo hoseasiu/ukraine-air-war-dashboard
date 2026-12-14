@@ -49,7 +49,9 @@ function neededKind(measure: Measure): SourceKindId | null {
   if (launchBased) return "strikes";
   if (measure === "volunteer_alert_hours") return "volunteer_alerts";
   if (alert) return "official_alerts";
-  return measure === "nominal_range" || measure === "nominal_time" ? "weapon_figures" : null;
+  return measure === "nominal_range" || measure === "nominal_time" || measure === "published_profile"
+    ? "weapon_figures"
+    : null;
 }
 
 /** Refuses a chart whose chips don't cover what its columns measure. */

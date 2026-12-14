@@ -250,6 +250,15 @@ export const TRACES: readonly Trace[] = [
     code: ["site/src/flight/flightData.ts", "site/src/flight/flightPage.ts"],
   },
   {
+    figure: "Reported Shahed-type flight profiles by period",
+    shownOn: "Range and speed",
+    method:
+      "Copied by hand from the cited pages: each altitude or dive angle as one page gives it, with the page’s own words. A band runs from the lowest to the highest altitude cited for one reported period; an “up to” figure is a dashed line. A dive is drawn only at an angle a page gives, the steepest one, and a period with no figure says so. The side view is at true scale, so an angle is drawn as it is. Nothing comes from the strike data.",
+    tables: ["weapon_profile_periods.csv", "weapon_sources.csv", "weapon_members.csv"],
+    handCompiled: true,
+    code: ["site/src/flight/profilePeriods.ts", "site/src/flight/profileChart.ts"],
+  },
+  {
     figure: "Straight-line distance from a reported launch area to each oblast",
     shownOn: "Launch areas",
     method:
