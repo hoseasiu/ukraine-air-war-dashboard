@@ -321,8 +321,8 @@ function sourcesSection(): Content[] {
         "page. The figures are facts taken from those pages, which belong to " +
         "their publishers; no text or images are copied. Our choice of figures, notes and citations is under CC BY " +
         "4.0. The table of members copies model strings from the strike dataset, so it is under CC BY-NC-SA 4.0. " +
-        "The reported Shahed-type altitudes and dive angles by period on the range and speed page came later and " +
-        "haven’t been approved yet. Most of them are news reports quoting Ukrainian officers.",
+        "The reported Shahed-type altitudes and dive angles by period on the range and speed page came later, and the " +
+        "owner approved them separately. Most of them are news reports quoting Ukrainian officers.",
     ),
     table(
       "Pages cited for the weapon reference figures",

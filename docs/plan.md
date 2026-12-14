@@ -195,6 +195,8 @@ Deploying (#27) and linking from the course site (#29) stay the owner's calls.
 
 ## 11. Decisions
 
+**Shahed-type flight profiles by period (owner, Dec 14, 2026, #153).** The coding agent added reported altitudes and dive angles of Shahed-type drones by period to the range and speed page, from news and analysis pages read on Dec 14, 2026, and asked the owner three questions on the issue. The owner said altitude figures are fine, which makes an exception to the "qualitative only" rule for flight profiles (#88); that the sources are fine, with a note about them near the figure; and approved the drawing, its wording, its Data & Methods text and changelog entry. The approval doesn't record an accessibility or projector check.
+
 **Keyboard shortcut sheet (owner, Dec 13, 2026, #100).** The owner asked the coding agent to claim and resolve the issue. The agent wrote the sheet's wording and added a footer button that opens it and a checkbox that turns `?` off, for WCAG 2.1.4. After the agent showed them the wording, the button and the checkbox label, the owner approved them. The approval doesn't record a look at the sheet's layout.
 
 **Weather and moonlight (owner, Dec 13, 2026, #131).** The owner asked the coding agent to claim and resolve the issue, which adds a table no project has asked for (§1), and approved, from options the agent put to them, downloading ERA5 weather from Open-Meteo for Kyiv, Kursk and Primorsko-Akhtarsk. The agent chose the rest: the variables, the 18:00 to 09:00 window, the near-freezing rule, the chart on the Attacks tab, its groups and wording, and the Data & Methods text and changelog entry. On Dec 13, 2026 the owner approved the chart, its wording and the choices listed in PR 150, which the agent had summarized to them. The approval doesn't record an accessibility or projector check.
@@ -387,7 +389,6 @@ Definition sliders and gap scatter (#134, #135; built by the coding agent; the o
 - Reach (#104): is this only for the Build for Ukraine 3.0 class, or for later cohorts and hackathons too?
 - Forking (#104, #105): should teams use GitHub forks or a template repository? The coding agent assumes forks and has changed no repository settings.
 - Stop 9's animation (#22): is pressing the Play button enough, or should a clicker be able to start it?
-- Shahed-type flight profiles by period (#153): the coding agent added reported altitudes and dive angles by period to the range and speed page, from news and analysis pages read on Dec 14, 2026. To decide: whether altitude figures may be shown, which reverses the "qualitative only" rule for flight profiles (#88); whether news reports, mostly quoting Ukrainian officers and several the same one, are strong enough sources for a drawn figure; and the drawing, its wording, its Data & Methods text and changelog entry.
 - Time zone of strike-report times (#95): the daily file doesn't state one for `time_start` and `time_end`. The [alert-matching audit](data-audit.md#strikes-against-alerts) assumes Kyiv time. Matching alerts to nights in a chart would need this checked against source posts.
 
 ---

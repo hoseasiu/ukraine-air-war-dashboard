@@ -6,7 +6,8 @@
  * angle. Everything else is "not reported".
  *
  * Types of weapon only: no places, no particular flights and no flight times
- * (AGENTS.md rule 7). The figure is a draft until the owner approves it (#153).
+ * (AGENTS.md rule 7). The owner approved the altitude figures, these sources
+ * with the note beside the drawing, and the drawing and its wording (#153).
  */
 import { chartFrame, type Drawing, type Target } from "../chart/chartFrame.ts";
 import type { Period } from "../chart/flags.ts";
@@ -241,6 +242,17 @@ function draw(profileRows: readonly ProfileRow[], byRow: ReadonlyMap<ProfileRow,
   };
 }
 
+/** What the sources are, kept on screen beside the drawing (owner, #153). */
+export const SOURCE_NOTE =
+  "About these sources: they are news and analysis reports, most of them quoting Ukrainian officers, and several " +
+  "give figures from the same officer. They aren’t independent measurements.";
+
+function sourceNote(): HTMLElement {
+  const element = document.createElement("p");
+  element.textContent = SOURCE_NOTE;
+  return element;
+}
+
 export function profileChart(profileRows: readonly ProfileRow[], coverage: Period): HTMLElement {
   const byRow = new Map(profileRows.map((row) => [row, tableRow(row)]));
   return chartFrame<ProfileTableRow>({
@@ -275,6 +287,7 @@ export function profileChart(profileRows: readonly ProfileRow[], coverage: Perio
     coverage,
     pointer: "shape",
     sources: [weaponSource(profileSources(profileRows))],
+    shownCredit: sourceNote(),
     draw: draw(profileRows, byRow),
   });
 }
