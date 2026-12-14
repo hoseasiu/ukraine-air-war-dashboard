@@ -15,6 +15,7 @@ import oblastsCsv from "../../data/reference/oblasts.csv?raw";
 import weaponClassesCsv from "../../data/reference/weapon_classes.csv?raw";
 import weaponFiguresCsv from "../../data/reference/weapon_figures.csv?raw";
 import weaponMembersCsv from "../../data/reference/weapon_members.csv?raw";
+import weaponProfilePeriodsCsv from "../../data/reference/weapon_profile_periods.csv?raw";
 import weaponProfilesCsv from "../../data/reference/weapon_profiles.csv?raw";
 import weaponSourcesCsv from "../../data/reference/weapon_sources.csv?raw";
 import { parseAlertMonthly, parseBoundaries } from "./alerts/alertData.ts";
@@ -23,6 +24,7 @@ import { parseAnnotations } from "./annotations/annotationData.ts";
 import { parseAreas, parseBuildInfo, parseWeaponClasses } from "./buildData.ts";
 import { parseOutcomes, parseRates } from "./defense/defenseData.ts";
 import { classBands, parseProfiles, parsePublishedFigures } from "./flight/flightData.ts";
+import { parseProfilePeriods } from "./flight/profilePeriods.ts";
 import { checkBands, parseFlightTimes } from "./launch/launchData.ts";
 import { parseManifest, parseReconciliation, parseTaxonomy } from "./methods/methodsData.ts";
 import { parseConditions } from "./strikes/conditionsData.ts";
@@ -50,6 +52,8 @@ export const drawings = buildDrawings(weapons);
 // For the range and speed page.
 export const publishedFigures = parsePublishedFigures(weaponFiguresCsv);
 export const flightProfiles = parseProfiles(weaponProfilesCsv, weapons);
+// Reported Shahed-type altitudes and dive angles by period (#153).
+export const profilePeriods = parseProfilePeriods(weaponProfilePeriodsCsv, weapons);
 // For the launch-areas page. The build fails if its speeds and the reference tables disagree.
 export const launchFlightTimes = parseFlightTimes(flightTimesJson, alertAreas.map((area) => area.id));
 checkBands(launchFlightTimes, classBands(weapons, publishedFigures));

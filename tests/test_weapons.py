@@ -27,7 +27,15 @@ COLUMNS = {
         "source", "publisher", "title", "kind", "url", "page_date", "checked_on",
     ],
     "weapon_profiles.csv": ["member", "profile", "sources", "note"],
+    "weapon_profile_periods.csv": [
+        "panel", "period", "weapon", "member", "measure", "low", "high", "unit",
+        "as_published", "source", "note",
+    ],
 }
+# The panels of the Shahed-type profile drawing (#153).
+# Each measure's unit and largest sane value.
+PROFILE_PANELS = {"propeller_early", "propeller_2025", "jet_2026"}
+PROFILE_MEASURES = {"altitude": ("km", 20), "dive_angle": ("degrees", 90)}
 
 
 def split(value):
@@ -68,6 +76,41 @@ class WeaponTablesTest(unittest.TestCase):
             self.assertTrue(split(r["sources"]), r["member"])
             self.assertLessEqual(set(split(r["sources"])), sources, r["member"])
         self.assertEqual({classes[m] for m in members}, CLASSES)
+
+    def test_profile_periods_are_cited_or_unknown(self):
+        rows = read("weapon_profile_periods.csv")
+        members = {r["member"]: r["class"] for r in self.members}
+        sources = {r["source"] for r in self.sources}
+        for r in rows:
+            label = f"{r['panel']} {r['measure']} {r['source']}"
+            self.assertIn(r["panel"], PROFILE_PANELS, label)
+            self.assertIn(r["measure"], PROFILE_MEASURES, label)
+            if not r["source"]:
+                # An unknown row says why, and gives nothing else.
+                self.assertTrue(r["note"], label)
+                for column in ("period", "weapon", "member", "low", "high", "unit", "as_published"):
+                    self.assertEqual(r[column], "", f"{label}: {column}")
+                continue
+            self.assertIn(r["source"], sources, label)
+            for column in ("period", "weapon", "as_published"):
+                self.assertTrue(r[column], f"{label}: {column}")
+            if r["member"]:
+                self.assertEqual(members.get(r["member"]), "shahed_drone", label)
+            unit, most = PROFILE_MEASURES[r["measure"]]
+            if r["high"]:
+                self.assertEqual(r["unit"], unit, label)
+                self.assertTrue(0 < float(r["high"]) <= most, label)
+                if r["low"]:
+                    self.assertTrue(0 < float(r["low"]) <= float(r["high"]), label)
+            else:
+                # Words with no number, such as "almost vertically".
+                self.assertEqual((r["low"], r["unit"]), ("", ""), label)
+        for panel in PROFILE_PANELS:
+            for measure in PROFILE_MEASURES:
+                own = [r for r in rows if (r["panel"], r["measure"]) == (panel, measure)]
+                self.assertTrue(own, f"{panel} {measure}: cite a figure or mark it unknown")
+                if any(not r["source"] for r in own):
+                    self.assertEqual(len(own), 1, f"{panel} {measure}: unknown, so only that row")
 
     def test_ids_unique(self):
         for rows, column in ((self.members, "member"), (self.sources, "source")):
@@ -142,6 +185,7 @@ class WeaponTablesTest(unittest.TestCase):
 
     def test_sources(self):
         used = {r["source"] for r in self.figures if r["source"]}
+        used.update(r["source"] for r in read("weapon_profile_periods.csv") if r["source"])
         for m in self.members:
             for column in ("role_sources", "platform_sources", "speed_sources"):
                 used.update(split(m[column]))

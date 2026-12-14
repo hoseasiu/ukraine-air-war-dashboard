@@ -13,6 +13,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-14",
+    changes: [
+      "Range and speed page: added a side view of reported Shahed-type altitudes and dive angles by period, from earlier propeller drones to mid-2025 and to jet-powered variants in 2026. A new hand-compiled table holds each page’s figures, and six news and analysis pages were added to the weapon sources. The weapon tables’ figures and the flight profiles are unchanged. No count or rate changed.",
+    ],
+  },
+  {
     date: "2026-12-13",
     changes: [
       "Attacks tab: added a chart of night sizes grouped by moonlight, wind, cloud cover and near-freezing humid hours, year by year. A new table holds these for every date: moonlight we calculate, and ERA5 reanalysis weather from Open-Meteo at Kyiv, Kursk and Primorsko-Akhtarsk. No earlier figure changed.",

@@ -9,6 +9,7 @@ What the members of the five weapon classes are, with cited figures. It's backgr
 | `weapon_members.csv` | One row per member: its class, the raw `model` strings or parts of combined strings that name it (separated by `;`), role, launch platform, speed category, the sources for each, and a note. |
 | `weapon_figures.csv` | One row per member, measure and source: `low` and `high` in `unit`. A measure with no figure has one row with those and `source` blank, and `note` says why. |
 | `weapon_profiles.csv` | One row per described member: our summary of what one cited page says about how it typically flies, its sources and a note. [Approved separately](#flight-profiles). |
+| `weapon_profile_periods.csv` | Reported Shahed-type altitudes and dive angles by period: one row per page and figure, or one unknown row for a period and measure with none. [Approved separately](#shahed-type-flight-profiles-by-period). |
 | `weapon_sources.csv` | One row per cited page: publisher, title, kind, link, the page's own date where read, and the day it was checked. |
 
 Membership follows [model_classes.csv](model_classes.csv). Each string in the five classes, or each part of a combined one, has a member. Some strings cover several (`Shahed-136/131`, `X-101/X-555`, `Banderol/Dan-T`). The members listed under `Shahed-136/131` beyond those two are what's known or unknown about its catch-all. Parts of `mixed` rows are the same weapons, so they aren't listed again.
@@ -133,11 +134,35 @@ The primer draws one member of each class. [drawings.ts](../../site/src/weapons/
 
 The [range and speed page](../../site/src/flight/flightPage.ts) shows these beside each class's band. A coding agent wrote them from pages already in `weapon_sources.csv`, opened again on Nov 29, 2026 with an automated fetch tool. CSIS pages came back as full text; only parts of the two long Wikipedia pages it used besides the Shahed one (Zircon and Kh-22) did, including the sections used.
 
-- **Qualitative only.** Altitude figures are left out, as in the tables above, even where a page gives them.
+- **Qualitative only.** Altitude figures are left out, as in the tables above, even where a page gives them. The one exception, [Shahed-type flight profiles by period](#shahed-type-flight-profiles-by-period), is a separate table that the owner approved on its own.
 - **Coverage:** at least one member in each of the five classes; the rest have none here. That isn't a claim that nothing is published about them. The Kalibr page said nothing about how the land-attack version flies.
 - **Weak spots:** the Shahed-136, Zircon and Kh-22 rows rest only on Wikipedia, and the Kh-22 section cites no sources. The Kh-101 page gives both very low flight and a much higher cruising altitude.
 
 The same page also reads `weapon_figures.csv` for range and speed. It converts Mach at sea level, as the speed categories do. Its time bands leave out the S-300 and S-400 speeds, which are published for air defense, as the ranges are left out here (owner, Nov 29, 2026, [#88](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/88)).
+
+## Shahed-type flight profiles by period
+
+**Status: the owner approved it on Dec 14, 2026 ([#153](https://github.com/hoseasiu/ukraine-air-war-dashboard/issues/153)):** showing altitude figures, an exception to "qualitative only" above; these sources, with a note about them beside the drawing; and the drawing and its wording. Changing any of them needs the owner's review again. The approval doesn't mean anyone has checked each figure against its page.
+
+`weapon_profile_periods.csv` holds what pages report about how high Shahed-type drones fly and how steeply they dive, in three periods. The range and speed page draws it as a side view at true scale ([profileChart.ts](../../site/src/flight/profileChart.ts)).
+
+| Column | Contents |
+|---|---|
+| `panel` | `propeller_early`, `propeller_2025` or `jet_2026`: which panel of the drawing the row is in. |
+| `period` | The period as the page gives it, such as `2022–2023`, `mid-2025` or `no date given`. A band spans the rows of one period. |
+| `weapon` | The weapon as the page names it. |
+| `member` | The member in `weapon_members.csv`, or blank where the page's weapon isn't one, such as jet-powered variants in general. |
+| `measure` | `altitude` (in km) or `dive_angle` (in degrees). |
+| `low`, `high`, `unit` | The figure. An "up to" figure has only `high`. Words with no number, such as "almost vertically", have none. |
+| `as_published` | The page's own words for the figure. |
+| `source`, `note` | One page in `weapon_sources.csv`, and who it quotes. An unknown row has no source, and its note says why. |
+
+- **Read on Dec 14, 2026.** The Ukrainian Week, Euromaidan Press, OPFOR Journal, Re:Russia and TWZ pages came back as text from an automated fetch tool; Mezha refused that tool and was read in a browser.
+- **Weak sources.** Most rows are news reports quoting Ukrainian officers. The Ukrainian Week, OPFOR Journal and Re:Russia all give Viktor Taran, head of the Kruk drone-operator training centre, so their figures aren't independent. Euromaidan Press doesn't say who gives its figures.
+- **Dates are the pages' own.** "Mid-2025" is what pages from June and July 2025 call "now". Mezha's 1–1.5 km is how high Shaheds "previously" flew, with no date, so it's drawn apart from The Ukrainian Week's 100–300 m for 2022–2023.
+- **Angles.** Only "up to 60°" is given as a number, an upper figure, so the drawing marks that angle and not a typical dive. Euromaidan Press says "almost vertically" with no angle. No page read gives an angle for earlier flights or for jet-powered variants; those are unknown, not zero.
+- **Left out:** what the pages say about which defenses can reach these altitudes, and intercept rates, as the tables above leave out anything about interception or defenses. Nothing about particular flights or places.
+- **Geran-3** is named by Mezha for its engine. It has no member here, because the strike data has no string for it, so the 4–7 km row is for jet-powered variants in general.
 
 ## Wording for the primer
 

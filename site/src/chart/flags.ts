@@ -83,6 +83,8 @@ export const MEASURES = {
   volunteer_alert_hours: { launchBased: false, ew: false, alert: false },
   /** Published figures about types of weapon, not counts from the data, so no data-quality flag applies. */
   nominal_range: { launchBased: false, ew: false, alert: false },
+  /** A published altitude or dive angle of a type of weapon (#153). */
+  published_profile: { launchBased: false, ew: false, alert: false },
   /** A distance divided by a published speed (#88). */
   nominal_time: { launchBased: false, ew: false, alert: false },
   /** A straight-line distance between two areas, worked out from their outlines (#94). */
